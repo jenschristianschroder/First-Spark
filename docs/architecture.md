@@ -8,8 +8,9 @@ Status: proposed architecture, 2026-12-01. No application or infrastructure has 
 | --- | --- |
 | Mobile web app / PWA | Training interaction, world rendering, spectating, replays, research, and account UI |
 | Local training worker | Compact-model training, practice simulation, candidate evaluation, and resumable checkpoints |
+| Admin console and APIs | Authorized world configuration, activation history, simulation controls, and run comparisons |
 | Vercel application | Authenticated APIs, upload validation, model deployment, and delivery of world views |
-| Vercel simulation jobs | Authoritative region updates and execution of deployed small decision models |
+| Vercel simulation jobs | Authoritative region updates and execution of deployed small decision models; bounded work for isolated accelerated runs |
 | World-AI jobs | Generate regional development proposals from state and relevant history |
 | Neon Postgres | Persistent identities, model metadata, deployments, world state, progression, and event accounting |
 
@@ -75,6 +76,18 @@ Use a scheduled recovery process to redispatch due or stalled regions. Persist p
 
 Keep model generation outside database locks. Apply world-AI proposals only after checking their preconditions against current state; see [world AI and invention](world-and-invention.md).
 
+## Admin configuration and accelerated runs
+
+Admins must be able to manage AI world parameters and test the game in accelerated simulations. Expose a playtest view for observing activity, inspecting agents and events, changing settings, and comparing runs. The proposed controls and boundaries are described in [administration and accelerated simulation](admin-and-simulation.md). Live multiplayer acceleration is deferred beyond this test-mode scope.
+
+Separate logical simulation time from wall-clock scheduling from the first prototype. Normal and accelerated execution reuse the same simulation engine and logical turn length. Process bounded batches of consecutive turns, checkpoint between jobs, and schedule further work while within the run's horizon and budget. Do not rely on one long-running request or skip agent actions to achieve a speed label. Pause and stop take effect at a committed turn boundary. Measure achieved speed; the preferred hosting stack does not establish an attainable multiplier.
+
+Configuration is versioned, validated, and activated at a turn boundary through server-authorized admin APIs. Record the administrator, before/after values, and effective turn. Include the active configuration version in turns and world-AI proposals. Restore older settings by activating a new version referencing them; committed history remains intact.
+
+The proposed first runner creates isolated worlds from consistent snapshots. Scope state, deployments, events, jobs, and reward ledgers to a world or run identifier, with access checks that prevent test workers from writing live records. Each snapshot retains the rules, configuration, agent/model versions, logical clock, and pending work needed to resume. One live deployment per player remains the rule; simulation copies are scoped to their test run.
+
+Schedule gameplay intervals, including world-AI evaluations, in logical time. Enforce operating budgets and request limits in wall-clock time. Fresh-AI runs wait or pause when required generation cannot keep pace; they must not silently reduce AI cadence. Recorded-proposal and fixed-scenario modes are explicitly labeled alternatives with different evidence limits. Persist generated inputs and resolved outcomes because a random seed alone does not guarantee reproducible external AI generation.
+
 ## Proposed persistent records
 
 These are conceptual entities, not a finished SQL schema.
@@ -89,6 +102,8 @@ These are conceptual entities, not a finished SQL schema.
 | World events and reward ledger | Committed outcomes and uniquely accounted rewards |
 | Research and discoveries | Capability unlocks, contributions, designs, and validation conditions |
 | Replay checkpoints and events | Reconstructable history under known rule and model versions |
+| World configurations and admin changes | Versioned parameters, validation, actor, change history, and effective turn |
+| Simulation runs and snapshots | Isolated world identity, starting state, versions, logical time, requested/achieved pace, status, budgets, and results |
 
 Keep credentials on the server and enforce ownership and visibility at every account-facing boundary. A separate object store may be appropriate for model artifacts and large replay payloads; its choice is still open. Small artifacts can be evaluated for database storage during the prototype.
 
@@ -109,6 +124,8 @@ Turning a replay into practice creates a separate local scenario. Protect other 
 The proposed scaling unit is a region with bounded population and work. A larger connected world would require partitioning and explicit, duplicate-safe handoffs for traveling agents. Cross-region travel is deferred until a single region is reliable.
 
 Measure inference time, simulation time, database writes, queue delay, AI-generation cost, replay storage, and cost per active agent-day. Count deployed agents as active workload even if their players are offline.
+
+For accelerated runs, also measure simulated time per wall-clock second, achieved versus requested pace, checkpoint recovery, and cost per simulated agent-day. Report fresh-AI and fixed-input benchmarks separately.
 
 Massive multiplayer is not a demonstrated property of this architecture. Keep the simulation library independent of request handlers so a different worker runtime can be introduced if measured cost, latency, or sustained load requires it.
 

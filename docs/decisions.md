@@ -23,6 +23,8 @@ This document records the current design intent. It does not establish that a fe
 | D06 | World developments are driven by AI | Developments respond to state and history rather than a programmed chronology |
 | D07 | Agent decisions can use small decision models | Keep autonomous action selection distinct from world generation |
 | D08 | Prefer a mobile web app with Vercel and Neon | Validate browser training and backend simulation on this stack first |
+| D09 | Admins can manage AI world parameters | Provide administrative configuration with explicit scope, validation, and change history |
+| D10 | Admins can test the game in accelerated simulations | Observe longer-term behavior, progression, and balance without waiting for normal game time; use the gameplay simulation rules and measure achievable speed |
 
 ## Features under investigation
 
@@ -45,6 +47,9 @@ This document records the current design intent. It does not establish that a fe
 | P07 | Keep practice generous; avoid scarcity based on local training counters | Players control their own devices and need room to experiment |
 | P08 | Prefer recoverable failures during early playtests | Preserves learning and attachment while loss rules are undecided |
 | P09 | Use "Teach one mind. Change a world." as the working tagline | Communicates teaching and shared-world impact |
+| P10 | Start accelerated admin tests in isolated worlds created from scenarios or snapshots | Compare parameter sets without changing live player progress; live-world acceleration is deferred beyond the current playtesting scope |
+| P11 | Version world configuration and activate changes at turn boundaries | Associate outcomes with settings and restore earlier settings for future turns |
+| P12 | Reuse the gameplay simulation rules for normal and accelerated runs | Test actual world behavior and measure achieved throughput without changing logical turn length |
 
 ## Open product decisions
 
@@ -57,6 +62,8 @@ This document records the current design intent. It does not establish that a fe
 | How do capabilities, research dependencies, and specialization work? | Shapes strategy and compatibility between model versions | Before a broader research tree |
 | How fast does the world advance? | Affects spectating, usefulness of decisions, server cost, and offline play | Persistent-world prototype |
 | How much can the world AI change, and how often? | Affects coherence, fairness, and whether agents can adapt | AI-development prototype |
+| Which AI world parameters, ranges, and world or region overrides should admins control first? | Defines the initial admin console and validation rules; categories are proposed in the admin design | Admin configuration prototype |
+| What simulated duration, agent count, speed target, and cost budget should accelerated runs support? | Defines measurable performance targets; no multiplier is guaranteed yet | Accelerated simulation prototype |
 | What are land, structure, and shared-project permissions? | Determines cooperation and conflict | Construction prototype |
 | Is PvP supported, and what can be lost? | Changes training pressure and the cost of being away | Before competitive features |
 | What counts as a novel invention and who gets credit? | Determines discovery rewards and collaborative research | Invention prototype |
@@ -64,6 +71,8 @@ This document records the current design intent. It does not establish that a fe
 | How are long absences and offline earnings handled? | Affects world population, compute cost, and progression | Before extended playtests |
 | What scale and latency should be supported? | Determines capacity planning and region design | After measured load tests |
 | Is there monetization, and what form does it take? | Affects access, fairness, and operating costs | After evidence of the core appeal |
+
+The clarified acceleration requirement concerns admin playtesting. Accelerating the live multiplayer world is a separate, deferred extension and does not block the test mode.
 
 ## Current evidence limits
 
@@ -76,5 +85,7 @@ No game implementation, model artifact, database schema, deployment, or release 
 | Date | Change |
 | --- | --- |
 | 2026-12-01 | Recorded the initial game direction, separated proposals and open questions, and defined staged prototype evidence |
+| 2026-12-01 | Added admin control of AI world parameters and accelerated world simulations as requirements, with proposed snapshot runs and staged validation |
+| 2026-12-01 | Clarified that fast simulations are for admin playtesting; added an early test workflow and deferred live-world acceleration beyond this scope |
 
 When a decision is resolved, update its status here and amend the affected design and prototype documents in the same change.

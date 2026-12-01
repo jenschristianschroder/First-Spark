@@ -22,6 +22,7 @@ The preferred delivery platform is a mobile web app, with Vercel and Neon as the
 - **Progression:** work and discoveries support levels, research, and enhanced capabilities.
 - **Construction and invention:** investigate structures and useful designs that were not individually authored as game objects.
 - **Spectating:** watch behavior, review significant moments, and turn observations into further training.
+- **Administration and playtesting:** admins can manage AI world parameters and test the game in accelerated simulations to inspect behavior, progression, and balance over longer periods. Exact controls and achievable speeds remain to be validated.
 
 The setting, visual style, economy, exact training interface, and competitive rules are still open.
 
@@ -31,6 +32,7 @@ The setting, visual style, economy, exact training interface, and competitive ru
 | --- | --- |
 | [Game design](docs/game-design.md) | Player experience, training, progression, multiplayer, construction, and spectating |
 | [World AI and invention](docs/world-and-invention.md) | AI authority, world consistency, experimental construction, and the limits of invention |
+| [Administration and accelerated simulation](docs/admin-and-simulation.md) | Admin parameter controls, simulation runs, comparison, and live-world boundaries |
 | [Technical architecture](docs/architecture.md) | Proposed browser, Vercel, and Neon responsibilities; model deployment and world updates |
 | [Prototype plan](docs/prototype-plan.md) | Staged experiments, evidence to collect, and gates before expanding scope |
 | [Decisions and open questions](docs/decisions.md) | Established direction, proposed choices, and unresolved product decisions |

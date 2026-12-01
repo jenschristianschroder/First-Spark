@@ -10,9 +10,13 @@ The first complete experience is: teach the agent a useful behavior, deploy it a
 
 Choose a deliberately small environment. A grid or simple spatial map with resources, a return point, and one recognizable hazard is a candidate. The final game's setting and visual style need not be decided to test this loop.
 
+Admin control of AI world parameters and accelerated game playtesting are requirements. Introduce clock foundations and basic fast-playtest controls early, add isolated admin runs with persistence, and expose AI controls when world generation is implemented. Test scenarios and snapshots are the proposed starting points; live-world acceleration is deferred beyond this playtesting scope. See [administration and accelerated simulation](admin-and-simulation.md).
+
 ## Stage 1: demonstrate useful local learning
 
 Build a practice environment and a compact model that learns from demonstrations and corrections. Compare it with a simple baseline policy and its own earlier checkpoint.
+
+Keep the simulation engine reusable and give it an explicit logical clock, independent of rendering and real-time scheduling. Provide a basic developer/admin playtest view with selectable pace, pause, agent inspection, and restart from the same scenario. This early tool tests the available gameplay; server-authorized shared admin runs follow in Stage 2.
 
 Evidence to collect:
 
@@ -21,6 +25,7 @@ Evidence to collect:
 - Whether a player can recognize a mistake and provide a correction that helps.
 - Regression on previously learned tasks after a new lesson.
 - Agreement between browser and proposed server inference.
+- An admin can observe the resource-collection scenario at accelerated pace, pause to inspect an outcome, and rerun it after adjusting an available world parameter.
 
 **Gate:** show meaningful, reproducible improvement within a practical mobile session. Set explicit numerical targets before measuring; none have been selected yet. If this fails, reduce the task or model complexity before adding world scope.
 
@@ -38,6 +43,22 @@ Evidence to collect:
 - Two or more players' agents interact with the same authoritative resources.
 
 **Gate:** a consistent shared world with an understandable reward record and no dependence on the player's open browser.
+
+### Stage 2 admin milestone: configuration and accelerated simulation
+
+Add authorized admin access, versioned world settings, consistent snapshots, and isolated simulation runs. AI parameter fields can be introduced with Stage 4 when they have real effects; this milestone establishes the configuration lifecycle and simulation controls.
+
+Evidence to collect:
+
+- Admin operations are authorized on the server; ordinary players cannot change settings or control runs.
+- Configuration changes activate at a recorded turn boundary, with actor and before/after values retained.
+- A snapshot run cannot modify live state, player progression, or rewards.
+- Start, pause, resume, single-turn advance, and stop preserve committed state across retries and restarts.
+- Normal and accelerated execution match at the same logical horizon for a fixed scenario with the same recorded inputs and execution environment.
+- Requested and achieved speed, simulated duration, workload, cost, and stop reason are recorded.
+- The admin can watch accelerated gameplay, inspect agents and events, change settings, and compare runs from the same initial state.
+
+**Gate:** demonstrate faster-than-normal execution within an agreed workload and budget, with correct isolation and accounting. Set numerical targets before measuring; no speed multiplier is yet guaranteed. The next AI stage must measure generation costs separately.
 
 ## Stage 3: connect spectating to teaching
 
@@ -57,6 +78,8 @@ Evidence to collect:
 
 Give a world AI regional state and history, plus a small structured development vocabulary. Candidate categories are resources, hazards, and cooperative opportunities.
 
+Expose admin controls for the selected AI parameters, with units, valid ranges, activation versions, and change history. Compare candidate settings in accelerated runs from the same snapshot. Label fresh-generation, recorded-proposal, and AI-disabled modes explicitly.
+
 Evidence to collect:
 
 - Proposed developments respond to actual activity and change playable state.
@@ -65,6 +88,9 @@ Evidence to collect:
 - Accepted developments remain consistent across retries and replays.
 - Periods without a new development are supported.
 - Generation cost and cadence are measured for the whole region.
+- Admin parameter changes affect actual proposal generation and enforced world limits, and stale configuration versions are handled explicitly.
+- Accelerated fresh-AI runs preserve simulated development cadence and report throughput or budget limits without silently substituting another mode.
+- Repeated fresh-AI runs separate generation variability from the effect of a configuration change; seeds alone are not treated as proof of repeatability.
 
 **Gate:** players can connect developments to world history and adapt through training. Decorative narration alone does not meet the goal.
 

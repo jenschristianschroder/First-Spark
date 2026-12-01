@@ -7,6 +7,7 @@ Status: proposed design, 2026-12-01. AI-generated world development is establish
 | Layer | Responsibility |
 | --- | --- |
 | Player's small decision model | Select actions and experiments using permitted observations, memory, and researched capabilities |
+| Admin configuration | Set world-AI direction, permitted development operations, cadence, and enforced limits within supported rules |
 | World AI | Propose environmental developments, opportunities, discoveries, and responses to collective activity |
 | Simulation rules | Resolve actions and interactions consistently, account for resources, and enforce capabilities and ownership |
 
@@ -14,9 +15,11 @@ The world AI does not choose the player's agent's decisions. AI descriptions do 
 
 The desired world has no authored chronology of required events. A technical scheduler can request an update, while the content and consequences of that update depend on current conditions and recorded activity.
 
+Admins must be able to manage AI world parameters. Candidate controls include objectives, resource bounds, hazard limits, development cadence, and generation budgets; the exact parameter schema remains proposed. Administrative settings define the space in which the AI develops the world. See [administration and accelerated simulation](admin-and-simulation.md) for configuration and accelerated test runs.
+
 ## How the world develops
 
-A regional world-AI request should receive an authoritative state snapshot, relevant recent events, longer-term context, available development operations, and resource or disruption budgets.
+A regional world-AI request should receive an authoritative state snapshot, relevant recent events, longer-term context, available development operations, resource or disruption budgets, and the active admin configuration version. Distinguish AI guidance from hard limits enforced when applying a proposal.
 
 Possible developments include resource redistribution, environmental conditions, changes to routes, settlement demands, cooperative opportunities, and discoveries that expose research possibilities. The exact vocabulary is open.
 
@@ -29,6 +32,7 @@ The AI should be able to propose no change. Constant novelty or escalating diffi
 Represent a proposed development as structured data containing:
 
 - The affected region and state version.
+- The world or simulation-run identity and configuration version used to generate the proposal.
 - Preconditions and affected entities.
 - Proposed changes and their timing.
 - Resource sources, sinks, and bounded costs.
@@ -37,9 +41,11 @@ Represent a proposed development as structured data containing:
 
 The server checks ownership, permissions, valid references, capabilities, budgets, and state consistency before accepting the proposal. Schema-valid output alone does not establish semantic validity.
 
-Do not hold a database transaction open while waiting for model generation. Check the proposal against current state before committing it, and reject or regenerate stale proposals that no longer apply. Persist accepted changes and their versions so retries and replays refer to the same event.
+Do not hold a database transaction open while waiting for model generation. Check the proposal against current state and active configuration before committing it, and reject, revalidate, or regenerate stale proposals as appropriate. Persist accepted changes and their versions so retries and replays refer to the same event.
 
 Canonical state lives in the database. Summaries and AI explanations are derived context, not a substitute for that state. A failed or rejected generation must leave the existing world usable.
+
+For accelerated admin playtests, keep development cadence tied to simulated time. Run fresh AI generation when evaluating adaptive world behavior, and record its actual latency and cost. Runs with recorded developments or AI disabled must identify that mode; their results do not establish how fresh AI would respond. Accelerating the live multiplayer world is deferred beyond the current admin-testing scope.
 
 ## A stable interface for small models
 
