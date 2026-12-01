@@ -1,0 +1,125 @@
+# Technical architecture
+
+Status: proposed architecture, 2026-12-01. No application or infrastructure has been implemented. Vercel and Neon are the preferred starting stack; performance and scale are unmeasured.
+
+## Responsibilities
+
+| Component | Proposed responsibility |
+| --- | --- |
+| Mobile web app / PWA | Training interaction, world rendering, spectating, replays, research, and account UI |
+| Local training worker | Compact-model training, practice simulation, candidate evaluation, and resumable checkpoints |
+| Vercel application | Authenticated APIs, upload validation, model deployment, and delivery of world views |
+| Vercel simulation jobs | Authoritative region updates and execution of deployed small decision models |
+| World-AI jobs | Generate regional development proposals from state and relevant history |
+| Neon Postgres | Persistent identities, model metadata, deployments, world state, progression, and event accounting |
+
+Next.js, TensorFlow.js, and Vercel Queues are initial candidates, not locked implementation choices. Authentication, rendering library, model architecture, and model-artifact storage remain to be selected.
+
+```mermaid
+flowchart TD
+    Phone["Phone web app and local trainer"] -->|"Candidate model"| API["Vercel application"]
+    API -->|"World views and replays"| Phone
+    API <-->|"Read and validate writes"| DB["Neon state and history"]
+    Jobs["Scheduled and queued work"] --> Sim["Simulation and small models"]
+    Jobs --> World["World AI"]
+    Sim <-->|"State and outcomes"| DB
+    DB -->|"Snapshot and relevant history"| World
+    World -->|"Development proposals"| Sim
+```
+
+All browser access to canonical state goes through authorized application endpoints. The arrows summarize logical responsibilities rather than prescribing individual services or connections.
+
+## Training on the device
+
+Start with a compact policy that maps structured observations and permitted memory to action choices. Train using demonstrations and replay corrections, with varied practice scenarios and a held-out evaluation set.
+
+Evaluate TensorFlow.js as a browser-training candidate. Test CPU and accelerated execution paths on target devices; worker/backend compatibility, memory usage, heat, and battery impact must be measured. Do not assume a particular GPU API is available on every phone.
+
+The interface should remain responsive during training. Save model and training checkpoints locally and define an authenticated backup strategy for valuable progress. Local browser storage alone is not a permanent account record.
+
+Training must survive interruption by resuming from a checkpoint. Do not rely on sustained background execution after the page is hidden or the phone locks. The deployed agent runs on the backend regardless of the browser session.
+
+## Versioned model contract
+
+Proposed model-version records include the architecture identifier, observation/action schema version, required capabilities, weight artifact reference or bytes, checksum, training provenance, and evaluation results.
+
+Uploads should contain weights for supported architectures. Validate tensor shapes, numeric values, size, required capabilities, and inference resource limits. A player's model is not arbitrary uploaded application code.
+
+Keep normalization, permitted memory, action interpretation, and capability masks consistent between training and server execution. Check browser/server inference agreement with a defined numerical tolerance and deterministic test cases.
+
+The server supplies authorized observations and rejects unavailable actions. Local training metrics and client-supplied reward claims do not award world income. Training provenance can help the player understand a version, but cannot prove how much compute was used on a device.
+
+## One active deployment
+
+The data model should enforce one agent per player and one active deployment per agent. A model version is an immutable behavior artifact; its activation is a separate state change.
+
+Proposed publishing flow:
+
+1. Upload and validate a candidate version.
+2. Verify compatibility with the agent's capabilities and current simulation version.
+3. Schedule activation at a defined region-turn boundary.
+4. Record the active version in the authoritative deployment state.
+5. Include the version in subsequent events and replays.
+
+Reactivating an older policy changes future behavior only. Inventory, research, outcomes, and location remain current. Define how transient model memory is initialized when versions change.
+
+## Advancing the shared world
+
+Begin with discrete simulation turns and bounded work per region. The browser can animate between confirmed states. Turn duration and acceptable spectator delay are product and performance experiments.
+
+A proposed region update reads a consistent state version, builds each agent's observations, evaluates its policy, collects actions, resolves interactions, and commits the resulting state and reward ledger. Conflict resolution must avoid systematically favoring processing order.
+
+Vercel Queues is a candidate for dispatching work. Delivery can repeat and ordering is not strict, so the database must enforce the region's expected version and the identity of each committed turn. An atomic commit should cover state changes, reward entries, and durable records of follow-up work. Retries must not produce duplicate rewards, developments, or deployments.
+
+Use a scheduled recovery process to redispatch due or stalled regions. Persist pending work before relying on its delivery, so a crash after a state commit does not permanently stop progression. Do not rely on process memory or a forever-running timer as the world clock.
+
+Keep model generation outside database locks. Apply world-AI proposals only after checking their preconditions against current state; see [world AI and invention](world-and-invention.md).
+
+## Proposed persistent records
+
+These are conceptual entities, not a finished SQL schema.
+
+| Record | Purpose |
+| --- | --- |
+| Players and agents | Account ownership, the single agent's identity, and current progression |
+| Model versions and deployments | Immutable policies, compatibility, and the active-version history |
+| Regions and turns | Authoritative state version, logical time, and work coordination |
+| World entities and components | Positions, properties, ownership, structure assemblies, and connections |
+| Development proposals | Generated changes, preconditions, validation, and acceptance status |
+| World events and reward ledger | Committed outcomes and uniquely accounted rewards |
+| Research and discoveries | Capability unlocks, contributions, designs, and validation conditions |
+| Replay checkpoints and events | Reconstructable history under known rule and model versions |
+
+Keep credentials on the server and enforce ownership and visibility at every account-facing boundary. A separate object store may be appropriate for model artifacts and large replay payloads; its choice is still open. Small artifacts can be evaluated for database storage during the prototype.
+
+For Vercel Fluid compute, current Neon guidance recommends standard Postgres TCP connections with pooling. Select a driver and lifecycle management after the application runtime is chosen, and place simulation compute near the database.
+
+## Spectating and replays
+
+Send each spectator only authorized state and events for the area being viewed. Start with a simple update transport appropriate to the measured pacing; select polling, streaming, or another transport on evidence.
+
+The browser renders confirmed states and interpolates presentation. Meaningful latency should be visible. Pausing a replay does not pause the authoritative simulation.
+
+Replay data must retain enough state, events, model versions, and rule versions to explain actual outcomes. If exact replay cannot be guaranteed across runtime differences, record the resolved actions and outcomes rather than recreating them by running an updated model.
+
+Turning a replay into practice creates a separate local scenario. Protect other players' hidden state when generating that scenario and label alternative outcomes as simulated.
+
+## Scaling and observability
+
+The proposed scaling unit is a region with bounded population and work. A larger connected world would require partitioning and explicit, duplicate-safe handoffs for traveling agents. Cross-region travel is deferred until a single region is reliable.
+
+Measure inference time, simulation time, database writes, queue delay, AI-generation cost, replay storage, and cost per active agent-day. Count deployed agents as active workload even if their players are offline.
+
+Massive multiplayer is not a demonstrated property of this architecture. Keep the simulation library independent of request handlers so a different worker runtime can be introduced if measured cost, latency, or sustained load requires it.
+
+## Technical references
+
+References reviewed during design on 2026-12-01. Verify relevant APIs again when implementing against chosen package versions.
+
+- [TensorFlow.js model training](https://www.tensorflow.org/js/guide/train_models)
+- [TensorFlow.js platforms and backends](https://www.tensorflow.org/js/guide/platform_environment)
+- [Browser page lifecycle](https://developer.chrome.com/docs/web-platform/page-lifecycle-api)
+- [Vercel Functions limits](https://vercel.com/docs/functions/limitations)
+- [Vercel Queues](https://vercel.com/docs/queues)
+- [AI SDK structured output](https://vercel.com/docs/ai-gateway/modalities/text-generation)
+- [Connecting Neon from Vercel](https://neon.com/docs/guides/vercel-connection-methods)
