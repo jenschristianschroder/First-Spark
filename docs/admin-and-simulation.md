@@ -13,6 +13,8 @@ User story: **As an admin, I want to test the game at increased simulation speed
 
 The controls and workflows below are proposals. The current scope is admin playtesting, with isolated test worlds as the proposed implementation. Live multiplayer acceleration is a separate, deferred extension.
 
+The [UI and graphics specification](ui-design.md) defines the responsive admin workspace, run/settings screens, state feedback, object inspection, and client rendering checks. It uses the same extensible visual system as the player app.
+
 ## Admin playtest experience
 
 The admin selects a test scenario or snapshot, adds test agents using chosen model versions, adjusts world settings, and runs the game at a selected pace. The world view shows actual simulated activity and elapsed game time. The admin can slow down or pause to inspect agents and events, change settings at a recorded boundary, then continue or restart from the starting state to compare outcomes.

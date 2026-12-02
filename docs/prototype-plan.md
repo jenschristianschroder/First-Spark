@@ -8,7 +8,7 @@ M0 is the first playable learning experiment: one untrained agent in a bounded s
 
 The first complete experience is: teach the agent a useful behavior, deploy it alongside other agents, close the browser, return to its activity, and use a recorded mistake to improve the next model version.
 
-Choose a deliberately small environment. A grid or simple spatial map with resources, a return point, and one recognizable hazard is a candidate. The final game's setting and visual style need not be decided to test this loop.
+Choose a deliberately small environment. A grid or simple spatial map with resources, a return point, and one recognizable hazard is a candidate. The [UI and graphics specification](ui-design.md) provides the proposed neutral, abstract presentation, native app interactions, and extensible display contract. The final setting and palette need not be settled to test the loop.
 
 Admin control of AI world parameters and accelerated game playtesting are requirements. Introduce clock foundations and basic fast-playtest controls early, add isolated admin runs with persistence, and expose AI controls when world generation is implemented. Test scenarios and snapshots are the proposed starting points; live-world acceleration is deferred beyond this playtesting scope. See [administration and accelerated simulation](admin-and-simulation.md).
 
@@ -27,8 +27,10 @@ Evidence to collect:
 - Agreement between browser model computation and server policy inference on matched observations; all gameplay evaluation remains on the server.
 - Server-run execution and result retrieval remain independent of an open browser or client rendering rate.
 - An admin can observe the resource-collection scenario at accelerated pace, pause to inspect an outcome, and rerun it after adjusting an available world parameter.
+- Navigation, inspection, teaching states, failure recovery, and accessible operation pass the applicable M0 UI checks.
+- Unfamiliar entity kinds and clearly labeled synthetic assemblies can be displayed and inspected through generic descriptors, with bounded fallbacks and measured R0–R2 rendering performance.
 
-**Gate:** satisfy A01–A07 and A17 in the acceptance matrix, including held-out improvement, mobile training budgets, correction, repeatable server simulation, and the execution boundary. These numerical learning thresholds are proposed and must be frozen before measurement. If the gate fails, reduce task or model complexity and record any protocol revision before adding world scope.
+**Gate:** satisfy A01–A07 and A17–A19 in the acceptance matrix, including held-out improvement, mobile training budgets, correction, repeatable server simulation, the execution boundary, and UI/graphics behavior. These numerical learning thresholds are proposed and must be frozen before measurement. If the gate fails, reduce task or model complexity and record any protocol revision before adding world scope.
 
 ## Stage 2: prove persistent participation
 
@@ -59,7 +61,7 @@ Evidence to collect:
 - Requested and achieved speed, simulated duration, workload, cost, and stop reason are recorded.
 - The admin can watch accelerated gameplay, inspect agents and events, change settings, and compare runs from the same initial state.
 
-**M1 exit gate, after Stages 2 and 3:** use A08–A13 to demonstrate persistent participation, isolation, replay-to-teaching, and the confirmed 100x fixed-input target for 100 agents. The six-hour horizon and budget are proposed in the acceptance matrix; no speed multiplier is yet demonstrated. Fresh-AI performance and the recorded-AI repeat of A13 are separate Stage 4 gates.
+**M1 exit gate, after Stages 2 and 3:** use A08–A13 to demonstrate persistent participation, isolation, replay-to-teaching, and the confirmed 100x fixed-input target for 100 agents. The six-hour horizon and budget are proposed in the acceptance matrix; no speed multiplier is yet demonstrated. Extend A18 to deployment, live activity, replay, and snapshot tests. Fresh-AI performance and the recorded-AI repeat of A13 are separate Stage 4 gates.
 
 ## Stage 3: connect spectating to teaching
 
@@ -93,7 +95,7 @@ Evidence to collect:
 - Accelerated fresh-AI runs preserve simulated development cadence and report throughput or budget limits without silently substituting another mode.
 - Repeated fresh-AI runs separate generation variability from the effect of a configuration change; seeds alone are not treated as proof of repeatability.
 
-**Gate:** satisfy A14–A16, including bounded playable developments, parameter comparison, and the confirmed 10x fresh-AI target for 100 agents. Players must be able to connect developments to world history and adapt through training; decorative narration alone does not meet the goal.
+**Gate:** satisfy A14–A16 and the M2 extension of A18, including bounded playable developments, parameter comparison, usable AI controls, and the confirmed 10x fresh-AI target for 100 agents. Players must be able to connect developments to world history and adapt through training; decorative narration alone does not meet the goal.
 
 ## Stage 5: construction and cooperation
 

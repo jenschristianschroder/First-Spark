@@ -31,6 +31,14 @@ flowchart TD
 
 All browser access to canonical state goes through authorized application endpoints. World simulation is server-side from M0, including practice, candidate evaluation, and accelerated admin testing. The browser renders confirmed states and may interpolate presentation; it does not advance world rules or compute authoritative gameplay outcomes. The arrows summarize logical responsibilities rather than prescribing individual services or connections.
 
+## Client presentation contract
+
+The [UI and graphics specification](ui-design.md) defines adaptive player/admin views and an abstract visual system that is not tied to a fixed gameplay-type or artwork catalog. Keep simulation entities separate from a versioned declarative presentation envelope: stable identity, authorized geometry and properties, meaningful relationships, and a fallback footprint/summary. New entity kinds using supported descriptors should display without dedicated artwork or type-specific client changes.
+
+Use trusted versioned adapters for new presentation needs, including overlays, inspection sections, and actions. Unsupported schema or geometry must remain identifiable through a bounded fallback; it must not crash the world view or imply unsupported behavior. Validate geometry/complexity and filter all visuals and inspection data by viewer permissions. Descriptors are data, never arbitrary client code.
+
+Choose rendering technology, transport, compatibility rules, and numeric budgets during technical design against UI09–UI12 and the synthetic R0–R2 visual fixtures. On-device training must not block navigation and input feedback. Camera animation, update sampling, and reduced visual detail remain independent of authoritative server time.
+
 ## Training on the device
 
 Every new agent starts with untrained weights and no example data. The V1 working baseline is a compact reactive policy mapping the specified current observations to action choices. Demonstrations and replay corrections are the proposed training method, with varied practice scenarios and a held-out evaluation set. These are explicit prototype assumptions; exact model architecture and algorithms are technical-design choices.

@@ -2,7 +2,7 @@
 
 Status: proposed measurement plan, 2026-12-02. All rows are **not run**. Starting untrained, server-side world simulation, and the 100x/10x targets for 100 agents are confirmed requirements; other numerical thresholds are proposed. This plan does not report test results.
 
-The [V1 behavior specification](v1-specification.md) defines the rules, clocks, roles, and fixtures. Freeze the fixture manifest, model versions, training budget, configuration, and evaluation protocol before a measured run. Revise targets visibly if evidence requires a change; preserve failed results.
+The [V1 behavior specification](v1-specification.md) defines the rules, clocks, roles, and simulation fixtures. The [UI and graphics specification](ui-design.md) defines screens, visual fixtures, and detailed UI checks. Freeze the fixture manifest, model versions, training budget, configuration, and evaluation protocol before a measured run. Revise targets visibly if evidence requires a change; preserve failed results.
 
 ## Evidence and gate ownership
 
@@ -27,6 +27,8 @@ Each result records test ID, source revision, configuration and model hashes, se
 | A15 | M2: fresh-AI performance | For three runs of the 100-agent, six-hour fixture, each completes in at most 2,160 wall-clock seconds (at least 10x), with every due AI evaluation receiving a valid fresh response or explicit generated no-change; no failed evaluations, substituted responses, or skipped due calls; remain within the approved run ceiling | Engineering |
 | A16 | M2: parameter comparison | Compare baseline and one changed parameter using three paired starting scenarios and fresh generation. Report delivered units, credits, idle fraction, recovery count, resource stock, accepted developments, and runtime/cost variation; the admin can identify which configuration produced each outcome | Playtest lead and engineering |
 | A17 | M0: server execution boundary | Teaching actions advance isolated server state; candidate gameplay evaluation and all simulation turns execute on server workers. Close the browser during an automated run and reconnect to its recorded progress/results. Changing client frame rate or local state cannot change server outcomes; unauthorized run controls and invalid candidate artifacts are rejected | Engineering |
+| A18 | M0: app interaction; extend in M1/M2 | Pass applicable UI01–UI08 checks for navigation, adaptive layouts, inspection, teaching, admin controls, recovery, privacy, and accessibility. Extend the same checks to live deployments/replay in M1 and AI settings/comparison in M2; integrate comprehension observations into A06 | Playtest lead and engineering |
+| A19 | M0: extensible graphics baseline | Pass UI09–UI12 using generic descriptors, unfamiliar entity kinds, compatibility fallbacks, faithful detail changes, and R0–R2 client fixtures. Synthetic assemblies test presentation only; keep measured client rendering separate from A13/A15 server throughput | Engineering |
 
 ## Learning protocol
 
@@ -61,8 +63,8 @@ The proposed USD 5 ceiling is a budget boundary, not a forecast of current hosti
 
 ## Design sequence and remaining evidence
 
-1. Design M0's server world-simulation contract, authenticated practice/run APIs, candidate upload validation, server evaluation, example capture, on-device model trainer, checkpoints, and browser inspection against A01–A07 and A17. Record numerical browser/server model-inference tolerance, then verify matched model outputs on fixed observations; gameplay outcomes are always evaluated on the server.
-2. Run M0 gates before expanding its existing server execution and retained run state into persistent multiplayer. Design M1 durable identity, state transactions, live deployments, events, replay, and extended admin isolation against A08–A13, including backup/retention policies from the V1 specification.
-3. Use measured inference and turn costs to design M2 generation scheduling and its resource limits, then execute A14–A16 and repeat A13 with recorded AI inputs. Keep achieved performance and cost separate from target values.
+1. Design M0's server world-simulation contract, authenticated practice/run APIs, candidate upload validation, server evaluation, example capture, on-device model trainer, checkpoints, and browser inspection against A01–A07 and A17–A19. Record numerical browser/server model-inference tolerance, then verify matched model outputs on fixed observations; gameplay outcomes are always evaluated on the server.
+2. Run M0 gates before expanding its existing server execution and retained run state into persistent multiplayer. Design M1 durable identity, state transactions, live deployments, events, replay, and extended admin isolation against A08–A13, including backup/retention policies from the V1 specification. Extend A18 to the M1 flows.
+3. Use measured inference and turn costs to design M2 generation scheduling and its resource limits, then execute A14–A16, extend A18 to M2, and repeat A13 with recorded AI inputs. Keep achieved performance and cost separate from target values.
 
 M0 technical design may proceed with the proposed defaults. Device availability, acceptance thresholds other than the confirmed speed/population targets, operating budget, and later pilot policies remain reviewable product assumptions. There is no implementation, feasibility, or release approval implied by this matrix.

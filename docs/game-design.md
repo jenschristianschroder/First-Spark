@@ -113,9 +113,9 @@ Inspection should show observable facts: energy, inventory, perceived objects, a
 
 The player can save a moment as a training scenario and teach an alternative. Pausing pauses playback or practice; the shared world continues. Live viewing should disclose meaningful delay and reflect confirmed simulation state.
 
-Invented structures should be rendered from their recorded components, connections, and states. This makes construction and experiments visible without requiring unique hand-authored art for every design.
+Invented structures should be rendered from their recorded geometry, components, connections, and states. Generic visual descriptions and property inspection must support unfamiliar object kinds without requiring unique artwork or limiting inventions to the initial graphical components.
 
-The proposed visual system shows an assembly's silhouette at a distance and reveals parts and connections as the player zooms or inspects it. Player and admin views use the same component vocabulary. Synthetic renderer fixtures may be used before invention gameplay exists, but must be identified as display tests.
+The proposed neutral, abstract visual system shows an assembly's footprint at a distance and reveals parts and connections as the player zooms or inspects it. Player and admin views use the same presentation contract, with authorized fields and trusted extensions where needed. Synthetic renderer fixtures may be used before invention gameplay exists, but must be identified as display tests; see the [UI and graphics specification](ui-design.md).
 
 Watching other players is a possible social feature, subject to visibility, private research, and hidden-location rules that have not yet been decided.
 

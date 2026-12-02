@@ -57,7 +57,7 @@ An AI-generated crystal storm might have familiar properties such as reduced vis
 
 Represent objects through properties and supported interactions rather than assuming every possible invention has a permanently enumerated object ID in the model's inputs. The choice of representation and its capacity are research questions for the prototype.
 
-New capabilities that require new observations or actions need a versioned interface, capability checks, and compatible training scenarios. World generation cannot silently add behavior unsupported by the simulation or renderer.
+New capabilities that require new observations or actions need a versioned interface, capability checks, and compatible training scenarios. World generation cannot silently add behavior unsupported by the simulation. Unfamiliar entity kinds should remain displayable through generic visual descriptors or an honest fallback, even when a specialized visual treatment is unavailable.
 
 ## Invention beyond authored objects
 
@@ -69,7 +69,7 @@ An illustrative timer could consist of a container, a slow fluid inlet, and a le
 
 The proposed starting domains are materials, energy, fluid, signals, and connections. Implementing all of them at once is not a prototype requirement. A small subset should first demonstrate useful combinations and consistent outcomes.
 
-The confirmed graphics direction requires inventions to remain representable as complexity grows. The proposed [component-based visual system](ui-design.md) renders supported parts, connections, orientation, and observable state directly from the server's assembly record, with detail revealed by zoom and inspection. Visual support for an unfamiliar arrangement does not add unsupported physical rules or establish that the arrangement functions.
+The confirmed graphics direction requires inventions and future features to remain representable as complexity grows, without being constrained by the current graphical components. The proposed [UI and graphics specification](ui-design.md) separates simulation entities from generic, versioned visual descriptions of geometry, relationships, and observable state. It uses neutral abstract graphics, progressive detail, property inspection, and fallbacks for unfamiliar data. Trusted view adapters can add new presentations without defining a permanent inventory of drawable game objects. Visual support does not add physical rules or establish that an arrangement functions.
 
 ## What counts as an invention
 

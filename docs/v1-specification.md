@@ -2,7 +2,7 @@
 
 Status: working design baseline, 2026-12-02. No game implementation or benchmark results exist. The product owner confirmed untrained starting agents, server-side world simulation, and benchmark targets of 100x with fixed inputs and 10x with fresh world AI, initially for 100 agents. Other defaults below are reversible proposals for technical design, not additional confirmed product commitments.
 
-This document defines observable behavior. Algorithms, tensor layouts, APIs, schemas, rendering, and worker placement are technical-design outputs. The [acceptance matrix](acceptance-matrix.md) defines the evidence required before progressing.
+This document defines observable behavior. Algorithms, tensor layouts, APIs, schemas, rendering implementation, and worker placement are technical-design outputs. The [UI and graphics specification](ui-design.md) supplies the proposed screens, extensible presentation contract, visual language, and client targets. The [acceptance matrix](acceptance-matrix.md) defines the evidence required before progressing.
 
 ## Milestones and scope
 
@@ -131,6 +131,8 @@ The product owner is the user; engineering owns implementation choices and measu
 | Untrained initial policy | Confirmed by product owner | Product owner | Fixed input to M0 design |
 | Server-side world simulation, including practice/evaluation and accelerated testing | Confirmed by product owner | Product owner | Fixed input to M0 design |
 | 100x fixed-input and 10x fresh-AI targets for 100 agents | Confirmed benchmark targets; feasibility unmeasured | Product owner; engineering measures | Fixed input to benchmark design |
+| Simple graphics that scale, support future inventions without a fixed graphical catalog, and a native app feel | Confirmed direction; cartoonish presentation rejected | Product owner | Fixed input to UI and technical design |
+| Screens, neutral top-down presentation, design tokens, visual descriptors, and client rendering targets | Proposed UI baseline | Product owner; engineering and playtest lead validate | M0 design and device/mockup review; extend for M1/M2 |
 | Milestones, teaching workflow, observations, and game rules | Proposed V1 baseline | Product owner | Review in M0 technical design; revise explicitly before implementation if needed |
 | Learning thresholds, test devices, and evaluation fixtures | Proposed acceptance baseline | Product owner and playtest lead | Freeze before M0 evaluation |
 | Rewards, upgrade, visibility, retention, and outage behavior | Proposed pilot baseline | Product owner | Before M1 persistence/API design is finalized |
