@@ -1,6 +1,6 @@
 # World AI and invention
 
-Status: proposed design, 2026-12-01. AI-generated world development is established direction; the mechanisms and invention scope below require prototyping.
+Status: proposed design, updated 2026-12-02. AI-generated world development is established direction; the mechanisms and invention scope below require prototyping. The [V1 behavior specification](v1-specification.md) provides the initial proposed operation vocabulary and admin parameter bounds.
 
 ## Division of authority
 
@@ -22,6 +22,8 @@ Admins must be able to manage AI world parameters. Candidate controls include ob
 A regional world-AI request should receive an authoritative state snapshot, relevant recent events, longer-term context, available development operations, resource or disruption budgets, and the active admin configuration version. Distinguish AI guidance from hard limits enforced when applying a proposal.
 
 Possible developments include resource redistribution, environmental conditions, changes to routes, settlement demands, cooperative opportunities, and discoveries that expose research possibilities. The exact vocabulary is open.
+
+The proposed V1 pilot narrows this to bounded resource-stock changes and temporary hazard placement/removal, plus no change. The broader vocabulary above remains a future direction. Operations, activation timing, generation failure handling, and parameter limits are defined in the V1 baseline; no new model skills or unsupported mechanics may be introduced by a development.
 
 For example, extensive harvesting may lead the AI to propose an opportunity elsewhere and a settlement request for alternative supplies. The agents' response may support a new trade route, leave the opportunity unused, or create competition. This is an illustration of causally connected development, not a mandatory event chain.
 

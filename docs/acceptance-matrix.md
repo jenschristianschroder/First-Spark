@@ -1,0 +1,67 @@
+# V1 acceptance matrix
+
+Status: proposed measurement plan, 2026-12-02. All rows are **not run**. Starting untrained and the 100x/10x targets for 100 agents are confirmed requirements; other numerical thresholds are proposed. This plan does not report test results.
+
+The [V1 behavior specification](v1-specification.md) defines the rules, clocks, roles, and fixtures. Freeze the fixture manifest, model versions, training budget, configuration, and evaluation protocol before a measured run. Revise targets visibly if evidence requires a change; preserve failed results.
+
+## Evidence and gate ownership
+
+Each result records test ID, source revision, configuration and model hashes, seeds, device/runtime versions, scenario and intervention mode, start/end logical time, wall time, outcome, and linked events. Include failed and interrupted runs. Engineering produces reproducible results; the playtest lead records human observations; the product owner decides scope or target revisions.
+
+| ID | Gate | Acceptance condition | Evidence owner |
+| --- | --- | --- | --- |
+| A01 | M0: untrained start | A new player policy uses newly initialized weights and an empty teaching dataset; no pretrained weights, copied examples, or strategic fallback acts on its behalf. Repeat an initialization seed to reproduce its baseline | Engineering |
+| A02 | M0: useful learning | On each of three initialization seeds, after at most 200 player-provided action examples and 60 seconds of training, achieve at least 80% success across 50 held-out maps and improve at least 30 percentage points over that seed's untrained policy | Playtest lead and engineering |
+| A03 | M0: correction and retention | After one additional correction lesson within the same 200-example total and 60-second cumulative training budget, improve success on the corrected scenario family by at least 20 percentage points and lose at most 10 points on the prior task family | Playtest lead and engineering |
+| A04 | M0: mobile use | Run A02 on an iPhone 13 with Safari and a Pixel 7 with Chrome as proposed reference devices; record exact OS/browser builds. Local training lasts at most 60 seconds and UI input-to-feedback p95 stays at or below 200 ms during training | Engineering |
+| A05 | M0: interruption | At three planned interruption points, resume from a checkpoint without lost saved examples or a corrupt model. An unsaved training step may restart; saved progress must remain intact | Engineering |
+| A06 | M0: teachability | At least four of five first-time playtesters complete an initial teach/train/compare loop within five minutes and correctly identify one agent mistake they can correct. Report this as a small pilot, not a population-wide finding | Playtest lead |
+| A07 | M0: game rules and pace | Fixed-seed 1x and accelerated runs reach equal canonical gameplay state and event sequences at the same logical horizon; normalize run IDs and exclude wall-time metrics/operational diagnostics. Include resource contention using test copies, hazard entry, recovery, and a rate-change boundary | Engineering |
+| A08 | M1: persistent participation | Two real accounts deploy one agent each, close both clients for 15 minutes while service is healthy, and return to server-recorded activity. Model replacement produces no extra live agent or rewind of world state | Engineering |
+| A09 | M1: exactly-once outcomes | Inject duplicate and overlapping jobs and interruptions before/after commit. Each turn, deposit reward, purchase, and model activation is committed at most once; processing resumes without losing committed history | Engineering |
+| A10 | M1: replay to lesson | A player inspects their agent's recorded failure, creates a practice scenario, teaches a correction, and deploys a compatible version. Replay remains unchanged and contains no unauthorized information about another player | Playtest lead and engineering |
+| A11 | M1: admin control and isolation | Verify player-denied/admin-allowed operations, parameter validation, recorded activation boundaries, pause/resume/reset/single-step, and immutable source snapshots. Test worlds never mutate live inventory, rewards, deployments, or configuration | Engineering |
+| A12 | M1: recorded progression | Run a script containing an affordable purchase, an unaffordable purchase, and a compatible checkpoint deployment. Match the recorded effects to normal player-command rules; no new trained model or credits appear merely because time is accelerated | Engineering |
+| A13 | M1: fixed-input performance; repeat in M2 | For three fixed-seed runs of the 100-agent, six-simulated-hour fixture, each completes in at most 216 wall-clock seconds (at least 100x); preserve A07 equivalence and stay within the approved run ceiling. Use AI-disabled scenarios in M1 and repeat with recorded AI inputs in M2 | Engineering |
+| A14 | M2: AI boundaries | Exercise valid changes, no change, out-of-range values, excess operations, stale configuration, invalid references, timeout, and conflicting admin changes. Apply only valid bounded effects and record every acceptance/rejection/failure | Engineering |
+| A15 | M2: fresh-AI performance | For three runs of the 100-agent, six-hour fixture, each completes in at most 2,160 wall-clock seconds (at least 10x), with every due AI evaluation receiving a valid fresh response or explicit generated no-change; no failed evaluations, substituted responses, or skipped due calls; remain within the approved run ceiling | Engineering |
+| A16 | M2: parameter comparison | Compare baseline and one changed parameter using three paired starting scenarios and fresh generation. Report delivered units, credits, idle fraction, recovery count, resource stock, accepted developments, and runtime/cost variation; the admin can identify which configuration produced each outcome | Playtest lead and engineering |
+
+## Learning protocol
+
+A learning episode lasts at most 300 logical turns. Success means depositing at least three units without entering recovery. Use the same episode definition and matched world seeds for the untrained policy and candidate. Hold action-selection rules constant and retain any action-randomness seeds.
+
+The player may generate up to 200 labeled observation/action pairs in training scenarios; this includes corrections. Partition the teaching budget into an initial lesson and a later correction lesson for A03. Count all training calls within the 60-second budget, excluding the player's time entering examples. Do not supply hidden scripted demonstrations or evaluate a different checkpoint from the one measured.
+
+The gate's held-out maps and scoring are separate from practice feedback and unavailable to the training workflow. Define the prior-task and correction families before training and reserve 50 maps for each family used by A03. Select a correction family with initial success at or below 60%, using separate training-family examples to teach it; an already-solved family cannot establish corrective learning. After correction, require at least 80% success on that family as well as A03's gain and retention limits. Record every seed's results rather than only the best model.
+
+Report CPU/accelerator backend, model size, training time, inference latency, and thermal or interruption observations for each device. Proposed memory target: peak model/training tensor allocation below 128 MiB; also report whole-page memory where instrumentation permits. Tensor allocation is not total browser memory. If a target is impractical, revise the budget or task explicitly and rerun under a new protocol version.
+
+## Simulation benchmark protocol
+
+The normal clock is one simulated second per logical turn. For the six-hour fixture:
+
+| Quantity | Value |
+| --- | --- |
+| Logical turns | 21,600 |
+| Agents maintained in the world | 100 |
+| Agent-turn opportunities, including recovery turns | 2,160,000 |
+| Fixed-input elapsed-time ceiling | 216 seconds = 3 minutes 36 seconds |
+| Fresh-AI elapsed-time ceiling | 2,160 seconds = 36 minutes |
+| Default AI evaluations in M2 fresh/recorded mode | 36, due at turns 600, 1,200, ..., 21,600; zero in the explicitly AI-disabled M1 variant |
+
+Prepare the matched fixed-input baseline before timing the accelerated comparison: use the AI-disabled fixed scenario in M1, and retain the baseline's AI proposals/outcomes for the recorded-input variant in M2. Separate fixture preparation, model loading, and snapshot creation from execution, but report their times. Timed execution starts when the run is released to its worker and ends after the final committed turn; include queue delay, persistence, generation waits, and retries. Runtime-only microbenchmarks may be reported separately and do not satisfy A13/A15.
+
+Keep one admin viewer connected, showing committed progress at least once per wall-clock second while the run advances. Measure viewer delay; proposed p95 target is two seconds or less. This is an admin inspection target, not a claim that every accelerated turn is rendered. Record actual deployment configuration, provider quotas, run concurrency, and cost-accounting method. Initial performance gates run one test at a time; a later pilot capacity test must include simultaneous live work and admin runs before promising shared capacity.
+
+Use the same recorded cohort for matched performance runs. The seed affects initial conditions and engine randomness; it does not guarantee identical fresh AI outputs. For fresh comparisons report all three runs, including their distribution and failure reasons. Passing three runs is an initial acceptance gate, not evidence of large-scale reliability.
+
+The proposed USD 5 ceiling is a budget boundary, not a forecast of current hosting or model prices. No paid run starts until its operating budget and provider pricing are configured. If metered cost is delayed, enforce a conservative reservation based on configured rates and usage limits and label the reported cost as estimated. A run stopped for budget, timeout, or integrity reasons is incomplete and does not pass a throughput gate.
+
+## Design sequence and remaining evidence
+
+1. Design the M0 simulation contract, example capture, compact local model, checkpoint format, and inspection interface against A01–A07. Record numerical browser/server inference tolerance as part of that design, then verify matched actions and task outcomes on fixed observations.
+2. Run M0 gates before committing to the persistence and model-serving implementation. Design M1 identity, state transactions, events, replay, and admin isolation against A08–A13, including replay/backup/retention policies from the V1 specification.
+3. Use measured inference and turn costs to design M2 generation scheduling and its resource limits, then execute A14–A16 and repeat A13 with recorded AI inputs. Keep achieved performance and cost separate from target values.
+
+M0 technical design may proceed with the proposed defaults. Device availability, acceptance thresholds other than the confirmed speed/population targets, operating budget, and later pilot policies remain reviewable product assumptions. There is no implementation, feasibility, or release approval implied by this matrix.

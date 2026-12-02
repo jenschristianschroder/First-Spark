@@ -15,7 +15,7 @@ The preferred delivery platform is a mobile web app, with Vercel and Neon as the
 ## Core direction
 
 - **One agent per player:** a persistent identity with one active deployment.
-- **Real local training:** players improve a compact decision model in their phone's browser.
+- **Real local training:** each new agent starts untrained; players improve its compact decision model in their phone's browser.
 - **Autonomous participation:** the deployed model runs on the backend, including while its player is away.
 - **An evolving world:** world developments come from AI responding to shared state and history.
 - **Learned decisions:** small models choose agents' actions; consistent rules resolve those actions.
@@ -30,6 +30,8 @@ The setting, visual style, economy, exact training interface, and competitive ru
 
 | Document | Contents |
 | --- | --- |
+| [V1 behavior specification](docs/v1-specification.md) | Milestones, untrained agents, proposed gameplay rules, admin parameter catalog, and decision ownership |
+| [Acceptance matrix](docs/acceptance-matrix.md) | Learning gates, device tests, 100-agent speed benchmarks, and the technical-design sequence |
 | [Game design](docs/game-design.md) | Player experience, training, progression, multiplayer, construction, and spectating |
 | [World AI and invention](docs/world-and-invention.md) | AI authority, world consistency, experimental construction, and the limits of invention |
 | [Administration and accelerated simulation](docs/admin-and-simulation.md) | Admin parameter controls, simulation runs, comparison, and live-world boundaries |
@@ -37,7 +39,9 @@ The setting, visual style, economy, exact training interface, and competitive ru
 | [Prototype plan](docs/prototype-plan.md) | Staged experiments, evidence to collect, and gates before expanding scope |
 | [Decisions and open questions](docs/decisions.md) | Established direction, proposed choices, and unresolved product decisions |
 
-Start with the game design and decisions documents. Use the prototype plan to choose implementation work.
+For technical-design preparation, start with the V1 behavior specification, acceptance matrix, and decision record. The broader game design describes the longer-term direction; the prototype plan orders implementation and evidence gathering.
+
+The confirmed admin benchmark targets are 100x with fixed inputs and 10x with fresh world AI for 100 agents. These are targets, not measured performance. Other V1 numerical defaults are explicitly proposed and remain reviewable.
 
 ## Working principles
 

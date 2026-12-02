@@ -1,6 +1,6 @@
 # Game design
 
-Status: initial design, 2026-12-01. See [decisions and open questions](decisions.md) for what is established and what remains proposed.
+Status: concept design with V1 baseline, updated 2026-12-02. See [decisions and open questions](decisions.md) for established requirements and proposals. The [V1 behavior specification](v1-specification.md) narrows this longer-term direction into testable milestones.
 
 ## Player promise
 
@@ -13,6 +13,8 @@ The setting is undecided. References to robots, settlements, charging, rivers, o
 ## One persistent agent
 
 Each player has one agent with a continuing identity, progression, inventory, and history. The proposed deployment rule permits one active model version for that agent at a time.
+
+Every new player agent starts untrained: new model weights and no teaching examples or pretrained strategy. The engine provides action meanings and legal-action checks, while the player teaches useful action selection. V1 initially proposes a reactive policy; persistent recurrent memory is deferred.
 
 Players may keep earlier model checkpoints and train a candidate version while the current version remains deployed. These are versions of the same agent's behavior. Training simulations do not produce additional live agents or world income.
 
@@ -33,7 +35,7 @@ The sequence describes a player's interaction with the game. It does not prescri
 
 ## Training as the controls
 
-The exact interface remains a prototype question. The starting proposal combines:
+The V1 working method uses demonstrations and corrections; interface usability remains a prototype question. The proposal combines:
 
 - **Demonstrations:** control an agent in a practice environment to provide observation/action examples.
 - **Replay corrections:** select a past decision and demonstrate an alternative in a reconstructed practice scenario.
@@ -74,6 +76,8 @@ The original direction allows income from activity to support progression. The s
 
 These currencies and their exchange rules are not decided. Training credits remain an option, but counts of training iterations performed on a player's device cannot be treated as a trustworthy competitive limit. Server-run evaluations or other server-delivered services are possible uses for such credits.
 
+For the V1 pilot only, the proposed minimum is one credit per deposited resource unit and one player-selected cargo-capacity upgrade. The V1 specification supplies the initial costs and recovery rules; the broader currency and research designs remain open. Admin simulations must label whether player purchases and model deployments are absent, recorded, or performed manually.
+
 Basic practice should be generous enough to encourage experimentation. Rewards should recognize measured useful outcomes, with accounting that prevents duplicate payouts. Construction counts or novel names alone are weak evidence of value.
 
 Currency sources, sinks, upkeep, offline earning limits, and protections against self-dealing require economy design. Real-money trading and monetization have not been selected.
@@ -101,7 +105,7 @@ Blueprints can introduce construction, but open invention requires a more genera
 
 ## Spectating and learning from observation
 
-The proposed viewing experience includes a follow camera, surrounding-world view, agent inspection, significant-event highlights, and replays.
+Basic observation and agent inspection are part of the V1 working baseline, with local practice traces in M0 and world replay-to-teaching in M1. Follow-camera refinements, significant-event highlights, and social spectating remain later proposals.
 
 Inspection should show observable facts: energy, inventory, perceived objects, available actions, and the selected action. Optional model diagnostics can show measured action scores or probabilities where the model supports them. Do not present an invented inner monologue as the model's actual reasoning.
 

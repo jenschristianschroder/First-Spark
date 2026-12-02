@@ -1,6 +1,6 @@
 # Technical architecture
 
-Status: proposed architecture, 2026-12-01. No application or infrastructure has been implemented. Vercel and Neon are the preferred starting stack; performance and scale are unmeasured.
+Status: proposed architecture, updated 2026-12-02. No application or infrastructure has been implemented. Vercel and Neon are the preferred starting stack; performance and scale are unmeasured. Use the [V1 behavior specification](v1-specification.md) and [acceptance matrix](acceptance-matrix.md) as explicit inputs to milestone-specific technical design.
 
 ## Responsibilities
 
@@ -32,7 +32,7 @@ All browser access to canonical state goes through authorized application endpoi
 
 ## Training on the device
 
-Start with a compact policy that maps structured observations and permitted memory to action choices. Train using demonstrations and replay corrections, with varied practice scenarios and a held-out evaluation set.
+Every new agent starts with untrained weights and no example data. The V1 working baseline is a compact reactive policy mapping the specified current observations to action choices. Demonstrations and replay corrections are the proposed training method, with varied practice scenarios and a held-out evaluation set. These are explicit prototype assumptions; exact model architecture and algorithms are technical-design choices.
 
 Evaluate TensorFlow.js as a browser-training candidate. Test CPU and accelerated execution paths on target devices; worker/backend compatibility, memory usage, heat, and battery impact must be measured. Do not assume a particular GPU API is available on every phone.
 
@@ -62,11 +62,11 @@ Proposed publishing flow:
 4. Record the active version in the authoritative deployment state.
 5. Include the version in subsequent events and replays.
 
-Reactivating an older policy changes future behavior only. Inventory, research, outcomes, and location remain current. Define how transient model memory is initialized when versions change.
+Reactivating an older policy changes future behavior only. Inventory, research, outcomes, and location remain current. V1's reactive policy has no recurrent state to migrate; any later recurrent policy requires an explicit memory initialization and migration contract.
 
 ## Advancing the shared world
 
-Begin with discrete simulation turns and bounded work per region. The browser can animate between confirmed states. Turn duration and acceptable spectator delay are product and performance experiments.
+The V1 working baseline uses discrete one-second logical turns and bounded work per region, with a normal target pace of one turn per wall-clock second. The browser can animate between confirmed states. The acceptance matrix proposes viewer-delay limits; pacing and thresholds remain subject to measured revision.
 
 A proposed region update reads a consistent state version, builds each agent's observations, evaluates its policy, collects actions, resolves interactions, and commits the resulting state and reward ledger. Conflict resolution must avoid systematically favoring processing order.
 
@@ -87,6 +87,8 @@ Configuration is versioned, validated, and activated at a turn boundary through 
 The proposed first runner creates isolated worlds from consistent snapshots. Scope state, deployments, events, jobs, and reward ledgers to a world or run identifier, with access checks that prevent test workers from writing live records. Each snapshot retains the rules, configuration, agent/model versions, logical clock, and pending work needed to resume. One live deployment per player remains the rule; simulation copies are scoped to their test run.
 
 Schedule gameplay intervals, including world-AI evaluations, in logical time. Enforce operating budgets and request limits in wall-clock time. Fresh-AI runs wait or pause when required generation cannot keep pace; they must not silently reduce AI cadence. Recorded-proposal and fixed-scenario modes are explicitly labeled alternatives with different evidence limits. Persist generated inputs and resolved outcomes because a random seed alone does not guarantee reproducible external AI generation.
+
+Keep intervention mode separate from world-AI mode. A scheduled player-command script may reference existing trained checkpoints and request purchases under the ordinary rules; it cannot fabricate training, capabilities, or rewards. The proposed V1 failure contract records an AI timeout/rejection as an explicit no-change failure, with admin tests pausing by default; failed evaluations disqualify a nominal fresh-AI benchmark.
 
 ## Proposed persistent records
 
@@ -128,6 +130,8 @@ Measure inference time, simulation time, database writes, queue delay, AI-genera
 For accelerated runs, also measure simulated time per wall-clock second, achieved versus requested pace, checkpoint recovery, and cost per simulated agent-day. Report fresh-AI and fixed-input benchmarks separately.
 
 Massive multiplayer is not a demonstrated property of this architecture. Keep the simulation library independent of request handlers so a different worker runtime can be introduced if measured cost, latency, or sustained load requires it.
+
+The confirmed initial benchmark population is 100 agents, targeting 100x fixed-input and 10x fresh-AI execution. The acceptance matrix proposes a six-hour logical horizon, end-to-end timing, one attached admin viewer, and separate cost reporting. Size no production capacity or service commitment from these target values alone.
 
 ## Technical references
 

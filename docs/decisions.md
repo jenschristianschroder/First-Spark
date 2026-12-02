@@ -1,6 +1,6 @@
 # Decisions and open questions
 
-Last updated: 2026-12-01.
+Last updated: 2026-12-02.
 
 This document records the current design intent. It does not establish that a feature is implemented or technically validated.
 
@@ -25,6 +25,8 @@ This document records the current design intent. It does not establish that a fe
 | D08 | Prefer a mobile web app with Vercel and Neon | Validate browser training and backend simulation on this stack first |
 | D09 | Admins can manage AI world parameters | Provide administrative configuration with explicit scope, validation, and change history |
 | D10 | Admins can test the game in accelerated simulations | Observe longer-term behavior, progression, and balance without waiting for normal game time; use the gameplay simulation rules and measure achievable speed |
+| D11 | Every new player agent starts untrained | Initialize new weights and an empty teaching dataset; no pretrained starter policy, copied player knowledge, or task-solving fallback |
+| D12 | Target 100x with fixed inputs and 10x with fresh world AI for 100 agents | Treat these as benchmark targets accepted by the user, not measured capability or a deployment guarantee |
 
 ## Features under investigation
 
@@ -32,7 +34,7 @@ This document records the current design intent. It does not establish that a fe
 | --- | --- | --- |
 | F01 | Agents construct structures | Useful buildings, shared projects, costs, and ownership need design and testing |
 | F02 | Agents invent things not individually authored | Investigate compositional mechanisms; unrestricted new laws are not established scope |
-| F03 | Players spectate their agent | Live viewing, inspection, highlights, and replay are proposed elements |
+| F03 | Enhanced spectating | Cinematic/follow-camera refinements, selected highlights, and social viewing remain under investigation; basic observation, inspection, and correction are included in the proposed V1 milestones |
 
 ## Working proposals
 
@@ -51,19 +53,35 @@ This document records the current design intent. It does not establish that a fe
 | P11 | Version world configuration and activate changes at turn boundaries | Associate outcomes with settings and restore earlier settings for future turns |
 | P12 | Reuse the gameplay simulation rules for normal and accelerated runs | Test actual world behavior and measure achieved throughput without changing logical turn length |
 
+## V1 working baseline and owners
+
+The [V1 behavior specification](v1-specification.md) supplies concrete defaults for technical design; the [acceptance matrix](acceptance-matrix.md) supplies test definitions. Except for D11 and D12 and earlier established direction, these are proposed assumptions. They are not represented as user-approved requirements or demonstrated behavior.
+
+| ID | Baseline decision | Decision owner | Review milestone |
+| --- | --- | --- | --- |
+| V01 | M0 local learning proof; M1 shared teaching loop; M2 AI-driven V1 pilot | Product owner (user) | M0 technical design |
+| V02 | Demonstration/correction teaching, reactive observations, and eight action choices | Product owner | M0 technical design |
+| V03 | Bounded grid, explicit one-second logical turns, resource delivery, energy/recovery, and seeded resource contention | Product owner; engineering defines the contract | M0 technical design |
+| V04 | Learning thresholds, proposed iPhone/Android reference devices, and held-out evaluation protocol | Product owner and playtest lead | Freeze before M0 evaluation |
+| V05 | One reward and upgrade, no outage catch-up, owner data visibility, and bounded replay/model retention | Product owner | Before M1 persistence/API design is finalized |
+| V06 | Isolated test worlds and explicit fixed-policy, recorded-intervention, or manual-intervention modes | Product owner; engineering validates isolation | M1 design |
+| V07 | Bounded AI operation catalog, parameter ranges, generation failure behavior, and proposed run budget | Product owner; engineering validates enforceability | Before M2 implementation or paid runs |
+| V08 | Six-hour performance fixture, matched comparison protocol, and measured end-to-end execution | Product owner and engineering | Freeze before A13/A15 measurement |
+
+Engineering and playtest lead are responsibility roles; no additional individual has been assigned by this document. Technical design may proceed against the stated assumptions. Revise this register and the linked specification before changing a baseline used for measurement.
+
 ## Open product decisions
 
 | Question | Why it matters | When to resolve |
 | --- | --- | --- |
 | What setting and visual style should the game use? | Defines agent identity and how players interpret resources and constructions | Before a polished presentation prototype |
-| How do players teach, and how much technical control do they get? | Determines accessibility and the learning algorithm | Local-learning prototype |
-| What does the initial agent already know? | Determines the first-session experience and required training time | Local-learning prototype |
+| Does demonstration/correction teaching meet the V1 usability and learning gates? | V02 is the working method; natural-language and reward-programming interfaces remain deferred | Local-learning prototype |
 | Which rewards and currencies exist? | Defines incentives, inflation, and progression | Before persistent economy testing |
 | How do capabilities, research dependencies, and specialization work? | Shapes strategy and compatibility between model versions | Before a broader research tree |
-| How fast does the world advance? | Affects spectating, usefulness of decisions, server cost, and offline play | Persistent-world prototype |
+| Should the proposed one-second normal turn pace change after testing? | V03 provides a baseline; measured responsiveness and runtime determine revisions | Persistent-world prototype |
 | How much can the world AI change, and how often? | Affects coherence, fairness, and whether agents can adapt | AI-development prototype |
-| Which AI world parameters, ranges, and world or region overrides should admins control first? | Defines the initial admin console and validation rules; categories are proposed in the admin design | Admin configuration prototype |
-| What simulated duration, agent count, speed target, and cost budget should accelerated runs support? | Defines measurable performance targets; no multiplier is guaranteed yet | Accelerated simulation prototype |
+| Are the V1 parameter defaults and bounds useful in playtests? | V07 provides a concrete initial catalog; region overrides are deferred | AI-development prototype |
+| Are the proposed six-hour horizon and USD 5 run ceiling appropriate and feasible? | D12 fixes the requested speed/population targets; duration and budget remain proposed and no performance has been measured | Before benchmark execution or paid runs |
 | What are land, structure, and shared-project permissions? | Determines cooperation and conflict | Construction prototype |
 | Is PvP supported, and what can be lost? | Changes training pressure and the cost of being away | Before competitive features |
 | What counts as a novel invention and who gets credit? | Determines discovery rewards and collaborative research | Invention prototype |
@@ -87,5 +105,7 @@ No game implementation, model artifact, database schema, deployment, or release 
 | 2026-12-01 | Recorded the initial game direction, separated proposals and open questions, and defined staged prototype evidence |
 | 2026-12-01 | Added admin control of AI world parameters and accelerated world simulations as requirements, with proposed snapshot runs and staged validation |
 | 2026-12-01 | Clarified that fast simulations are for admin playtesting; added an early test workflow and deferred live-world acceleration beyond this scope |
+| 2026-12-02 | Reviewed technical-design gaps; added a V1 behavior baseline, acceptance matrix, decision ownership, and explicit simulation-intervention modes |
+| 2026-12-02 | User confirmed untrained starting agents and accepted 100x fixed-input / 10x fresh-AI benchmark targets for 100 agents |
 
 When a decision is resolved, update its status here and amend the affected design and prototype documents in the same change.

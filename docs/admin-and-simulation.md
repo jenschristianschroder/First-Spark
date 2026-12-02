@@ -1,11 +1,12 @@
 # Administration and accelerated simulation
 
-Status: requirements and proposed design, 2026-12-01. No admin console or simulation runner has been implemented or benchmarked.
+Status: requirements and proposed design, updated 2026-12-02. No admin console or simulation runner has been implemented or benchmarked. The [V1 behavior specification](v1-specification.md) provides concrete proposed rules and parameters; the [acceptance matrix](acceptance-matrix.md) supplies the measurement protocol.
 
 ## Established requirements
 
 - Admins can manage AI world parameters.
 - Admins can test the game in accelerated simulations to inspect behavior, progression, and balance over longer periods.
+- Initial benchmark targets are 100x with fixed inputs and 10x with fresh world AI for 100 agents, as confirmed by the user; achieved performance remains unmeasured.
 
 User story: **As an admin, I want to test the game at increased simulation speed so I can observe longer-term outcomes, tune world parameters, and find gameplay problems without waiting for normal game time.**
 
@@ -17,11 +18,11 @@ The admin selects a test scenario or snapshot, adds test agents using chosen mod
 
 An initial acceptance scenario is to run the same resource-collection game at normal and accelerated pace, inspect a failed delivery or recovery event, adjust a parameter, and compare another run. As progression, cooperation, construction, and world AI become available, the same test mode exercises those systems. A full-game playtest includes fresh world AI; fixed-input benchmarks remain separately labeled.
 
-Target selectable speeds and a run-until-game-time control, with requested and achieved speed visible. Exact multipliers and how much game time can be simulated within a practical test session must be measured.
+Target selectable speeds and a run-until-game-time control, with requested and achieved speed visible. The confirmed target multipliers and population are above; the proposed benchmark runs six simulated hours. The supported speed range and practical limits must be measured.
 
 ## AI world configuration
 
-Provide an admin console to inspect current settings, edit a candidate configuration, validate it, and apply it to a selected world. The following are candidate controls, not a finalized parameter schema.
+Provide an admin console to inspect current settings, edit a candidate configuration, validate it, and apply it to a selected world. The following describes the broader candidate groups; the V1 specification defines a smaller proposed catalog with defaults, ranges, units, and enforcement rules.
 
 | Parameter group | Example controls | Intended effect |
 | --- | --- | --- |
@@ -34,7 +35,7 @@ Provide an admin console to inspect current settings, edit a candidate configura
 
 Separate preferences sent to the AI from limits enforced by the simulation. A preference for cooperation is guidance; a maximum resource change or prohibited operation is a server-validated constraint. Configuration cannot introduce actions or mechanics the simulation does not support.
 
-Start with world-wide settings. Region overrides and exact parameter ranges remain open. Show units, active values, pending changes, and the configuration version. Validate individual values and their combinations before activation.
+Start with world-wide settings. Region overrides are deferred; V1 parameter ranges are proposed in the specification and must be validated in playtests. Show units, active values, pending changes, and the configuration version. Validate individual values and their combinations before activation.
 
 Administrative access must be checked on the server for configuration and run operations. Record the actor, changed values, reason, and effective turn. Apply a configuration atomically at a turn boundary. In-flight AI proposals carry their configuration version; reject or revalidate them if their assumptions no longer apply. Restoring an earlier configuration changes future behavior without rewinding world history.
 
@@ -46,9 +47,11 @@ Administrative access must be checked on the server for configuration and run op
 4. Start, pause, resume, stop, or advance one logical turn. Inspect the run and its metrics as it progresses.
 5. Compare the result with a baseline or another configuration from the same starting snapshot. Retain the run settings and outcome summary.
 
-Example speed labels such as 1x, 10x, or 100x describe requested pace relative to the normal world clock; they are not performance promises. Show achieved speed separately. A simulated day should use the same gameplay duration in every run.
+Speed labels describe requested pace relative to the normal world clock. The 100x fixed-input and 10x fresh-AI rates are confirmed benchmark targets, not performance promises. Show achieved speed separately. A simulated day uses the same gameplay duration in every run; V1 proposes 86,400 one-second logical turns.
 
 Use the same logical turns, agent decisions, action resolution, reward accounting, and AI scheduling semantics as ordinary play. Acceleration processes turns more quickly in real time. Rendering may sample frames while the engine still processes the required turns. Keep browser training separate: faster world execution does not supply additional player demonstrations or change model weights by itself.
+
+Every run also records a player-intervention mode: fixed policies with no player commands, scheduled recorded deployments/purchases, or manual admin intervention. Fixed-policy runs measure behavior without continuing player teaching. Recorded interventions use existing actually trained checkpoints and validated player commands. This distinction is required when interpreting long-term progression; a fast world run does not establish that players would teach or choose research in the simulated way.
 
 Growth, upkeep, cooldowns, and AI-development intervals use simulation time where they are game mechanics. Request limits, spending caps, and execution deadlines use wall-clock time. Pauses and restarts preserve logical time and pending work. A budget or throughput limit should reduce achieved speed or pause the run with a visible reason, rather than silently skipping gameplay or AI updates.
 
@@ -78,4 +81,4 @@ Reports should include the source snapshot, configuration and model versions, se
 
 Demonstrate that authorized admins can change settings while ordinary players cannot; changes take effect at the recorded turn; pause and restart preserve run state; retries do not duplicate outcomes; and test runs leave the live world unchanged. The admin must be able to watch accelerated gameplay, inspect a specific outcome, adjust a parameter, and compare a new run. For a fixed scenario and recorded inputs, compare normal and accelerated execution at the same logical horizon. Benchmark fresh-AI runs separately and report their cost and achieved speed.
 
-Choose numerical speed, population, horizon, and budget targets before performance testing. See the [prototype plan](prototype-plan.md) and [decision record](decisions.md) for staging and open choices.
+Use the confirmed speed/population targets and the proposed horizon, budget, fixtures, and gates in the acceptance matrix. Freeze a protocol version before performance testing. See the [prototype plan](prototype-plan.md) and [decision record](decisions.md) for staging, ownership, and remaining assumptions.
