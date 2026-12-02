@@ -55,7 +55,9 @@ test('quoted builds persist, activate once, and repeated requests cannot charge 
     assert.equal((await submit(f,r,{...allocation,reserve:5},0,'first')).status,409);
     assert.equal((await f.request(path(first.data)+'/build-quote',{revision:first.data.revision,allocation})).status,400);
     r=await step(f,first.data);assert.equal(r.state.agents[0].capacity,7);assert.equal(r.state.agents[0].development.pending,null);
-    for(let i=0;i<200&&r.state.agents[0].development.activeTurns<30;i++)r=await step(f,r);
+    // Earn the fixture's research through engine decisions; idle worlds cannot farm grants.
+    for(let i=0;i<30;i++)stepWorld(r.state,createModel(1),7);
+    await f.DB.prepare('UPDATE runs SET state=$1 WHERE id=$2').bind(JSON.stringify(r.state),r.id).run();
     const d=r.state.agents[0].development;assert.ok(researchBalance(d)>=6);
     const moved={...allocation,carrying:2,reserve:8},quote=await f.request(path(r)+'/build-quote',{revision:r.revision,allocation:moved});assert.equal(quote.status,200);assert.equal(quote.data.cost,4);
     const before=researchBalance(d),paid=await submit(f,r,moved,4,'paid');assert.equal(paid.status,200);assert.equal(researchBalance(paid.data.state.agents[0].development),before-4);
@@ -84,6 +86,6 @@ test('comparisons and admin copies preserve home progression and use matched pol
     const copy=(await f.request('/runs',{mode:'admin',sourceRunId:r.id,count:100,seed:55})).data;
     assert.equal(copy.state.agents.length,100);assert.ok(copy.state.agents.every(a=>a.development.scope==='sandbox'&&a.development.allocation.reserve===3));
     const started=await f.request(path(copy)+'/control',{operation:'start',revision:copy.revision,requestId:'fast',pace:100,horizon:35});assert.equal(started.status,200);await Promise.all(f.jobs);
-    const finished=(await f.request(path(copy))).data;assert.equal(finished.state.turn,35);assert.ok(finished.state.agents[0].development.grants.length>1);assert.equal(JSON.stringify((await f.request(path(r))).data.state),before);
+    const finished=(await f.request(path(copy))).data;assert.equal(finished.state.turn,35);assert.equal(finished.state.decisions,0);assert.deepEqual(finished.state.agents[0].development.grants,copy.state.agents[0].development.grants);assert.equal(JSON.stringify((await f.request(path(r))).data.state),before);
   }finally{await close(f);}
 });

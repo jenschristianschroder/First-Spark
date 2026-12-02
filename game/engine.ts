@@ -5,7 +5,8 @@ import {effects,awardProgress,createDevelopment} from './development.ts';
 import type {Development} from './development.ts';
 import { chooseAction, random } from '../public/policy.mjs';
 import type {Agent,Config,World,Model,GameEvent} from './types.ts';
-export const RULES_VERSION='spark-grid-v3';
+export const RULES_VERSION='spark-grid-v4';
+export const EVENT_HISTORY_LIMIT=500;
 export const DEFAULT_CONFIG:Config={hazardCost:10,regeneration:60};
 export function validateConfig(value:unknown):Config {
   const c=value as Config;
@@ -21,7 +22,7 @@ export function createWorld(seed=42,count=1,size=12,config=DEFAULT_CONFIG):World
   resources.push({id:'resource-1',...first,stock:20});
   while(resources.length<(size===12?4:24)) resources.push({id:`resource-${resources.length+1}`,...place(),stock:20});
   while(hazards.length<(size===12?4:16)) {const p=place();if(Math.abs(p.x-depot.x)+Math.abs(p.y-depot.y)>2) hazards.push(p);}
-  return {seed,size,turn:0,depot,resources,hazards,agents:Array.from({length:count},(_,i)=>({id:`agent-${i+1}`,...depot,energy:100,cargo:0,capacity:3,recovery:0,delivered:0,recoveries:0,lastAction:null})),config:{...config},events:[{id:'start',turn:0,text:'Practice world ready. Your agent starts untrained.',kind:'system'}],decisions:0,invalidActions:0,nextRegeneration:config.regeneration,eventSequence:0};
+  return {seed,size,turn:0,depot,resources,hazards,agents:Array.from({length:count},(_,i)=>({id:`agent-${i+1}`,...depot,energy:100,cargo:0,capacity:3,recovery:0,delivered:0,recoveries:0,lastAction:null})),config:{...config},events:[{id:'start',turn:0,text:'World ready.',kind:'system'}],decisions:0,invalidActions:0,nextRegeneration:config.regeneration,eventSequence:0};
 }
 export function enableDevelopment(w:World,scope:Development['scope']='sandbox',snapshot?:Development) {
   w.rulesVersion=RULES_VERSION;
@@ -44,9 +45,9 @@ export function observe(w:World,a:Agent):number[] {
   return input;
 }
 const actionNames=['Moved north','Moved east','Moved south','Moved west','Gathered a resource','Returned cargo to the depot','Rested','Waited'];
-export function addEvent(w:World,text:string,kind:GameEvent['kind']='system',agentId?:string) {
-  w.events.push({id:`${w.turn}-${++w.eventSequence}`,turn:w.turn,text,kind,...(agentId?{agentId}:{})});
-  if(w.events.length>80) w.events.splice(0,w.events.length-80);
+export function addEvent(w:World,text:string,kind:GameEvent['kind']='system',agentId?:string,diagnostic?:GameEvent['diagnostic']) {
+  w.events.push({id:`${w.turn}-${++w.eventSequence}`,turn:w.turn,text,kind,...(agentId?{agentId}:{}),...(diagnostic?{diagnostic:structuredClone(diagnostic)}:{})});
+  if(w.events.length>EVENT_HISTORY_LIMIT) w.events.splice(0,w.events.length-EVENT_HISTORY_LIMIT);
 }
 export function stepWorld(w:World,model:Model,manual?:number,experience?:Transition[]):void {
   w.turn++;
@@ -60,8 +61,14 @@ export function stepWorld(w:World,model:Model,manual?:number,experience?:Transit
   const recovering=new Set<string>();
   for(const a of w.agents) if(a.recovery>0) {recovering.add(a.id);a.recovery--;if(a.recovery===0){a.x=w.depot.x;a.y=w.depot.y;a.energy=agentEffects(a).maxEnergy;addEvent(w,'Agent recovered at the depot.','recovery',a.id);}else recovering.add(a.id);}
   const deliveredBefore=new Map(w.agents.map(a=>[a.id,a.delivered]));
-  const selections=w.agents.filter(a=>!recovering.has(a.id)).map(a=>{const decision=a.instructions?decideGoal(w,a,legalActions(w,a),!!experience):null;return {a,decision,action:a.id==='agent-1'&&manual!==undefined?manual:a.instructions?decision?.action??7:chooseAction(model,observe(w,a),legalActions(w,a))};});
-  for(const s of selections) {w.decisions++;if(!legalActions(w,s.a)[s.action]){s.action=7;w.invalidActions++;addEvent(w,'Invalid action resolved as wait.','system',s.a.id);} s.a.lastAction=s.action;}
+  const selections=w.agents.filter(a=>!recovering.has(a.id)).flatMap(a=>{
+    const wasIdle=a.instructions?.memory.lastDecision?.selection==='idle',decision=a.instructions?decideGoal(w,a,legalActions(w,a),!!experience):null,override=a.id==='agent-1'&&manual!==undefined;
+    if(a.instructions&&!decision&&!override){a.lastAction=null;if(a.id==='agent-1'&&!wasIdle)addEvent(w,a.instructions.memory.message,'system',a.id,a.instructions.memory.lastDecision);return [];}
+    const action=override?manual:a.instructions?decision!.action:chooseAction(model,observe(w,a),legalActions(w,a));
+    if(override){if(decision)decision.action=action;if(a.instructions?.memory.lastDecision)Object.assign(a.instructions.memory.lastDecision,{action,selection:'manual',reason:'Action supplied by a test controller.'});}
+    return [{a,decision,action}];
+  });
+  for(const s of selections) {w.decisions++;if(!legalActions(w,s.a)[s.action]){s.action=7;if(s.decision)s.decision.action=7;if(s.a.instructions?.memory.lastDecision)Object.assign(s.a.instructions.memory.lastDecision,{action:7,reason:'Invalid action resolved as Wait.'});w.invalidActions++;addEvent(w,'Invalid action resolved as wait.','system',s.a.id);} s.a.lastAction=s.action;}
   for(const {a,action} of selections) if(action<4) {
     if(action===0)a.y--;if(action===1)a.x++;if(action===2)a.y++;if(action===3)a.x--;
     a.energy-=agentEffects(a).actionCost+(w.hazards.some(h=>h.x===a.x&&h.y===a.y)?Math.max(0,w.config.hazardCost-agentEffects(a).hazardReduction):0);
@@ -73,13 +80,15 @@ export function stepWorld(w:World,model:Model,manual?:number,experience?:Transit
     for(const {a} of gatherers){a.energy-=agentEffects(a).actionCost;if(r.stock>0){a.cargo++;r.stock--;}else addEvent(w,'Gather failed: another agent used the remaining stock.','action',a.id);}
   }
   for(const {a,action,decision} of selections) {
-    if(action===5){const amount=a.cargo;a.delivered+=amount;a.cargo=0;a.energy-=agentEffects(a).actionCost;addEvent(w,`Delivered ${amount} resource${amount===1?'':'s'} to the depot.`,'delivery',a.id);}
+    const delivery=action===5?a.cargo:0;
+    if(action===5){a.delivered+=delivery;a.cargo=0;a.energy-=agentEffects(a).actionCost;}
     if(action===6)a.energy=Math.min(agentEffects(a).maxEnergy,a.energy+5);
     if(a.energy<=0){a.energy=0;a.cargo=0;a.recovery=agentEffects(a).recoveryTurns;a.recoveries++;addEvent(w,`Energy depleted. Recovering for ${a.recovery} turns.`,'recovery',a.id);}
     a.energy=Math.round(a.energy*100)/100;
     if(a.development){const earned=awardProgress(a.development,w.turn,a.x,a.y,a.delivered-(deliveredBefore.get(a.id)??a.delivered));if(a.id==='agent-1')for(const g of earned)addEvent(w,`${g.label}: +${g.points} points, +${g.research} research.`,'progress',a.id);}
     if(decision){const transition=finishGoal(w,a,decision,legalActions(w,a));if(experience)experience.push(transition);}
-    if(a.id==='agent-1'&&action!==5&&a.energy>0)addEvent(w,actionNames[action]+'.','action',a.id);
+    if(action===5)addEvent(w,`Delivered ${delivery} resource${delivery===1?'':'s'} to the depot.`,'delivery',a.id,a.instructions?.memory.lastDecision);
+    else if(a.id==='agent-1')addEvent(w,actionNames[action]+'.','action',a.id,a.instructions?.memory.lastDecision);
   }
 }
 export function evaluate(model:Model,seeds:number[],turns=300) {

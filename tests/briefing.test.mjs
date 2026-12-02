@@ -33,7 +33,7 @@ test('empty policies learn useful behavior from experience; held-out seeds impro
 });
 test('east-west biased policy detects loops and stops; an agent without a briefing waits safely',()=>{
  const w=world(42),a=w.agents[0],p=a.instructions.policy;p.updates=1;
- for(let phase=0;phase<5;phase++)for(let x=0;x<3;x++)for(let y=0;y<3;y++)for(let h=0;h<16;h++)p.q[`${phase}:${x}:${y}:${h}`]=[0,100,0,90,0,0,0,0];
+ p.q=new Proxy({}, {get:()=>[0,100,0,90,0,0,0,0]});
  let exploring=false;for(let n=0;n<150;n++){stepWorld(w,model);exploring||=a.instructions.memory.status==='exploring';if(a.instructions.memory.status==='stuck')break;}
  assert.ok(exploring);assert.equal(a.instructions.memory.status,'stuck');assert.match(a.instructions.memory.message,/No progress/);
  const idle=enableDevelopment(createWorld()),original={x:idle.agents[0].x,y:idle.agents[0].y};for(let n=0;n<40;n++)stepWorld(idle,model);assert.equal(idle.agents[0].x,original.x);assert.equal(idle.agents[0].y,original.y);assert.equal(idle.agents[0].instructions.memory.status,'waiting');
@@ -68,7 +68,7 @@ test('practice survives retries, rejects forged learning, and adopts only policy
  const learned=learnFromExperience(batch.policy,batch.transitions),accepted=await f.request(path(practice)+'/practice-learn',{batchId:batch.id,policy:learned});assert.equal(accepted.status,200);practice=accepted.data;
  const duplicate=await f.request(path(practice)+'/practice-learn',{batchId:batch.id,policy:learned});assert.equal(duplicate.data.revision,practice.revision);
  assert.equal((await f.request(path(r)+'/practice-adopt',{revision:r.revision,practiceId:practice.id},'player')).status,404);
- const adopted=await f.request(path(r)+'/practice-adopt',{revision:r.revision,practiceId:practice.id});assert.equal(adopted.status,200);assert.deepEqual(adopted.data.state.agents[0].development,before);assert.equal(adopted.data.state.agents[0].instructions.policy.updates,learned.updates);
+ const adopted=await f.request(path(r)+'/practice-adopt',{revision:r.revision,practiceId:practice.id,experimentalLatest:true});assert.equal(adopted.status,200);assert.deepEqual(adopted.data.state.agents[0].development,before);assert.equal(adopted.data.state.agents[0].instructions.policy.updates,learned.updates);
  assert.equal((await f.request(path(r)+'/practice-adopt',{revision:r.revision,practiceId:practice.id})).data.revision,adopted.data.revision);
  r=adopted.data;practice=(await f.request(path(r)+'/practice',{revision:r.revision})).data;practice=(await f.request(path(practice)+'/practice-batch',{revision:practice.revision})).data;const next=practice.state.practice.pending;practice=(await f.request(path(practice)+'/practice-learn',{batchId:next.id,policy:learnFromExperience(next.policy,next.transitions)})).data;
  r=await brief(f,r,'explore');assert.equal((await f.request(path(r)+'/practice-adopt',{revision:r.revision,practiceId:practice.id})).status,409);

@@ -8,7 +8,7 @@ Players shape their agent by allocating a limited pool of RPG-style property poi
 
 ## Project status
 
-**Properties, briefings, and isolated learning implemented.** Players configure an untrained agent with a shared point budget, earn progression rewards and property unlocks, and spend research to respec. World/Agent/Progress replaces demonstrations. Server comparisons and admin copies preserve the player’s progression. See [implemented mechanics and provisional balance](docs/property-prototype.md). The [briefing prototype](docs/agent-briefings.md) adds progression-based instruction capacity, OpenAI interpretation, genuine on-device Q-learning, and bounded stall handling. General learning, invention, and reference-device acceptance remain unproven.
+**Properties, briefings, and isolated learning implemented.** Players configure an untrained agent with a shared point budget, earn progression rewards and property unlocks, and spend research to respec. World/Agent/Progress replaces demonstrations. Server comparisons and admin copies preserve the player’s progression. See [implemented mechanics and provisional balance](docs/property-prototype.md). The [briefing prototype](docs/agent-briefings.md) adds progression-based instruction capacity, OpenAI interpretation, genuine on-device Q-learning, progress-aware recovery, measured best-checkpoint adoption, and inspectable action logs. Existing v1 policies are archived during the observation upgrade; fresh practice is required while properties and earned progress remain preserved. General learning, invention, and reference-device acceptance remain unproven.
 
 [Open the private prototype](https://first-spark-jcschrod.vercel.app) · [Implementation status and limitations](docs/implementation-status.md)
 
@@ -18,7 +18,7 @@ The agreed hosting stack is Vercel and Neon. This prototype uses Next.js on Verc
 
 - **One agent per player:** a persistent identity with one active deployment.
 - **Agent development:** allocate finite points among properties and sub-properties; earn more points and unlocks through gameplay; spend research to respec.
-- **Local learning:** an empty goal policy learns from server practice in a browser Worker; verified checkpoints can be adopted while paused.
+- **Local learning:** an empty goal policy learns from server practice in a browser Worker; numerically verified checkpoints are performance-tested, and the best can be adopted while paused.
 - **Server world simulation:** live worlds, practice scenarios, candidate evaluations, and accelerated admin runs execute on the server. The browser renders results and provides controls and on-device training.
 - **Autonomous participation:** the deployed model runs on the backend, including while its player is away.
 - **An evolving world:** world developments come from AI responding to shared state and history.

@@ -1,5 +1,5 @@
 import {briefingCommand,BriefingError,copyInstructions,ensureBriefingFits} from './briefing-api.ts';
-import {createInstructions,BriefingValidationError} from './briefing.ts';
+import {createInstructions,migrateInstructions,BriefingValidationError} from './briefing.ts';
 import type {BriefingGenerator} from './briefing.ts';
 import {briefingStop} from './instruction-controller.ts';
 import {createModel,validateModel} from '../public/policy.mjs';
@@ -26,9 +26,9 @@ export function identity(_request:Request,env:Env):Identity {
 function requireAdmin(user:Identity){if(!user.admin)throw new HttpError(403,'Administrator access is required.');}
 function rowRun(row:Record<string,unknown>):Run {const run={...row,state:JSON.parse(String(row.state))} as unknown as Run;run.state.ai??=aiState(run.state.turn);return run;}
 function view(run:Run){return {...run,owner_id:undefined,lease:undefined,lease_until:undefined,visuals:describeWorld(run.state),legalActions:legalActions(run.state,run.state.agents[0]),observation:observe(run.state,run.state.agents[0])};}
-async function body(request:Request) {
-  if(Number(request.headers.get('content-length'))>100_000)throw new HttpError(413,'Request is too large.');
-  const text=await request.text();if(text.length>100_000)throw new HttpError(413,'Request is too large.');
+async function body(request:Request,limit=100_000) {
+  if(Number(request.headers.get('content-length'))>limit)throw new HttpError(413,'Request is too large.');
+  const text=await request.text();if(text.length>limit)throw new HttpError(413,'Request is too large.');
   try{const value=JSON.parse(text);if(!value||typeof value!=='object'||Array.isArray(value))throw new Error();return value;}catch{throw new HttpError(400,'Invalid JSON request.');}
 }
 async function modelFor(db:SqlStore,id:string,owner:string):Promise<Model> {
@@ -38,9 +38,14 @@ async function modelFor(db:SqlStore,id:string,owner:string):Promise<Model> {
 async function readRun(db:SqlStore,id:string,owner:string):Promise<Run> {
   const row=await db.prepare('SELECT * FROM runs WHERE id = $1 AND owner_id = $2').bind(id,owner).first<Record<string,unknown>>();
   if(!row)throw new HttpError(404,'Run not found.');
-  let run=rowRun(row),migrated=false;
-  for(const a of run.state.agents)if(a.development){try{migrated=migrateDevelopment(a.development)||migrated;}catch{throw new HttpError(409,'Unsupported property catalog.');}if(!a.instructions){a.instructions=createInstructions();migrated=true;}}
-  if(migrated){run.state.rulesVersion=RULES_VERSION;run.state.ai!.pending=null;run.status='paused';run.lease=null;run.lease_until=0;run.reason='Agent updated. Add a briefing before resuming.';if(!await saveRun(db,run,run.revision))return readRun(db,id,owner);}
+  let run=rowRun(row),migrated=false,policyMigrated=false;
+  for(const a of run.state.agents)if(a.development){try{migrated=migrateDevelopment(a.development)||migrated;}catch{throw new HttpError(409,'Unsupported property catalog.');}if(!a.instructions){a.instructions=createInstructions();migrated=true;}else{try{policyMigrated=migrateInstructions(a.instructions,a.delivered)||policyMigrated;}catch{throw new HttpError(409,'Unsupported instruction policy.');}}}
+  if(migrated||policyMigrated){
+    run.state.rulesVersion=RULES_VERSION;run.state.ai!.pending=null;run.status='paused';run.lease=null;run.lease_until=0;
+    run.reason=policyMigrated?'Agent observations upgraded. The previous policy is archived; start fresh practice. Properties and earned progress are preserved.':'Agent updated. Add a briefing before resuming.';
+    if(policyMigrated&&run.state.practice){run.state.practice.retiredReason='This practice used the previous policy version. Start fresh practice from the source agent.';run.state.practice.pending=null;}
+    addEvent(run.state,run.reason);if(!await saveRun(db,run,run.revision))return readRun(db,id,owner);
+  }
   const pending=run.state.briefingAudit?.pending;if(pending&&pending.expiresAt<Date.now()){run.state.briefingAudit!.pending=null;if(!await saveRun(db,run,run.revision))return readRun(db,id,owner);}
   if(run.status==='running'&&run.lease_until<Date.now()) {
     const next={...run,status:'paused' as const,lease:null,lease_until:0,reason:'Execution was interrupted. Resume from the last saved turn.'};
@@ -152,15 +157,15 @@ export async function gameApi(request:Request,env:Env,ctx:{waitUntil:(promise:Pr
       await insertRun(db,run);return json(view(run),201);
     }
     if(['/models','/evaluate'].includes(path)&&request.method==='POST')throw new HttpError(410,'Demonstration training has been replaced by property allocation.');
-    const match=path.match(/^\/runs\/([^/]+)(?:\/(control|traces|fork|ai-events|build-quote|build|compare|briefing-review|briefing|practice|practice-batch|practice-learn|practice-adopt))?$/);
+    const match=path.match(/^\/runs\/([^/]+)(?:\/(control|traces|fork|ai-events|build-quote|build|compare|briefing-review|briefing|practice|practice-batch|practice-learn|practice-adopt|practice-evaluate))?$/);
     if(match) {
       const id=decodeURIComponent(match[1]),op=match[2],run=await readRun(db,id,user.id);
       if(run.mode==='admin')requireAdmin(user);
       if(request.method==='GET'&&!op){const result=view(run);return json(url.searchParams.has('fixture')?{...result,visuals:[...result.visuals,...syntheticVisuals(run.state.size,url.searchParams.get('fixture')==='dense')]}:result);}
       if(request.method==='GET'&&op==='ai-events'){requireAdmin(user);const result=await db.prepare('SELECT id,turn,config_version,model,prompt_version,status,proposal,explanation,metrics,created_at FROM world_ai_events WHERE run_id=$1 AND owner_id=$2 ORDER BY created_at DESC LIMIT 20').bind(id,user.id).all();return json(result.rows);}
       if(request.method==='GET'&&op==='traces') {const rows=await db.prepare('SELECT id,turn,action,created_at FROM traces WHERE run_id=$1 AND owner_id=$2 ORDER BY turn DESC LIMIT 20').bind(id,user.id).all();return json(rows.rows);}
-      if(request.method==='POST'&&op&&['briefing-review','briefing','practice','practice-batch','practice-learn','practice-adopt'].includes(op)){
-        const result=await briefingCommand(op,run,await body(request),{read:id=>readRun(db,id,user.id),save:(r,v)=>saveRun(db,r,v),insert:r=>insertRun(db,r),model:()=>modelFor(db,run.model_id,user.id),interpret:env.interpretBriefing});return json(view(result));
+      if(request.method==='POST'&&op&&['briefing-review','briefing','practice','practice-batch','practice-learn','practice-adopt','practice-evaluate'].includes(op)){
+        const result=await briefingCommand(op,run,await body(request,op==='practice-learn'?1_500_000:100_000),{read:id=>readRun(db,id,user.id),save:(r,v)=>saveRun(db,r,v),insert:r=>insertRun(db,r),model:()=>modelFor(db,run.model_id,user.id),interpret:env.interpretBriefing});return json(view(result));
       }
       if(request.method==='POST'&&op==='fork')throw new HttpError(410,'Correction lessons have been replaced by build comparisons.');
       if(request.method==='POST'&&['build-quote','build','compare'].includes(op||'')) {
@@ -218,7 +223,7 @@ export async function gameApi(request:Request,env:Env,ctx:{waitUntil:(promise:Pr
           if(run.status==='running')throw new HttpError(409,'Pause this server run before editing.');
           if(b.operation==='teach')throw new HttpError(410,'Demonstrations have been replaced by property allocation.');
           if(b.operation==='step') {
-            await trace(db,run,null);stepWorld(run.state,await modelFor(db,run.model_id,user.id));run.status='paused';run.reason=null;
+            await trace(db,run,null);stepWorld(run.state,await modelFor(db,run.model_id,user.id));run.status='paused';run.reason=briefingStop(run.state);
           } else if(b.operation==='ai-config'){requireAdmin(user);if(run.mode!=='admin')throw new HttpError(400,'World AI settings require an isolated admin test.');const next=validateAiConfig(b.config,run.state);const ai=run.state.ai!;if(next.enabled!==ai.config.enabled||next.interval!==ai.config.interval)ai.nextTurn=run.state.turn+next.interval;ai.config=next;ai.pending=null;run.config_version++;if(next.enabled&&run.pace>10)run.pace=10;addEvent(run.state,`OpenAI world configuration ${run.config_version} applies to future evaluations.`);}
           else if(b.operation==='config') {requireAdmin(user);if(run.state.agents[0].development?.scope==='player')throw new HttpError(400,'World parameter changes require an isolated test.');const next=validateConfig(b.config);if(next.regeneration!==run.state.config.regeneration)run.state.nextRegeneration=run.state.turn+next.regeneration;run.state.config=next;run.config_version++;addEvent(run.state,`Configuration ${run.config_version} applies from turn ${run.state.turn+1}.`);}
           else if(b.operation==='model') {if(run.state.agents[0].development)throw new HttpError(410,'Use instruction practice to update this agent’s policy.');await modelFor(db,b.modelId,user.id);run.model_id=b.modelId;addEvent(run.state,'Selected model activated for future practice decisions.');}

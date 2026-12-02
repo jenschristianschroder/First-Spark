@@ -1,10 +1,10 @@
-import type {AgentInstructions,BriefingAudit,PracticeState} from './briefing.ts';
+import type {AgentInstructions,BriefingAudit,PracticeState,ActionDiagnostic} from './briefing.ts';
 import type {Development} from './development.ts';
 export type Model = { architecture: string; seed: number; epochs: number; examples: number; w1:number[]; b1:number[]; w2:number[]; b2:number[] };
 export type Config = { hazardCost:number; regeneration:number };
 export type Agent = { id:string; x:number; y:number; energy:number; cargo:number; capacity:number; recovery:number; delivered:number; recoveries:number; lastAction:number|null; development?:Development; instructions?:AgentInstructions };
 export type Resource = { id:string; x:number; y:number; stock:number };
-export type GameEvent = { id:string; turn:number; text:string; kind:'action'|'delivery'|'recovery'|'system'|'progress'; agentId?:string };
+export type GameEvent = { id:string; turn:number; text:string; kind:'action'|'delivery'|'recovery'|'system'|'progress'; agentId?:string; diagnostic?:ActionDiagnostic };
 export type AiConfig = { enabled:boolean; model:'gpt-6-luna'|'gpt-5.4-mini'; direction:'balanced'|'exploration'|'cooperation'; interval:number; allowance:number; resourceDelta:number; patchSize:number; coverage:number; duration:number; timeoutSeconds:number; maxRequests:number; budgetUsd:number };
 export type AiState = { config:AiConfig; nextTurn:number; requests:number; chargedUsd:number; pending:string|null; last:{id:string;turn:number;status:string;explanation:string;model:string;costUsd:number|null;elapsedMs:number}|null };
 export type World = { seed:number; size:number; turn:number; depot:{x:number;y:number}; resources:Resource[]; hazards:{x:number;y:number;patchId?:string;expiresAt?:number}[]; agents:Agent[]; config:Config; events:GameEvent[]; decisions:number; invalidActions:number; nextRegeneration:number; eventSequence:number; rulesVersion?:string; briefingAudit?:BriefingAudit; practice?:PracticeState; ai?:AiState };

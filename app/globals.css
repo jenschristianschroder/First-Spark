@@ -22,3 +22,24 @@
 /* Briefings share the native panel vocabulary; no additional visual assets. */
 .briefing-panel{margin:22px 0;padding:24px}.briefing-columns{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,1fr);gap:32px;margin-top:20px}.briefing-panel textarea{font:inherit;line-height:1.6;width:100%;resize:vertical;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:inherit;min-height:116px}.briefing-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}.briefing-review,.active-briefing{padding:16px;margin:18px 0;border:1px solid var(--line);border-radius:8px}.briefing-review ol{padding-left:22px;line-height:1.8;margin:14px 0}.briefing-practice>p,.briefing-panel .small-muted{line-height:1.6}.briefing-practice>.button,.practice-results>.button{margin-top:12px}.practice-results{margin-top:20px}.briefing-panel textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media(max-width:850px){.briefing-columns{grid-template-columns:1fr;gap:24px}.briefing-panel{padding:18px}.briefing-panel>.section-heading{align-items:flex-start;gap:12px}}
+
+.practice-assessment { margin: 18px 0; }
+.practice-assessment h4 { margin-bottom: 8px; }
+.results-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+.results-scroll table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.results-scroll th, .results-scroll td { padding: 9px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.results-scroll th:first-child { text-align: left; }
+.results-scroll thead th { font-weight: 600; }
+.assessment-recommended { font-size: 13px; line-height: 1.5; }
+.action-history { max-height: 440px; overflow-y: auto; margin-top: 12px; }
+.action-entry { border-bottom: 1px solid var(--line); }
+.action-entry summary { display: flex; gap: 10px; align-items: baseline; padding: 12px 0; cursor: pointer; font-size: 13px; }
+.action-entry summary span:nth-child(2) { flex: 1; }
+.action-entry time { white-space: nowrap; font-size: 11px; opacity: .65; }
+.decision-details { padding: 6px 12px 14px; font-size: 12px; }
+.decision-details p { line-height: 1.5; margin-bottom: 12px; }
+.decision-details .fact-row { padding: 5px 0; gap: 12px; }
+.decision-details .fact-row strong { text-align: right; }
+
+.briefing-practice { min-width: 0; }
+.practice-assessment h4 { margin-top: 0; font-size: 14px; }

@@ -1,12 +1,13 @@
 # M0 implementation status
 
-**Briefing and learning update implemented:** pre-deployment OpenAI interpretation or free presets, comprehension and achievement-based capacity, saved server practice, Worker Q-learning, verified policy adoption, and bounded loop/stall handling extend the property-allocation prototype. See [the exact contract and limits](agent-briefings.md). Existing property agents migrate with their balances preserved and pause for a briefing. Preview workflow #10 passed 43 tests and deployed `765a3aef8230f252c614699691cd9f3bb564b238`; [release evidence](agent-briefings.md#preview-release-evidence) includes database, authentication, and Worker asset checks. Production workflow #11 is requested under the owner-approval gate. The previous approved production release was workflow #8 at `6e0b8a6b2938a3b53f4701e8d0dfba64a8bd84e5`.
+**Agent reliability update implemented:** progress-aware stall recovery, richer v2 observations, terminal failure learning, matched practice validation with best-checkpoint adoption, and inspectable/exportable action logs extend the briefing prototype. Existing v1 learned policies are archived and require fresh practice; builds, inventory, active briefings and earned ledgers are preserved. See [the exact contract, migration and evidence](agent-briefings.md). The previous preview (`765a3ae`) and pending production workflow #11 predate these fixes. Production remains gated by owner approval.
 
 Updated 2026-12-02. This is a working prototype, not a declaration that the M0 acceptance gates or the V1 design are complete.
 
 ## Implemented experience
 
 - Private authenticated access, user-owned worlds/models, and a server-configured admin email allowlist. The browser cannot assign itself an administrator role.
+- A 500-event action log with factual decision diagnostics, filtering and JSON export; completion/stalls are explicit idle states with no fabricated Wait decisions or idle research.
 - A deterministic server grid simulation with resources, depot, energy, hazards, contention, recovery, legal actions, and retained activity. Each initial property agent has an empty goal-policy table and zero training updates; historical neural artifacts remain archived.
 - Property allocation across power, stamina, and resilience, with five supported leaf effects and two progression unlocks. Ingenuity cannot receive points yet.
 - Server-derived entitlement and research ledgers; exact quote validation, durable respec receipts, competing-command protection, and next-turn activation. Energy, cargo, and ongoing recovery constraints are enforced.
@@ -28,7 +29,9 @@ The former supervised trainer is no longer exposed. The new Worker learns a narr
 
 ## Validation performed
 
-The new briefing regressions add capacity and maturity, looping-policy recovery, empty-policy learning improvement, review/activation, OpenAI rejection/failure/locking, verified practice retries, forged policy rejection, owner/source isolation, migration, and comprehension respec compatibility. The 20-seed collection regression improved from 0/20 successes to 20/20; it is a narrow automated check, not a formal acceptance gate.
+The 54 automated tests include reliability regressions for the recorded boundary-and-Wait failure, progress-aware recovery, richer observations, terminal failed episodes, archived-policy migration, measured checkpoints and stale-source rejection. Collection and high-capacity repeating briefings each completed 12/12 validation and 12/12 additional untouched trials after practice. These remain narrow prototype results.
+
+The briefing regressions also cover capacity and maturity, looping-policy recovery, empty-policy learning improvement, review/activation, OpenAI rejection/failure/locking, verified practice retries, forged policy rejection, owner/source isolation, migration, and comprehension respec compatibility. The 20-seed collection regression improved from 0/20 successes to 20/20; it is a narrow automated check, not a formal acceptance gate.
 
 - TypeScript checking, standard Next.js production bundling, and protected Vercel deployments.
 - Generated Postgres migration applied and its Drizzle journal verified on the isolated Neon validation branch before production.
@@ -55,7 +58,7 @@ The protected Vercel preview passed database readiness, synthetic verified-admin
 | Graphics fixtures | Basic unfamiliar/dense geometry display | Full R0–R2 workload manifests, separate relationship counts, device budgets, fallback fuzzing, and frame measurements |
 | Accessibility | Semantic controls/object list, labels, keyboard map controls, dialog focus, reduced motion | Screen-reader and full WCAG audits; larger text and narrow-screen review |
 | Data retention | Saved Neon runs/models/traces/allocation ledgers and legacy device-local checkpoints | Cleanup quotas, explicit retention/backup/deletion policies, and owner-controlled lesson sync |
-| Comparisons | Active/draft builds tested for 120 matched server turns without live rewards; selectable test runs | Full parameter comparisons, recorded intervention schedules, and benchmark reports |
+| Comparisons | Active/draft builds tested for 120 matched server turns; practice checkpoints measured on 12 matched validation scenarios with retained best policies; outcomes discarded | Full parameter comparisons, recorded intervention schedules, and benchmark reports |
 
 Recovery has a base of ten subsequent turns without decisions, reduced by the recovery-rate property for newly started recoveries. Existing countdowns keep their original duration. Configuration edits apply to future decisions; a regeneration interval change schedules its next occurrence from the editing boundary plus the new interval. Resolve any interpretation differences against the behavior specification before freezing formal fixtures.
 
