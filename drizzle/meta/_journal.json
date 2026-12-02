@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1796193416239,
+      "tag": "0000_overrated_white_tiger",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796194045181,
+      "tag": "0001_worthless_shockwave",
+      "breakpoints": true
+    }
+  ]
+}

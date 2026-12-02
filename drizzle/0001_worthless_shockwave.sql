@@ -1,0 +1,1 @@
+ALTER TABLE `runs` ADD `timed_turns` integer DEFAULT 0 NOT NULL;

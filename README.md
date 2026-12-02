@@ -8,9 +8,11 @@ The player shapes behavior through training. The agent acts independently in the
 
 ## Project status
 
-**Concept and design documentation.** This repository does not yet contain a playable game, trained model, application, or deployed infrastructure. The documents distinguish established direction from proposals and unresolved feasibility questions.
+**Playable M0 prototype.** The repository now contains a private, server-backed teaching experiment with newly initialized agent weights, demonstrations, on-device neural-network training, server evaluation, and isolated admin simulations. The broader design remains a proposed target; the formal learning, device, and six-hour speed gates have not been demonstrated.
 
-The preferred delivery platform is a mobile web app, with Vercel and Neon as the initial backend stack. Massive multiplayer is an ambition to validate through staged prototypes and load testing.
+[Open the private prototype](https://first-spark-prototype.jeschro.chatgpt.site) · [Implementation status and limitations](docs/implementation-status.md)
+
+The preferred long-term delivery remains a mobile web app with Vercel and Neon. This reviewable prototype uses a Sites/Vinext deployment on Cloudflare Workers and D1; the simulation engine and model math are independent of that hosting adapter. Massive multiplayer is an ambition to validate through staged prototypes and load testing.
 
 ## Core direction
 
@@ -32,6 +34,7 @@ The setting, precise palette and perspective, economy, exact training interface,
 
 | Document | Contents |
 | --- | --- |
+| [Implementation status](docs/implementation-status.md) | What the M0 prototype implements, checks performed, hosting boundaries, and next work |
 | [V1 behavior specification](docs/v1-specification.md) | Milestones, untrained agents, proposed gameplay rules, admin parameter catalog, and decision ownership |
 | [Acceptance matrix](docs/acceptance-matrix.md) | Learning gates, device tests, 100-agent speed benchmarks, and the technical-design sequence |
 | [UI and graphics design specification](docs/ui-design.md) | Player/admin screens, adaptive layouts, extensible graphics, design tokens, accessibility, and rendering acceptance checks |
@@ -57,3 +60,18 @@ Small models, mobile training performance, believable world development, and inv
 ## Updating the design
 
 When a decision changes, update [the decision record](docs/decisions.md) and the affected design document together. Keep examples labeled as examples, and keep proposed capabilities separate from implemented behavior.
+
+## Run and develop
+
+Use Node.js 24 or later.
+
+```sh
+npm ci
+npm run typecheck
+npm test
+npm run build
+```
+
+For local development, configure the D1 binding `DB` from `.openai/hosting.json`, apply the SQL files in `drizzle/` in order to the local database, and run `npm run dev`. The repository includes the Sites/Vinext scripts for portable and managed environments. See [implementation notes](docs/implementation-status.md) for migration commands, authentication, and hosting behavior.
+
+Useful source entry points are `game/engine.ts` (server rules), `game/api.ts` (authorized run lifecycle), `game/visuals.ts` (declarative world display), `public/policy.mjs` (shared neural-network math), `public/trainer.worker.js` (on-device training), and `app/page.tsx` (player/admin interface).

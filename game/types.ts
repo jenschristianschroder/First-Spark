@@ -1,0 +1,11 @@
+export type Model = { architecture: string; seed: number; epochs: number; examples: number; w1:number[]; b1:number[]; w2:number[]; b2:number[] };
+export type Config = { hazardCost:number; regeneration:number };
+export type Agent = { id:string; x:number; y:number; energy:number; cargo:number; capacity:number; recovery:number; delivered:number; recoveries:number; lastAction:number|null };
+export type Resource = { id:string; x:number; y:number; stock:number };
+export type GameEvent = { id:string; turn:number; text:string; kind:'action'|'delivery'|'recovery'|'system'; agentId?:string };
+export type World = { seed:number; size:number; turn:number; depot:{x:number;y:number}; resources:Resource[]; hazards:{x:number;y:number}[]; agents:Agent[]; config:Config; events:GameEvent[]; decisions:number; invalidActions:number; nextRegeneration:number; eventSequence:number };
+export type Primitive = { kind:'circle'|'rect'|'polygon'|'line'; points?:number[][]; x?:number; y?:number; width?:number; height?:number; radius?:number; role:'agent'|'resource'|'hazard'|'depot'|'structure' };
+export type Visual = { id:string; label:string; kind:string; x:number; y:number; width:number; height:number; revision:number; primitives:Primitive[]; properties:{label:string;value:string}[]; synthetic?:boolean };
+export type Run = { id:string; owner_id:string; mode:'practice'|'admin'; name:string; state:World; revision:number; status:'paused'|'running'|'completed'|'stopped'; model_id:string; pace:number; horizon:number; elapsed_ms:number; timed_turns:number; reason:string|null; lease:string|null; lease_until:number; created_at:number; updated_at:number; config_version:number; last_command:string|null };
+export type Example = { id:string; input:number[]; action:number; turn:number; runId:string; label:string };
+export type Evaluation = { modelId:string; baselineId:string; trials:number; candidate:{successes:number;delivered:number;recoveries:number}; baseline:{successes:number;delivered:number;recoveries:number}; elapsedMs:number; createdAt:number; seeds:number[] };

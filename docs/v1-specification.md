@@ -1,6 +1,6 @@
 # V1 behavior specification
 
-Status: working design baseline, 2026-12-02. No game implementation or benchmark results exist. The product owner confirmed untrained starting agents, server-side world simulation, and benchmark targets of 100x with fixed inputs and 10x with fresh world AI, initially for 100 agents. Other defaults below are reversible proposals for technical design, not additional confirmed product commitments.
+Status: working design baseline, 2026-12-02. A first M0 implementation now exists; [implementation status](implementation-status.md) records coverage and limits. Formal acceptance benchmark results do not yet exist. The product owner confirmed untrained starting agents, server-side world simulation, and benchmark targets of 100x with fixed inputs and 10x with fresh world AI, initially for 100 agents. Other defaults below are reversible proposals for technical design, not additional confirmed product commitments.
 
 This document defines observable behavior. Algorithms, tensor layouts, APIs, schemas, rendering implementation, and worker placement are technical-design outputs. The [UI and graphics specification](ui-design.md) supplies the proposed screens, extensible presentation contract, visual language, and client targets. The [acceptance matrix](acceptance-matrix.md) defines the evidence required before progressing.
 

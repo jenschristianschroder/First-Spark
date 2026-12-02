@@ -1,6 +1,6 @@
 # Technical architecture
 
-Status: proposed architecture, updated 2026-12-02. No application or infrastructure has been implemented. Vercel and Neon are the preferred starting stack; performance and scale are unmeasured. Use the [V1 behavior specification](v1-specification.md) and [acceptance matrix](acceptance-matrix.md) as explicit inputs to milestone-specific technical design.
+Status: proposed architecture, updated 2026-12-02. A first M0 implementation uses a separate Sites/Cloudflare hosting adapter; see [implementation status](implementation-status.md). The architecture below remains the proposed long-term design. Vercel and Neon are the preferred starting stack; performance and scale are unmeasured. Use the [V1 behavior specification](v1-specification.md) and [acceptance matrix](acceptance-matrix.md) as explicit inputs to milestone-specific technical design.
 
 ## Responsibilities
 

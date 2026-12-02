@@ -103,7 +103,11 @@ The clarified acceleration requirement concerns admin playtesting. Accelerating 
 
 No device benchmarks, gameplay playtests, economy simulations, model evaluations, or scale tests have been run for First Spark. Browser ML and emergent-tool-use research are relevant references, not proof of this particular design.
 
-No game implementation, model artifact, database schema, deployment, or release date has been selected or delivered as part of this initial documentation.
+An M0 prototype, schema, and private deployment are now provided. Its initial models are newly initialized; trained candidates arise only from supplied demonstrations. [Implementation status](implementation-status.md) records the hosting deviation, supported workflows, and remaining gates. No broader release date is selected.
+
+## Prototype implementation choice
+
+The first playable M0 uses Sites/Vinext, Cloudflare Workers, and D1 so it can be reviewed privately in this environment. This is an implementation adapter, not a replacement of the preferred Vercel/Neon direction. Automated runs have explicit 20-second execution sessions and durable checkpoints; the user resumes longer runs. Persistent background scheduling, full learning/device gates, fresh world AI, and multiplayer remain unfinished.
 
 ## Change record
 

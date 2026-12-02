@@ -1,6 +1,6 @@
 # Administration and accelerated simulation
 
-Status: requirements and proposed design, updated 2026-12-02. No admin console or simulation runner has been implemented or benchmarked. The [V1 behavior specification](v1-specification.md) provides concrete proposed rules and parameters; the [acceptance matrix](acceptance-matrix.md) supplies the measurement protocol.
+Status: requirements and proposed design, updated 2026-12-02. An M0 admin console and bounded server runner are implemented; see [implementation status](implementation-status.md). Full acceptance benchmarks remain unrun. The [V1 behavior specification](v1-specification.md) provides concrete proposed rules and parameters; the [acceptance matrix](acceptance-matrix.md) supplies the measurement protocol.
 
 ## Established requirements
 

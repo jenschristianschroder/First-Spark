@@ -1,6 +1,6 @@
 # UI and graphics design specification
 
-Status: proposed design specification, 2026-12-02. This document replaces the earlier UI direction. It defines a baseline for mockups and technical design; no interface, renderer, or performance result is implemented or demonstrated.
+Status: proposed design specification, 2026-12-02. This document replaces the earlier UI direction. It defines a baseline for mockups and technical design; a first M0 interface and renderer now exist, with coverage and unverified requirements tracked in [implementation status](implementation-status.md). Formal device and rendering performance results remain unmeasured.
 
 ## 1. Intent and scope
 

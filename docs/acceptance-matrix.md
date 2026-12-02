@@ -1,6 +1,6 @@
 # V1 acceptance matrix
 
-Status: proposed measurement plan, 2026-12-02. All rows are **not run**. Starting untrained, server-side world simulation, and the 100x/10x targets for 100 agents are confirmed requirements; other numerical thresholds are proposed. This plan does not report test results.
+Status: proposed measurement plan, 2026-12-02. All formal gate rows remain **not run**; narrower automated implementation checks are recorded separately in [implementation status](implementation-status.md). Starting untrained, server-side world simulation, and the 100x/10x targets for 100 agents are confirmed requirements; other numerical thresholds are proposed. This plan does not report test results.
 
 The [V1 behavior specification](v1-specification.md) defines the rules, clocks, roles, and simulation fixtures. The [UI and graphics specification](ui-design.md) defines screens, visual fixtures, and detailed UI checks. Freeze the fixture manifest, model versions, training budget, configuration, and evaluation protocol before a measured run. Revise targets visibly if evidence requires a change; preserve failed results.
 

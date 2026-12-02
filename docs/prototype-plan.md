@@ -1,6 +1,6 @@
 # Prototype plan
 
-Status: proposed sequence, updated 2026-12-02. Nothing below is marked complete. This is a learning plan rather than a release schedule or a claim that the full design is feasible. The [V1 behavior specification](v1-specification.md) provides explicit design assumptions and the [acceptance matrix](acceptance-matrix.md) defines measurable gates.
+Status: proposed sequence, updated 2026-12-02. A first M0 implementation is available; no full stage gate below is marked complete. See [implementation status](implementation-status.md) for the implemented subset and remaining evidence. This is a learning plan rather than a release schedule or a claim that the full design is feasible. The [V1 behavior specification](v1-specification.md) provides explicit design assumptions and the [acceptance matrix](acceptance-matrix.md) defines measurable gates.
 
 ## First playable target
 
