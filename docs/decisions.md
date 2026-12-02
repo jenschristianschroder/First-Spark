@@ -143,3 +143,8 @@ The M0 prototype now uses Next.js on Vercel, Neon Postgres, and Neon Auth. The i
 | 2026-12-02 | Reaffirmed Vercel and Neon as required hosting; migrated M0 to Next.js, Neon Postgres, and Neon Auth, with isolated preview data and four-minute server sessions |
 
 When a decision is resolved, update its status here and amend the affected design and prototype documents in the same change.
+
+
+## Property prototype implementation choices — 2026-12-02
+
+Implementation of the approved allocation direction uses provisional `spark-properties-v1` balance: 20 initial points; five investable leaves under power/stamina/resilience; decision/exploration/delivery milestones; two leaf unlocks; respec cost 2 research plus one per removed point. These are adjustable prototype values, not user-approved final balance. [Property prototype](property-prototype.md) records all values and the server transaction contract. Canonical player progression and isolated test copies are separate. Ingenuity remains unavailable until invention mechanics exist, and replacement local learning is not claimed implemented.

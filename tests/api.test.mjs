@@ -2,9 +2,48 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fixture} from './support.mjs';
 
-test('authentication, explicit admin role, and owner isolation are enforced',async()=>{const f=await fixture();try{assert.equal((await f.request('/bootstrap',undefined,null)).status,401);assert.equal((await f.request('/bootstrap',undefined,null,{'oai-authenticated-user-id':'owner','oai-authenticated-user-email':'owner@example.test'})).status,401);assert.equal((await f.request('/bootstrap',undefined,'owner',{},false)).data.admin,false);const owner=(await f.request('/bootstrap')).data,player=(await f.request('/bootstrap',undefined,'player')).data;assert.equal(owner.admin,true);assert.equal(player.admin,false);assert.equal((await f.request('/runs',{mode:'admin',count:100},'player',{'x-role':'admin'})).status,403);assert.equal((await f.request('/runs/'+encodeURIComponent(owner.runs[0].id),undefined,'player')).status,404);assert.equal((await f.request('/runs',{mode:'practice'},'owner',{origin:'https://evil.test'})).status,403);}finally{await Promise.all(f.jobs);await f.DB.close();}});
-test('teaching records the server observation and duplicate commands cannot advance twice',async()=>{const f=await fixture();try{const b=(await f.request('/bootstrap')).data,id=b.runs[0].id;let r=(await f.request('/runs/'+encodeURIComponent(id))).data;const body={operation:'teach',action:1,revision:r.revision,requestId:'teach-1'};const first=await f.request('/runs/'+encodeURIComponent(id)+'/control',body);assert.equal(first.status,200);assert.equal(first.data.state.turn,1);assert.equal(first.data.example.input.length,39);const again=await f.request('/runs/'+encodeURIComponent(id)+'/control',body);assert.equal(again.data.state.turn,1);assert.equal((await f.request('/runs/'+encodeURIComponent(id)+'/control',{...body,requestId:'stale'})).status,409);const traces=(await f.request('/runs/'+encodeURIComponent(id)+'/traces')).data;const fork=await f.request('/runs/'+encodeURIComponent(id)+'/fork',{traceId:traces[0].id});assert.equal(fork.data.state.turn,0);assert.notEqual(fork.data.id,id);assert.equal((await f.request('/runs/'+encodeURIComponent(id))).data.state.turn,1);}finally{await Promise.all(f.jobs);await f.DB.close();}});
-test('server-owned execution completes after the start response without any client polling',async()=>{const f=await fixture();try{const b=(await f.request('/bootstrap')).data,id=b.runs[0].id,r=(await f.request('/runs/'+encodeURIComponent(id))).data;const started=await f.request('/runs/'+encodeURIComponent(id)+'/control',{operation:'start',revision:r.revision,requestId:'start-1',pace:100,horizon:5});assert.equal(started.status,200);assert.equal(started.data.status,'running');await Promise.all(f.jobs);const complete=(await f.request('/runs/'+encodeURIComponent(id))).data;assert.equal(complete.status,'completed');assert.equal(complete.state.turn,5);assert.equal(complete.timed_turns,5);assert.ok(complete.elapsed_ms>0);}finally{await Promise.all(f.jobs);await f.DB.close();}});
-test('bad model artifacts and unavailable actions are rejected',async()=>{const f=await fixture();try{const b=(await f.request('/bootstrap')).data,id=b.runs[0].id,r=(await f.request('/runs/'+encodeURIComponent(id))).data;assert.equal((await f.request('/models',{model:{...b.baseline,w1:[0]}})).status,400);assert.equal((await f.request('/runs/'+encodeURIComponent(id)+'/control',{operation:'teach',action:4,revision:r.revision,requestId:'illegal'})).status,400);assert.equal((await f.request('/runs/'+encodeURIComponent(id))).data.state.turn,0);const m=structuredClone(b.baseline);m.examples=8;const uploaded=(await f.request('/models',{model:m})).data;const evaluated=await f.request('/evaluate',{modelId:uploaded.id});assert.equal(evaluated.status,200);assert.equal(evaluated.data.trials,10);assert.deepEqual(evaluated.data.candidate,evaluated.data.baseline);}finally{await Promise.all(f.jobs);await f.DB.close();}});
-test('pause wins over an active worker and stale viewer revision is safe',async()=>{const f=await fixture();try{const b=(await f.request('/bootstrap')).data,id=b.runs[0].id,r=(await f.request('/runs/'+encodeURIComponent(id))).data;await f.request('/runs/'+encodeURIComponent(id)+'/control',{operation:'start',revision:r.revision,requestId:'start-pause',pace:100,horizon:200});await new Promise(resolve=>setTimeout(resolve,80));const paused=await f.request('/runs/'+encodeURIComponent(id)+'/control',{operation:'pause',revision:r.revision,requestId:'pause-1'});assert.equal(paused.status,200);await Promise.all(f.jobs);const final=(await f.request('/runs/'+encodeURIComponent(id))).data;assert.equal(final.status,'paused');assert.equal(final.state.turn,paused.data.state.turn);assert.equal(final.timed_turns,final.state.turn);}finally{await Promise.all(f.jobs);await f.DB.close();}});
-test('configuration activation schedules future regeneration and manual turns do not inflate pace',async()=>{const f=await fixture();try{const b=(await f.request('/bootstrap')).data,id=b.runs[0].id;let r=(await f.request('/runs/'+encodeURIComponent(id))).data;for(let i=0;i<3;i++){r=(await f.request('/runs/'+encodeURIComponent(id)+'/control',{operation:'teach',action:7,revision:r.revision,requestId:'wait-'+i})).data;}assert.equal(r.timed_turns,0);const changed=await f.request('/runs/'+encodeURIComponent(id)+'/control',{operation:'config',config:{hazardCost:0,regeneration:10},revision:r.revision,requestId:'config-1'});assert.equal(changed.status,200);assert.equal(changed.data.state.nextRegeneration,13);assert.equal(changed.data.config_version,2);assert.equal((await f.request('/runs/'+encodeURIComponent(id)+'/control',{operation:'config',config:{hazardCost:99,regeneration:10},revision:changed.data.revision,requestId:'config-invalid'})).status,400);}finally{await Promise.all(f.jobs);await f.DB.close();}});
+const path=r=>'/runs/'+encodeURIComponent(r.id);
+const admin=async f=>(await f.request('/runs',{mode:'admin',count:1})).data;
+const home=async f=>{const b=(await f.request('/bootstrap')).data;return (await f.request('/runs/'+encodeURIComponent(b.profile.homeRunId))).data;};
+const command=(f,r,operation,extra={})=>f.request(path(r)+'/control',{operation,revision:r.revision,requestId:crypto.randomUUID(),...extra});
+const close=async f=>{await Promise.all(f.jobs);await f.DB.close();};
+
+test('authentication, explicit admin role, owner isolation, and canonical agent persistence',async()=>{
+  const f=await fixture();try{
+    assert.equal((await f.request('/bootstrap',undefined,null)).status,401);
+    assert.equal((await f.request('/bootstrap',undefined,null,{'oai-authenticated-user-id':'owner','oai-authenticated-user-email':'owner@example.test'})).status,401);
+    assert.equal((await f.request('/bootstrap',undefined,'owner',{},false)).data.admin,false);
+    const owner=(await f.request('/bootstrap')).data,player=(await f.request('/bootstrap',undefined,'player')).data;
+    assert.equal(owner.admin,true);assert.equal(player.admin,false);
+    assert.equal((await f.request('/runs',{mode:'admin',count:100},'player',{'x-role':'admin'})).status,403);
+    assert.equal((await f.request('/runs/'+encodeURIComponent(owner.profile.homeRunId),undefined,'player')).status,404);
+    assert.equal((await f.request('/runs',{mode:'practice'},'owner',{origin:'https://evil.test'})).status,403);
+    assert.equal((await f.request('/bootstrap')).data.profile.homeRunId,owner.profile.homeRunId);
+    const r=await home(f);assert.equal(r.model_id,owner.profile.baseline_id);assert.equal(r.state.agents[0].development.scope,'player');
+    assert.equal((await command(f,r,'start',{pace:100,horizon:5})).status,400);
+    assert.equal((await command(f,r,'config',{config:{hazardCost:0,regeneration:10}})).status,400);
+  }finally{await close(f);}
+});
+test('duplicate and stale steps cannot advance the same world twice; teaching routes are retired',async()=>{
+  const f=await fixture();try{const r=await home(f),body={operation:'step',revision:r.revision,requestId:'step-1'};
+    const first=await f.request(path(r)+'/control',body);assert.equal(first.status,200);assert.equal(first.data.state.turn,1);
+    assert.equal((await f.request(path(r)+'/control',body)).data.state.turn,1);
+    assert.equal((await f.request(path(r)+'/control',{...body,requestId:'stale'})).status,409);
+    assert.equal((await command(f,first.data,'teach',{action:1})).status,410);
+    assert.equal((await f.request(path(r)+'/fork',{traceId:'anything'})).status,410);
+    assert.equal((await f.request('/models',{model:{}})).status,410);assert.equal((await f.request('/evaluate',{})).status,410);
+  }finally{await close(f);}
+});
+test('server-owned execution completes after start without client polling',async()=>{
+  const f=await fixture();try{const r=await admin(f),started=await command(f,r,'start',{pace:100,horizon:5});assert.equal(started.status,200);assert.equal(started.data.status,'running');await Promise.all(f.jobs);
+    const complete=(await f.request(path(r))).data;assert.equal(complete.status,'completed');assert.equal(complete.state.turn,5);assert.equal(complete.timed_turns,5);assert.ok(complete.elapsed_ms>0);
+  }finally{await close(f);}
+});
+test('pause wins over active worker with stale viewer revision',async()=>{
+  const f=await fixture();try{const r=await admin(f);await command(f,r,'start',{pace:100,horizon:200});await new Promise(resolve=>setTimeout(resolve,80));const paused=await command(f,r,'pause');assert.equal(paused.status,200);await Promise.all(f.jobs);const final=(await f.request(path(r))).data;assert.equal(final.status,'paused');assert.equal(final.state.turn,paused.data.state.turn);assert.equal(final.timed_turns,final.state.turn);
+  }finally{await close(f);}
+});
+test('configuration schedules future regeneration and single-step turns do not inflate pace',async()=>{
+  const f=await fixture();try{let r=await admin(f);for(let i=0;i<3;i++)r=(await command(f,r,'step')).data;assert.equal(r.timed_turns,0);const changed=await command(f,r,'config',{config:{hazardCost:0,regeneration:10}});assert.equal(changed.status,200);assert.equal(changed.data.state.nextRegeneration,13);assert.equal(changed.data.config_version,2);assert.equal((await command(f,changed.data,'config',{config:{hazardCost:99,regeneration:10}})).status,400);
+  }finally{await close(f);}
+});

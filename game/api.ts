@@ -1,7 +1,8 @@
-import {createModel,validateModel,ACTIONS} from '../public/policy.mjs';
-import {createWorld,stepWorld,observe,legalActions,evaluate,validateConfig,addEvent} from './engine.ts';
+import {createModel,validateModel} from '../public/policy.mjs';
+import {createWorld,stepWorld,observe,legalActions,validateConfig,addEvent,enableDevelopment,RULES_VERSION} from './engine.ts';
+import {DevelopmentError,validateAllocation,quoteBuild,queueBuild,effects,CATALOG_VERSION,PROPERTIES} from './development.ts';
 import {describeWorld,syntheticVisuals} from './visuals.ts';
-import type {Run,World,Model,Evaluation} from './types.ts';
+import type {Run,World,Model} from './types.ts';
 import type {SqlStore} from '../db/store.ts';
 import {aiState,validateAiConfig} from './world-ai.ts';
 import type {AiGenerator,AiAvailability} from './world-ai.ts';
@@ -19,12 +20,12 @@ export function identity(_request:Request,env:Env):Identity {
   return {id,email,admin:emailVerified===true&&allowed.includes(email.toLowerCase())};
 }
 function requireAdmin(user:Identity){if(!user.admin)throw new HttpError(403,'Administrator access is required.');}
-function rowRun(row:Record<string,unknown>):Run {const run={...row,state:JSON.parse(String(row.state))} as unknown as Run;run.state.ai??=aiState(run.state.turn);return run;}
+function rowRun(row:Record<string,unknown>):Run {const run={...row,state:JSON.parse(String(row.state))} as unknown as Run;if(run.state.agents.some(a=>a.development&&a.development.catalogVersion!==CATALOG_VERSION))throw new HttpError(409,'This world uses a different property catalog. Its allocation must be migrated before resuming.');run.state.ai??=aiState(run.state.turn);return run;}
 function view(run:Run){return {...run,owner_id:undefined,lease:undefined,lease_until:undefined,visuals:describeWorld(run.state),legalActions:legalActions(run.state,run.state.agents[0]),observation:observe(run.state,run.state.agents[0])};}
 async function body(request:Request) {
   if(Number(request.headers.get('content-length'))>100_000)throw new HttpError(413,'Request is too large.');
   const text=await request.text();if(text.length>100_000)throw new HttpError(413,'Request is too large.');
-  try{return JSON.parse(text);}catch{throw new HttpError(400,'Invalid JSON request.');}
+  try{const value=JSON.parse(text);if(!value||typeof value!=='object'||Array.isArray(value))throw new Error();return value;}catch{throw new HttpError(400,'Invalid JSON request.');}
 }
 async function modelFor(db:SqlStore,id:string,owner:string):Promise<Model> {
   const row=await db.prepare('SELECT weights FROM models WHERE id = $1 AND owner_id = $2').bind(id,owner).first<{weights:string}>();
@@ -61,9 +62,10 @@ async function ensureProfile(db:SqlStore,user:Identity) {
     ]);
     profile={id:user.id,baseline_id:baseline,active_model_id:baseline};
   }
-  const existing=await db.prepare('SELECT id FROM runs WHERE owner_id=$1 AND mode=$2 LIMIT 1').bind(user.id,'practice').first();
-  if(!existing){const run=freshRun(user.id,profile.active_model_id);run.id=`practice:${user.id}`;await insertRun(db,run);}
-  return profile;
+  const homeId=`development:${user.id}`;
+  const home=await db.prepare('SELECT id FROM runs WHERE id=$1 AND owner_id=$2').bind(homeId,user.id).first();
+  if(!home){const run=freshRun(user.id,profile.baseline_id);run.id=homeId;run.name='Spark’s world';enableDevelopment(run.state,'player');await insertRun(db,run);}
+  return {...profile,homeRunId:homeId};
 }
 async function trace(db:SqlStore,run:Run,action:number|null) {
   const id=`${run.id}:${run.state.turn}`;
@@ -126,53 +128,66 @@ export async function gameApi(request:Request,env:Env,ctx:{waitUntil:(promise:Pr
         db.prepare('SELECT result FROM evaluations WHERE owner_id=$1 ORDER BY created_at DESC LIMIT 1').bind(user.id).first<{result:string}>(),
         modelFor(db,profile.baseline_id,user.id),modelFor(db,profile.active_model_id,user.id)
       ]);
-      return json({userId:user.id,admin:user.admin,profile,models:models.rows,runs:runs.rows,baseline,active,evaluation:evaluation?JSON.parse(evaluation.result):null,capabilities:{sessionBudgetSeconds:SESSION_BUDGET_MS/1000,freshAI:Boolean(env.generateWorldAI),multiplayer:false}});
+      return json({userId:user.id,admin:user.admin,profile,models:models.rows,runs:runs.rows,baseline,active,evaluation:evaluation?JSON.parse(evaluation.result):null,catalog:{version:CATALOG_VERSION,properties:PROPERTIES},capabilities:{sessionBudgetSeconds:SESSION_BUDGET_MS/1000,freshAI:Boolean(env.generateWorldAI),multiplayer:false}});
     }
     if(path==='/runs'&&request.method==='POST') {
       const b=await body(request),profile=await ensureProfile(db,user),mode=b.mode==='admin'?'admin':'practice';
       if(mode==='admin')requireAdmin(user);
       const count=mode==='admin'?Number(b.count||1):1,seed=Number(b.seed??42);
       if(!Number.isInteger(count)||count<1||count>100||!Number.isInteger(seed)||seed<0||seed>2147483647)throw new HttpError(400,'Use 1–100 agents and a valid nonnegative seed.');
-      const modelId=b.modelId||profile.active_model_id;await modelFor(db,modelId,user.id);
+      const source=await readRun(db,typeof b.sourceRunId==='string'?b.sourceRunId:profile.homeRunId,user.id);if(source.mode==='admin')requireAdmin(user);
+      if(source.state.agents[0].development?.pending)throw new HttpError(409,'Activate the pending build before copying this world.');
+      const modelId=source.model_id;await modelFor(db,modelId,user.id);
       const run=freshRun(user.id,modelId,mode,seed,count);
+      enableDevelopment(run.state,'sandbox',source.state.agents[0].development);run.name=mode==='admin'?'Simulation test':'Build test';
       if(b.config){requireAdmin(user);run.state.config=validateConfig(b.config);run.state.nextRegeneration=run.state.config.regeneration;}
       await insertRun(db,run);return json(view(run),201);
     }
-    if(path==='/models'&&request.method==='POST') {
-      const b=await body(request),model=validateModel(b.model),id=crypto.randomUUID(),examples=Number(model.examples);
-      if(!Number.isInteger(examples)||examples<1||examples>200)throw new HttpError(400,'A candidate needs 1–200 saved teaching examples.');
-      const count=await db.prepare('SELECT COUNT(*)::int AS n FROM models WHERE owner_id=$1').bind(user.id).first<{n:number}>();
-      if((count?.n||0)>=30)throw new HttpError(400,'The prototype retains up to 30 model versions.');
-      const label=`Candidate ${count?.n||1}`;
-      await db.prepare('INSERT INTO models (id,owner_id,label,weights,examples,created_at) VALUES ($1,$2,$3,$4,$5,$6)').bind(id,user.id,label,JSON.stringify(model),examples,Date.now()).run();
-      return json({id,label,examples,created_at:Date.now()},201);
-    }
-    if(path==='/evaluate'&&request.method==='POST') {
-      const b=await body(request),profile=await ensureProfile(db,user),model=await modelFor(db,b.modelId,user.id),baseline=await modelFor(db,profile.baseline_id,user.id);
-      const started=Date.now(),seed=crypto.getRandomValues(new Uint32Array(1))[0],seeds=Array.from({length:10},(_,i)=>(seed+i*7919)>>>0);
-      const result:Evaluation={modelId:b.modelId,baselineId:profile.baseline_id,trials:10,candidate:evaluate(model,seeds),baseline:evaluate(baseline,seeds),elapsedMs:Date.now()-started,createdAt:Date.now(),seeds};
-      await db.prepare('INSERT INTO evaluations (id,owner_id,result,created_at) VALUES ($1,$2,$3,$4)').bind(crypto.randomUUID(),user.id,JSON.stringify(result),result.createdAt).run();
-      return json(result);
-    }
-    const match=path.match(/^\/runs\/([^/]+)(?:\/(control|traces|fork|ai-events))?$/);
+    if(['/models','/evaluate'].includes(path)&&request.method==='POST')throw new HttpError(410,'Demonstration training has been replaced by property allocation.');
+    const match=path.match(/^\/runs\/([^/]+)(?:\/(control|traces|fork|ai-events|build-quote|build|compare))?$/);
     if(match) {
       const id=decodeURIComponent(match[1]),op=match[2],run=await readRun(db,id,user.id);
       if(run.mode==='admin')requireAdmin(user);
       if(request.method==='GET'&&!op){const result=view(run);return json(url.searchParams.has('fixture')?{...result,visuals:[...result.visuals,...syntheticVisuals(run.state.size,url.searchParams.get('fixture')==='dense')]}:result);}
       if(request.method==='GET'&&op==='ai-events'){requireAdmin(user);const result=await db.prepare('SELECT id,turn,config_version,model,prompt_version,status,proposal,explanation,metrics,created_at FROM world_ai_events WHERE run_id=$1 AND owner_id=$2 ORDER BY created_at DESC LIMIT 20').bind(id,user.id).all();return json(result.rows);}
       if(request.method==='GET'&&op==='traces') {const rows=await db.prepare('SELECT id,turn,action,created_at FROM traces WHERE run_id=$1 AND owner_id=$2 ORDER BY turn DESC LIMIT 20').bind(id,user.id).all();return json(rows.rows);}
-      if(request.method==='POST'&&op==='fork') {
-        const b=await body(request),row=await db.prepare('SELECT state FROM traces WHERE id=$1 AND run_id=$2 AND owner_id=$3').bind(b.traceId,id,user.id).first<{state:string}>();
-        if(!row)throw new HttpError(404,'That recorded moment is unavailable.');
-        const state=JSON.parse(row.state) as World;if(state.agents.length!==1)throw new HttpError(400,'Correction lessons use a single-agent practice world.');
-        const fork=freshRun(user.id,run.model_id,'practice',state.seed,1,state);fork.name=`Correction · turn ${state.turn}`;fork.horizon=state.turn+300;addEvent(fork.state,`Separate practice created from turn ${state.turn}.`);await insertRun(db,fork);return json(view(fork),201);
+      if(request.method==='POST'&&op==='fork')throw new HttpError(410,'Correction lessons have been replaced by build comparisons.');
+      if(request.method==='POST'&&['build-quote','build','compare'].includes(op||'')) {
+        const b=await body(request),a=run.state.agents[0],d=a.development;
+        if(!d)throw new HttpError(400,'This is an archived teaching run. Open your agent world to allocate properties.');
+        if(op==='build') {
+          if(typeof b.requestId!=='string'||!b.requestId.trim()||b.requestId.length>100)throw new HttpError(400,'A build command identifier is required.');
+          const receipt=d.receipts.find(r=>r.requestId===b.requestId);
+          if(receipt){const allocation=validateAllocation(b.allocation,d);if(JSON.stringify(allocation)!==JSON.stringify(receipt.allocation)||b.quotedCost!==receipt.cost)throw new HttpError(409,'This command identifier was already used for a different build.');return json({...view(run),buildReceipt:receipt});}
+        }
+        if(run.status==='running')throw new HttpError(409,'Pause the simulation before reviewing a build.');
+        if(b.revision!==run.revision)throw new HttpError(409,'The world has changed. Review the build again.');
+        if(op==='compare') {
+          if(d.pending)throw new HttpError(409,'Activate the pending build before comparing.');
+          const allocation=validateAllocation(b.allocation,d);
+          if(effects(allocation).capacity<a.cargo)throw new DevelopmentError('Deposit cargo before testing a smaller capacity.');
+          const policy=await modelFor(db,run.model_id,user.id),started=Date.now(),turns=120;
+          const sample=(proposed:boolean)=>{const world=structuredClone(run.state),agent=world.agents[0];for(const other of world.agents)if(other.development)other.development.scope='sandbox';
+            if(proposed){agent.development!.allocation=allocation;agent.capacity=effects(allocation).capacity;agent.energy=Math.min(agent.energy,effects(allocation).maxEnergy);}
+            const delivered=agent.delivered,recoveries=agent.recoveries;for(let i=0;i<turns;i++)stepWorld(world,policy);
+            return {delivered:agent.delivered-delivered,recoveries:agent.recoveries-recoveries,energy:agent.energy,cargo:agent.cargo,x:agent.x,y:agent.y};};
+          return json({revision:run.revision,seed:run.state.seed,startTurn:run.state.turn,turns,modelId:run.model_id,catalogVersion:d.catalogVersion,rulesVersion:RULES_VERSION,current:sample(false),proposed:sample(true),elapsedMs:Date.now()-started,worldAI:'fixed snapshot; no fresh calls',rewards:'discarded'});
+        }
+        const quote=quoteBuild(d,b.allocation,a.cargo,run.state.turn,run.revision);
+        if(op==='build-quote')return json(quote);
+        if(b.catalogVersion!==quote.catalogVersion||b.quotedCost!==quote.cost)throw new HttpError(409,'The quote changed. Review the build again.');
+        const receipt=queueBuild(d,quote,b.requestId);
+        if(!receipt)return json({...view(run),buildReceipt:null});
+        addEvent(run.state,`Build ${receipt.buildRevision} queued for turn ${receipt.effectiveTurn}${receipt.cost?` · ${receipt.cost} research spent`:''}.`);
+        if(!await saveRun(db,run,run.revision))throw new HttpError(409,'Another command changed the world. Review the build again.');
+        return json({...view(run),buildReceipt:receipt});
       }
       if(request.method==='POST'&&op==='control') {
         const b=await body(request);
         if(typeof b.requestId!=='string'||b.requestId.length>100)throw new HttpError(400,'A command identifier is required.');
         if(run.last_command===b.requestId)return json(view(run));
         if(b.revision!==run.revision&&!['pause','stop'].includes(b.operation))throw new HttpError(409,'The world has changed. Refresh and try again.');
-        const expected=run.revision;run.last_command=b.requestId;let example;
+        const expected=run.revision;run.last_command=b.requestId;
         if(b.operation==='pause'||b.operation==='stop') {run.status=b.operation==='stop'?'stopped':'paused';run.reason=b.operation==='stop'?'Stopped by you.':'Paused by you.';run.lease=null;run.lease_until=0;run.state.ai!.pending=null;}
         else if(b.operation==='start'||b.operation==='ai-step'||(b.operation==='step'&&run.state.ai!.config.enabled)) {
           if(run.status==='running')return json(view(run));
@@ -181,32 +196,27 @@ export async function gameApi(request:Request,env:Env,ctx:{waitUntil:(promise:Pr
           const pace=single?1:Number(b.pace??run.pace),horizon=single?run.state.turn+1:Number(b.horizon??run.horizon);
           if(run.state.ai!.config.enabled&&pace>10)throw new HttpError(400,'Fresh OpenAI simulations support requested 1x or 10x pace.');
           if(![1,10,100].includes(pace)||!Number.isInteger(horizon)||horizon<=run.state.turn||horizon>21600)throw new HttpError(400,'Choose 1x, 10x or 100x and a future horizon up to 21,600 turns.');
-          if(pace>1)requireAdmin(user);
+          if(pace>1){requireAdmin(user);if(run.state.agents[0].development?.scope==='player')throw new HttpError(400,'Use an isolated admin test for accelerated simulation.');}
           run.pace=pace;run.horizon=horizon;run.status='running';run.reason=null;run.lease=crypto.randomUUID();run.lease_until=Date.now()+SESSION_BUDGET_MS+30_000;
         } else {
-          if(run.status==='running')throw new HttpError(409,'Pause this server run before editing or demonstrating.');
-          if(b.operation==='teach'||b.operation==='step') {
-            let manual:number|undefined;
-            if(b.operation==='teach') {
-              if(run.mode!=='practice'||run.state.agents.length!==1)throw new HttpError(400,'Demonstrations need a single-agent practice world.');
-              if(!Number.isInteger(b.action)||b.action<0||b.action>7||!legalActions(run.state,run.state.agents[0])[b.action])throw new HttpError(400,'That action is not available here.');
-              manual=b.action;example={id:b.requestId,input:observe(run.state,run.state.agents[0]),action:manual,turn:run.state.turn,runId:run.id,label:ACTIONS[manual!]};
-            }
-            await trace(db,run,manual??null);stepWorld(run.state,await modelFor(db,run.model_id,user.id),manual);run.status='paused';run.reason=null;
+          if(run.status==='running')throw new HttpError(409,'Pause this server run before editing.');
+          if(b.operation==='teach')throw new HttpError(410,'Demonstrations have been replaced by property allocation.');
+          if(b.operation==='step') {
+            await trace(db,run,null);stepWorld(run.state,await modelFor(db,run.model_id,user.id));run.status='paused';run.reason=null;
           } else if(b.operation==='ai-config'){requireAdmin(user);if(run.mode!=='admin')throw new HttpError(400,'World AI settings require an isolated admin test.');const next=validateAiConfig(b.config,run.state);const ai=run.state.ai!;if(next.enabled!==ai.config.enabled||next.interval!==ai.config.interval)ai.nextTurn=run.state.turn+next.interval;ai.config=next;ai.pending=null;run.config_version++;if(next.enabled&&run.pace>10)run.pace=10;addEvent(run.state,`OpenAI world configuration ${run.config_version} applies to future evaluations.`);}
-          else if(b.operation==='config') {requireAdmin(user);const next=validateConfig(b.config);if(next.regeneration!==run.state.config.regeneration)run.state.nextRegeneration=run.state.turn+next.regeneration;run.state.config=next;run.config_version++;addEvent(run.state,`Configuration ${run.config_version} applies from turn ${run.state.turn+1}.`);}
-          else if(b.operation==='model') {await modelFor(db,b.modelId,user.id);run.model_id=b.modelId;addEvent(run.state,'Selected model activated for future practice decisions.');}
+          else if(b.operation==='config') {requireAdmin(user);if(run.state.agents[0].development?.scope==='player')throw new HttpError(400,'World parameter changes require an isolated test.');const next=validateConfig(b.config);if(next.regeneration!==run.state.config.regeneration)run.state.nextRegeneration=run.state.turn+next.regeneration;run.state.config=next;run.config_version++;addEvent(run.state,`Configuration ${run.config_version} applies from turn ${run.state.turn+1}.`);}
+          else if(b.operation==='model') {if(run.state.agents[0].development)throw new HttpError(410,'This agent retains its untrained policy while replacement learning is being developed.');await modelFor(db,b.modelId,user.id);run.model_id=b.modelId;addEvent(run.state,'Selected model activated for future practice decisions.');}
           else throw new HttpError(400,'Unknown command.');
         }
         if(!await saveRun(db,run,expected))throw new HttpError(409,'Another command changed this run. Refresh and try again.');
         if(b.operation==='model')await db.prepare('UPDATE profiles SET active_model_id=$1 WHERE id=$2').bind(run.model_id,user.id).run();
         if(run.status==='running'&&run.lease)ctx.waitUntil(executeRun(db,run.id,user.id,run.lease,env.generateWorldAI));
-        return json({...view(run),...(example?{example}:{})});
+        return json(view(run));
       }
     }
     throw new HttpError(404,'Endpoint not found.');
   } catch(error) {
-    const status=error instanceof HttpError?error.status:error instanceof Error&&(/model|weights|Hazard|regeneration|World AI/.test(error.message))?400:500;
+    const status=error instanceof HttpError?error.status:error instanceof DevelopmentError?400:error instanceof Error&&(/model|weights|Hazard|regeneration|World AI/.test(error.message))?400:500;
     if(status===500)console.error(error);
     return json({error:status===500?'The server could not complete this request. Try again.':error instanceof Error?error.message:'Request failed.'},status);
   }

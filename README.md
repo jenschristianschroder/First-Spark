@@ -8,7 +8,7 @@ Players shape their agent by allocating a limited pool of RPG-style property poi
 
 ## Project status
 
-**Playable earlier M0 prototype; revised player loop specified.** The repository now contains a private, server-backed teaching experiment with newly initialized agent weights, demonstrations, on-device neural-network training, server evaluation, and isolated admin simulations with an OpenAI world manager. The new [agent-development specification](docs/agent-development.md) is not implemented in the live app yet. The broader design remains a proposed target; the formal learning, device, and six-hour speed gates have not been demonstrated.
+**Property allocation prototype implemented.** Players configure an untrained agent with a shared point budget, earn progression rewards and property unlocks, and spend research to respec. World/Agent/Progress replaces demonstrations. Server comparisons and admin copies preserve the player’s progression. See [implemented mechanics and provisional balance](docs/property-prototype.md). Autonomous learning without demonstrations and invention mechanics remain future work; properties currently change physical capabilities.
 
 [Open the private prototype](https://first-spark-jcschrod.vercel.app) · [Implementation status and limitations](docs/implementation-status.md)
 

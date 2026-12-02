@@ -1,8 +1,8 @@
 import {z} from 'zod';
-import {addEvent} from './engine.ts';
+import {addEvent,agentEffects} from './engine.ts';
 import type {AiConfig,AiState,World} from './types.ts';
 
-export const WORLD_AI_PROMPT_VERSION='spark-world-v1';
+export const WORLD_AI_PROMPT_VERSION='spark-world-v2';
 export const REQUEST_RESERVATION_USD=0.03;
 export const MAX_PROMPT_BYTES=24_000;
 export const MAX_OUTPUT_TOKENS=1500;
@@ -31,7 +31,8 @@ export type AiGenerator=(input:AiInput,signal:AbortSignal)=>Promise<AiGenerated>
 export type AiAvailability={ready:boolean;transport:'gateway'|'direct';message:string};
 
 export function aiInput(runId:string,revision:number,configVersion:number,w:World):AiInput {
-  return {runId,revision,configVersion,effectiveTurn:w.turn+1,config:w.ai!.config,world:{seed:w.seed,size:w.size,turn:w.turn,depot:w.depot,resources:w.resources,hazards:w.hazards,agents:w.agents.map(a=>({id:a.id,x:a.x,y:a.y,energy:a.energy,cargo:a.cargo,delivered:a.delivered,recoveries:a.recoveries})),rules:w.config,recentEvents:w.events.filter(e=>e.kind!=='action').slice(-8).map(e=>({turn:e.turn,text:e.text.slice(0,300)}))}};
+  const capabilitySets=[...new Set(w.agents.map(a=>JSON.stringify(agentEffects(a))))];
+  return {runId,revision,configVersion,effectiveTurn:w.turn+1,config:w.ai!.config,world:{seed:w.seed,size:w.size,turn:w.turn,depot:w.depot,resources:w.resources,hazards:w.hazards,agents:w.agents.map(a=>({id:a.id,x:a.x,y:a.y,energy:a.energy,cargo:a.cargo,delivered:a.delivered,recoveries:a.recoveries,capabilities:capabilitySets.indexOf(JSON.stringify(agentEffects(a)))})),capabilitySets:capabilitySets.map(value=>JSON.parse(value)),rulesVersion:w.rulesVersion||'spark-grid-v1',rules:w.config,recentEvents:w.events.filter(e=>e.kind!=='action').slice(-8).map(e=>({turn:e.turn,text:e.text.slice(0,300)}))}};
 }
 
 // Every operation is checked on a copy; one invalid change rejects the whole proposal.

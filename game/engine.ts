@@ -1,6 +1,8 @@
+import {effects,awardProgress,createDevelopment} from './development.ts';
+import type {Development} from './development.ts';
 import { chooseAction, random } from '../public/policy.mjs';
 import type {Agent,Config,World,Model,GameEvent} from './types.ts';
-export const RULES_VERSION='spark-grid-v1';
+export const RULES_VERSION='spark-grid-v2';
 export const DEFAULT_CONFIG:Config={hazardCost:10,regeneration:60};
 export function validateConfig(value:unknown):Config {
   const c=value as Config;
@@ -18,13 +20,19 @@ export function createWorld(seed=42,count=1,size=12,config=DEFAULT_CONFIG):World
   while(hazards.length<(size===12?4:16)) {const p=place();if(Math.abs(p.x-depot.x)+Math.abs(p.y-depot.y)>2) hazards.push(p);}
   return {seed,size,turn:0,depot,resources,hazards,agents:Array.from({length:count},(_,i)=>({id:`agent-${i+1}`,...depot,energy:100,cargo:0,capacity:3,recovery:0,delivered:0,recoveries:0,lastAction:null})),config:{...config},events:[{id:'start',turn:0,text:'Practice world ready. Your agent starts untrained.',kind:'system'}],decisions:0,invalidActions:0,nextRegeneration:config.regeneration,eventSequence:0};
 }
+export function enableDevelopment(w:World,scope:Development['scope']='sandbox',snapshot?:Development) {
+  w.rulesVersion=RULES_VERSION;
+  for(const a of w.agents){a.development=snapshot?structuredClone(snapshot):createDevelopment(scope);a.development.scope=scope;a.development.pending=null;const e=effects(a.development.allocation);a.capacity=e.capacity;a.energy=Math.min(a.energy,e.maxEnergy);}
+  return w;
+}
+export function agentEffects(a:Agent) { return a.development?effects(a.development.allocation):{...effects(),capacity:a.capacity}; }
 export function legalActions(w:World,a:Agent):boolean[] {
   if(a.recovery>0) return [false,false,false,false,false,false,false,true];
   return [a.y>0,a.x<w.size-1,a.y<w.size-1,a.x>0,a.cargo<a.capacity&&w.resources.some(r=>r.x===a.x&&r.y===a.y&&r.stock>0),a.cargo>0&&a.x===w.depot.x&&a.y===w.depot.y,true,true];
 }
 export function observe(w:World,a:Agent):number[] {
   const scale=w.size-1, nearby=w.resources.filter(r=>r.stock>0).sort((r,s)=>(Math.abs(r.x-a.x)+Math.abs(r.y-a.y))-(Math.abs(s.x-a.x)+Math.abs(s.y-a.y))||r.id.localeCompare(s.id)).slice(0,3);
-  const input=[a.energy/100,a.cargo/a.capacity,a.capacity/5,a.x/scale,a.y/scale,a.recovery/10,a.capacity>3?1:0,(w.depot.x-a.x)/scale,(w.depot.y-a.y)/scale,a.x===w.depot.x&&a.y===w.depot.y?1:0];
+  const input=[a.energy/agentEffects(a).maxEnergy,a.cargo/a.capacity,a.capacity/(a.development?13:5),a.x/scale,a.y/scale,a.recovery/10,a.capacity>3?1:0,(w.depot.x-a.x)/scale,(w.depot.y-a.y)/scale,a.x===w.depot.x&&a.y===w.depot.y?1:0];
   for(let i=0;i<3;i++) {const r=nearby[i];input.push(...(r?[(r.x-a.x)/scale,(r.y-a.y)/scale,r.stock/20,1]:[0,0,0,0]));}
   const neighbors=[[a.x,a.y-1],[a.x+1,a.y],[a.x,a.y+1],[a.x-1,a.y]];
   input.push(...neighbors.map(([x,y])=>w.hazards.some(h=>h.x===x&&h.y===y)?1:0));
@@ -39,28 +47,33 @@ export function addEvent(w:World,text:string,kind:GameEvent['kind']='system',age
 }
 export function stepWorld(w:World,model:Model,manual?:number):void {
   w.turn++;
+  for(const a of w.agents){const d=a.development;if(d?.pending&&d.pending.effectiveTurn<=w.turn){const pending=d.pending;d.allocation=pending.allocation;d.buildRevision=pending.buildRevision;const receipt=d.receipts.find(r=>r.requestId===pending.requestId);if(receipt)receipt.status='active';d.pending=null;const e=agentEffects(a);a.capacity=e.capacity;a.energy=Math.min(a.energy,e.maxEnergy);if(a.id==='agent-1')addEvent(w,`Build ${d.buildRevision} is active.`);}}
+
   const before=w.hazards.length;
   w.hazards=w.hazards.filter(h=>h.expiresAt===undefined||h.expiresAt>w.turn);
   if(w.hazards.length<before)addEvent(w,'A temporary world-AI hazard expired.');
   if(w.turn>=w.nextRegeneration){for(const r of w.resources)r.stock=Math.min(20,r.stock+1);w.nextRegeneration=w.turn+w.config.regeneration;}
   const recovering=new Set<string>();
-  for(const a of w.agents) if(a.recovery>0) {recovering.add(a.id);a.recovery--;if(a.recovery===0){a.x=w.depot.x;a.y=w.depot.y;a.energy=100;addEvent(w,'Agent recovered at the depot.','recovery',a.id);}else recovering.add(a.id);}
+  for(const a of w.agents) if(a.recovery>0) {recovering.add(a.id);a.recovery--;if(a.recovery===0){a.x=w.depot.x;a.y=w.depot.y;a.energy=agentEffects(a).maxEnergy;addEvent(w,'Agent recovered at the depot.','recovery',a.id);}else recovering.add(a.id);}
+  const deliveredBefore=new Map(w.agents.map(a=>[a.id,a.delivered]));
   const selections=w.agents.filter(a=>!recovering.has(a.id)).map(a=>({a,action:a.id==='agent-1'&&manual!==undefined?manual:chooseAction(model,observe(w,a),legalActions(w,a))}));
   for(const s of selections) {w.decisions++;if(!legalActions(w,s.a)[s.action]){s.action=7;w.invalidActions++;addEvent(w,'Invalid action resolved as wait.','system',s.a.id);} s.a.lastAction=s.action;}
   for(const {a,action} of selections) if(action<4) {
     if(action===0)a.y--;if(action===1)a.x++;if(action===2)a.y++;if(action===3)a.x--;
-    a.energy-=1+(w.hazards.some(h=>h.x===a.x&&h.y===a.y)?w.config.hazardCost:0);
+    a.energy-=agentEffects(a).actionCost+(w.hazards.some(h=>h.x===a.x&&h.y===a.y)?Math.max(0,w.config.hazardCost-agentEffects(a).hazardReduction):0);
   }
   for(const r of w.resources) {
     const gatherers=selections.filter(s=>s.action===4&&s.a.x===r.x&&s.a.y===r.y).sort((a,b)=>a.a.id.localeCompare(b.a.id));
     const rng=random(w.seed+w.turn*65537+Number(r.id.split('-')[1]));
     for(let i=gatherers.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[gatherers[i],gatherers[j]]=[gatherers[j],gatherers[i]];}
-    for(const {a} of gatherers){a.energy--;if(r.stock>0){a.cargo++;r.stock--;}else addEvent(w,'Gather failed: another agent used the remaining stock.','action',a.id);}
+    for(const {a} of gatherers){a.energy-=agentEffects(a).actionCost;if(r.stock>0){a.cargo++;r.stock--;}else addEvent(w,'Gather failed: another agent used the remaining stock.','action',a.id);}
   }
   for(const {a,action} of selections) {
-    if(action===5){const amount=a.cargo;a.delivered+=amount;a.cargo=0;a.energy--;addEvent(w,`Delivered ${amount} resource${amount===1?'':'s'} to the depot.`,'delivery',a.id);}
-    if(action===6)a.energy=Math.min(100,a.energy+5);
-    if(a.energy<=0){a.energy=0;a.cargo=0;a.recovery=10;a.recoveries++;addEvent(w,'Energy depleted. Recovering for 10 turns.','recovery',a.id);}
+    if(action===5){const amount=a.cargo;a.delivered+=amount;a.cargo=0;a.energy-=agentEffects(a).actionCost;addEvent(w,`Delivered ${amount} resource${amount===1?'':'s'} to the depot.`,'delivery',a.id);}
+    if(action===6)a.energy=Math.min(agentEffects(a).maxEnergy,a.energy+5);
+    if(a.energy<=0){a.energy=0;a.cargo=0;a.recovery=agentEffects(a).recoveryTurns;a.recoveries++;addEvent(w,`Energy depleted. Recovering for ${a.recovery} turns.`,'recovery',a.id);}
+    a.energy=Math.round(a.energy*100)/100;
+    if(a.development){const earned=awardProgress(a.development,w.turn,a.x,a.y,a.delivered-(deliveredBefore.get(a.id)??a.delivered));if(a.id==='agent-1')for(const g of earned)addEvent(w,`${g.label}: +${g.points} points, +${g.research} research.`,'progress',a.id);}
     if(a.id==='agent-1'&&action!==5&&a.energy>0)addEvent(w,actionNames[action]+'.','action',a.id);
   }
 }

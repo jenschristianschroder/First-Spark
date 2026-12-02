@@ -1,0 +1,62 @@
+# Property allocation prototype
+
+Implemented 2026-12-02. This is the first playable slice of [agent development](agent-development.md). Balance values are deliberately provisional and versioned in `game/development.ts`; they are implementation choices, not a claim that the user approved final game balance.
+
+## Player experience
+
+World, Agent, and Progress replace the earlier teaching workflow. The agent editor offers exact number entry and plus/minus controls, expandable property families, rolled-up totals, current/draft effects, a visible shared budget, offline device drafts, and a server-quoted review before commitment. A native modal traps focus and restores it when dismissed. Pending builds display their effective turn; controls cannot queue a second build before activation.
+
+The first build and additions from unspent points cost no research. Removing any committed point costs **2 research plus 1 per removed point**. Moving between sibling properties is a respec. Unspent points are allowed. Increasing maximum energy does not refill current energy; lowering it clamps the current value. Capacity cannot be reduced below current cargo. Existing recovery countdowns continue unchanged.
+
+| Property | Sub-property | Effect per point | Cap | Unlock |
+| --- | --- | --- | --- | --- |
+| Power | Carrying strength | +1 cargo capacity; base 3 | 10 | Start |
+| Stamina | Energy reserve | +10 max energy; base 100 | 10 | Start |
+| Stamina | Energy efficiency | −0.05 energy per move, gather, or deposit; base 1 | 10 | 60 server decisions |
+| Resilience | Hazard tolerance | −1 hazard entry energy, minimum 0 | 10 | Start |
+| Resilience | Recovery rate | −1 recovery turn; base 10, minimum 2 | 8 | 150 server decisions |
+
+Ingenuity is shown as future work with no investment control. Experimentation, inventions, perception, and cooperation need real simulator mechanics before becoming spendable properties. Properties never select an action or install a trained policy.
+
+## Progress and research
+
+Each account has one canonical property world, `development:<user-id>`, initialized with its original untrained baseline and **20 unspent points**. Existing teaching runs and model artifacts are retained. No old run is overwritten and no repeated visit resets the canonical point budget. This remains an isolated prototype world, not the future persistent multiplayer region.
+
+| Milestone | Attribute points | Research |
+| --- | ---: | ---: |
+| 30 server decisions | 2 | 6 |
+| Visit 8 distinct locations | 2 | 4 |
+| 60 server decisions | 2 | 4 |
+| Deliver 3 resources | 3 | 6 |
+| Visit 24 distinct locations | 2 | 4 |
+| 150 server decisions | 2 | 6 |
+| Deliver 15 resources | 3 | 8 |
+
+Milestones pay once per world. Every 100 server decisions adds **5 research**, including rest and wait; recovery turns do not count. This gives even ineffective initial policies a path to afford a respec. Unlocks do not independently grant points. The Progress screen shows milestones, unlock conditions, reward receipts, research spent, and build history. Point and research balances are derived from the server ledger, never accepted from the client.
+
+## Server and storage contract
+
+`Agent.development` is persisted inside the existing Neon `runs.state` JSON text. It contains the catalog version, allocation, grants, unlocks, research spend, active revision, pending build, idempotent receipts, and cumulative progression metrics. No SQL migration or new environment variable is needed. The entire state is updated with the existing owner-and-revision compare-and-swap SQL statement: research debit, pending activation, receipt, and world state succeed together or none persist. Grant IDs and model weights are server-owned. Client state only supplies a requested allocation.
+
+- `POST /runs/:id/build-quote`: validates paused world revision, catalog, available points, unlocks, caps, cargo, and research; returns exact effects, cost, and next activation turn.
+- `POST /runs/:id/build`: recomputes the quote, verifies its version and price, and records one pending build and research debit. Reusing a successful request ID returns its receipt even after other commands; reusing it for a different payload fails. Stale competing commands do not spend research.
+- `POST /runs/:id/compare`: runs both builds for 120 turns from copies of the same current world and policy. Current cargo/recovery and available entitlement are retained; no fresh world-AI calls occur. Test progress is discarded and the source row is never updated. These are physical-capability comparisons, not a learning evaluation.
+- `POST /runs` creates a sandbox copy from an owned source. Build and progression snapshots carry over to test agents, with rewards and future edits isolated. Fresh worlds reset world activity counters while cumulative development metrics remain in the copy. Pending builds must activate before copying.
+
+At the next server turn, pending allocation, capacity, energy clamp, build revision, and activation receipt are persisted together with the turn. Edits require a paused world, including while a world-AI job is in flight. The normal revision and lease checks arbitrate pause/start/build races.
+
+Rules use `spark-grid-v2`; catalog uses `spark-properties-v1`. A mismatched catalog is rejected rather than silently rebalanced. Existing runs without development retain their original capability behavior. The prototype retains at most 1,000 build receipts per world; a future persistent world needs a normalized ledger, retention, migration/refund tooling, and long-run load validation.
+
+## Admin testing and OpenAI
+
+The admin can create 1/10/100-agent copies with the source build and progression, then run the existing accelerated server controls. Editing a test build changes Spark (the first agent) in that copy; create another multi-agent copy to seed all agents from the edited build. The canonical player world cannot receive admin world-parameter edits or accelerated runner pace. Saved tests have their own ledgers and never award the canonical agent.
+
+OpenAI remains the server world manager. Its version-2 snapshot includes deduplicated capability sets so it can interpret energy and cargo with the actual property effects, without receiving build ledgers, research balances, policy weights, or identity details. Existing operation limits and audits remain intact. The 100× fixed-input / 10× fresh-AI targets for 100 agents remain unproven benchmark targets.
+
+## Learning boundary
+
+The demonstration UI, correction forks, and player model-upload/evaluation routes are retired. The old math and engine fixtures remain for regression/history. New agents still start untrained. **This slice does not implement a replacement learning algorithm.** Existing neural weights decide actions without further training; the UI says this explicitly. Property upgrades have measured physical effects and do not imply learned behavior. Untrained policies can wait, repeat ineffective actions, or fail to deliver resources.
+
+## Verification
+
+Automated coverage includes budget and unlock validation, every property’s physical effect, energy/cargo/recovery constraints, exactly-once rewards, durable build retries, competing edits, unaffordable and forged quotes, ownership, persistence, matched comparisons, sandbox isolation, and deterministic 100-agent batching with progression. It also retains server execution, OpenAI job races/budgets, and deployment-gate checks. TypeScript and production bundling are required before deployment. These checks do not establish reference-device accessibility, learning improvement, or the six-hour performance targets.

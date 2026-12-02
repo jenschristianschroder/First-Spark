@@ -1,6 +1,6 @@
 # M0 implementation status
 
-**New design, not yet implemented:** the user has replaced demonstrations/corrections with RPG-style property allocation. Finite attribute points, progression unlocks, configurable children, and research-funded respec are specified in [Agent development](agent-development.md). The live app still exposes the earlier teaching workflow described below. A replacement local-learning method also remains unresolved; allocation alone is not model training.
+**Property-allocation update implemented:** World/Agent/Progress, exact property and sub-property allocation, 20 starting points, server-earned points/research/unlocks, quoted respec, pending turn-boundary activation, device drafts, and isolated matched comparisons replace player demonstrations. See [property prototype](property-prototype.md) for balance values, storage, migration behavior, and limits. New agents still have untrained policies; a replacement learning method and ingenuity effects remain unfinished. Deployment status must be verified for the relevant release.
 
 Updated 2026-12-02. This is a working prototype, not a declaration that the M0 acceptance gates or the V1 design are complete.
 
@@ -8,10 +8,10 @@ Updated 2026-12-02. This is a working prototype, not a declaration that the M0 a
 
 - Private authenticated access, user-owned worlds/models, and a server-configured admin email allowlist. The browser cannot assign itself an administrator role.
 - A deterministic server grid simulation with resources, depot, energy, hazards, contention, recovery, legal actions, and retained activity. Each initial player policy has newly randomized weights and zero teaching examples.
-- Player demonstrations return server observations/action pairs. Up to 200 examples and the current training checkpoint are saved on the device; lessons can be exported.
-- A real 39-input, 32-hidden-unit, eight-output neural network trains with cross-entropy gradient updates in a browser Web Worker. There is no pretrained policy or hidden task-solving fallback.
-- Validated, immutable candidate uploads; server evaluation against the untrained baseline on ten matched, newly generated practice scenarios; selecting a candidate for subsequent practice decisions.
-- Recorded server moments can create separate correction lessons without rewriting the source run.
+- Property allocation across power, stamina, and resilience, with five supported leaf effects and two progression unlocks. Ingenuity cannot receive points yet.
+- Server-derived entitlement and research ledgers; exact quote validation, durable respec receipts, competing-command protection, and next-turn activation. Energy, cargo, and ongoing recovery constraints are enforced.
+- Player Agent editor and Progress screen, offline drafts, reward/build history, and 120-turn matched server comparisons whose rewards are discarded.
+- One canonical property world per account, starting from the original untrained baseline; old teaching runs and models retained, with teaching/correction/upload routes retired.
 - Admin creation of isolated 1-, 10-, or 100-agent tests; requested 1x/10x/100x pace; start, pause, resume, step, stop, rerun; hazard-cost and resource-regeneration configuration; saved run selection and measured aggregate outcomes.
 - OpenAI world management in isolated admin tests: structured resource/hazard proposals, complete validation, atomic world/audit commits, logical-time scheduling, request/spend reservations, provider failure pauses, and admin controls. See [OpenAI implementation](openai-world-manager.md).
 - Neutral geometric world rendering through generic visual descriptors, selection/property inspection, map pan/zoom, object lookup, synthetic unfamiliar assemblies, responsive player/admin views, theme selection, and a standalone web-app manifest.
@@ -24,14 +24,14 @@ A start command acquires a revision-checked run lease and registers server work 
 
 The game route sets a 300-second function limit, leaving time beyond the 240-second simulation budget for setup and checkpointing. The browser polls confirmed state; it never supplies the logical clock. CPU/provider limits can reduce achieved speed or interrupt a session. Achieved pace uses only timed automatic turns and elapsed execution, excluding manual demonstration turns. The UI distinguishes the requested multiplier from that measurement. The full six-hour 100x and fresh-AI 10x benchmark protocols remain unrun.
 
-Model training is explicitly local. Candidate gameplay evaluation is server-side. The ten-map evaluation is practice feedback, not the private 50-map/three-seed formal acceptance protocol. Its fixed nearby resource provides an easy first lesson; it is not evidence of broad generalization.
+The former supervised trainer is no longer exposed to players. Autonomous learning without demonstrations remains open. Build comparisons use matched server snapshots and do not claim learned improvement.
 
 ## Validation performed
 
 - TypeScript checking, standard Next.js production bundling, and protected Vercel deployments.
 - Generated Postgres migration applied and its Drizzle journal verified on the isolated Neon validation branch before production.
 - Hosted HTTP checks on that branch cover database readiness, synthetic account creation/session restoration, rejected spoofed headers, an untrained initial agent, persisted teaching, duplicate-command protection, admin denial, and a server run completing without polling. Sign-out, wrong-password rejection, sign-in, and saved-world restoration are checked through the auth API. These use a synthetic password account without sending mail; the email-code UI and email delivery still require a manual check.
-- Twenty-six automated engine/model/API tests, including nine OpenAI boundary/lifecycle tests and four deployment configuration/release tests. Provider fixtures verify bounded/atomic proposals, temporary hazard expiry, pause races, audit commits, error handling, and request/spending limits. Other coverage includes fresh initialization, 39-value observations, legal actions, gather/deposit accounting, hazard/recovery rules, deterministic batching with 100 agents, seeded resource contention, actual supervised learning, deterministic evaluation, synthetic descriptors, authentication/admin denial, owner isolation, origin validation, idempotent/stale commands, correction forks, server execution without polling, active-run pause, timed-turn accounting, interval activation, and malformed model rejection.
+- Thirty-two automated engine/model/API/deployment tests after the allocation update, including seven allocation/progression tests, nine OpenAI boundary/lifecycle tests, and four deployment configuration/release tests. Provider fixtures verify bounded/atomic proposals, temporary hazard expiry, pause races, audit commits, error handling, and request/spending limits. Other coverage includes fresh initialization, 39-value observations, legal actions, gather/deposit accounting, hazard/recovery rules, deterministic batching with 100 agents, seeded resource contention, actual supervised learning, deterministic evaluation, synthetic descriptors, authentication/admin denial, owner isolation, origin validation, idempotent/stale commands, correction forks, server execution without polling, active-run pause, timed-turn accounting, interval activation, and malformed model rejection.
 - API tests execute the generated Postgres migration and actual API/runner queries using PGlite. They cover rejected spoofed identity headers and verified-email admin membership. These tests do not establish hosted latency, throughput, or production reliability.
 - Reference-device browser QA remains outstanding. Reference-phone, screen-reader, 200% text, rendering/frame-time, thermal, and five-person usability gates have not been run.
 
@@ -46,16 +46,16 @@ The protected Vercel preview passed database readiness, synthetic verified-admin
 | Area | Current boundary | Next work |
 | --- | --- | --- |
 | Background execution | Explicit four-minute sessions with retained state and manual resume | Durable scheduled work with recovery and full disconnected-duration tests |
-| Player development | Earlier demonstration-based trainer remains live | Replace with property allocation, earned-point/research ledgers, unlocks, and respec; prove a replacement local-learning method without player examples |
+| Player development | Property allocation, versioned effects, earned points/research/unlocks, respec, and build comparisons implemented | Balance through playtests; prove replacement local learning without player examples; implement invention effects |
 | Accounts and deployment | One conceptual agent per account; isolated practice/test copies and selected practice policy | M1 persistent shared region, one live deployment, economic transactions, and backups |
 | World AI | OpenAI integration, bounded resource/hazard operations, admin configuration, audit, and failure/spend handling in isolated tests | Recorded replay controls, durable jobs, shared-world behavior, provider budget integration, repeated comparisons, and full M2 gate |
 | Invention | Generic renderer and labeled synthetic geometry | Actual construction and invention gameplay in later stages |
 | Graphics fixtures | Basic unfamiliar/dense geometry display | Full R0–R2 workload manifests, separate relationship counts, device budgets, fallback fuzzing, and frame measurements |
 | Accessibility | Semantic controls/object list, labels, keyboard map controls, dialog focus, reduced motion | Screen-reader and full WCAG audits; larger text and narrow-screen review |
 | Data retention | Saved Neon runs/models/traces and device-local lesson checkpoints | Cleanup quotas, explicit retention/backup/deletion policies, and owner-controlled lesson sync |
-| Comparisons | Candidate/baseline evaluation and selectable saved run outcomes | Side-by-side matched run parameter comparison and benchmark reports |
+| Comparisons | Active/draft builds tested for 120 matched server turns without live rewards; selectable test runs | Full parameter comparisons, recorded intervention schedules, and benchmark reports |
 
-Recovery currently means ten subsequent turns without decisions, followed by resumed action on the next turn. Configuration edits apply to future decisions; a regeneration interval change schedules its next occurrence from the editing boundary plus the new interval. Resolve any interpretation differences against the behavior specification before freezing formal fixtures.
+Recovery has a base of ten subsequent turns without decisions, reduced by the recovery-rate property for newly started recoveries. Existing countdowns keep their original duration. Configuration edits apply to future decisions; a regeneration interval change schedules its next occurrence from the editing boundary plus the new interval. Resolve any interpretation differences against the behavior specification before freezing formal fixtures.
 
 ## Development and operations
 

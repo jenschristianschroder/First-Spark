@@ -1,6 +1,6 @@
 # Agent development: properties, progression, and respec
 
-Status: confirmed player interaction direction with proposed mechanics, 2026-12-02. This specification replaces demonstration-and-correction teaching as the intended player interface. The deployed prototype still implements the earlier teaching experiment; this document does not claim that attributes, progression rewards, or respec are implemented.
+Status: confirmed player interaction direction, with the first property-allocation slice implemented on 2026-12-02. See [the implementation and provisional balance values](property-prototype.md) for the exact shipped mechanics and verification boundary. The replacement learning algorithm and invention effects remain open; the sections below retain the wider target design.
 
 ## Confirmed direction
 
@@ -61,7 +61,7 @@ Illustrative allocation, using an unapproved 20-point budget:
 | Resilience | 4 |
 | Total | 20 |
 
-Stamina's seven points could be divided into five for energy reserve and two for energy efficiency. That is still seven points in stamina and twenty overall. This is an explanation of accounting, not an available build in today's prototype.
+Stamina's seven points could be divided into five for energy reserve and two for energy efficiency. That is still seven points in stamina and twenty overall. This illustrates accounting; ingenuity is not yet an investable property. The first implementation uses 20 starting points across supported physical properties.
 
 Use data-defined stable property IDs, parent relationships, availability conditions, per-leaf limits, descriptions, and supported effect references. Display labels and layout must accommodate future properties. Numeric caps, thresholds, and diminishing returns belong to a versioned balance catalog. The renderer accepting a new label does not authorize a new simulator behavior.
 

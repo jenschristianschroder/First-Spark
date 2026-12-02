@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createWorld,stepWorld} from '../game/engine.ts';
+import {createWorld,stepWorld,enableDevelopment} from '../game/engine.ts';
 import {createModel} from '../public/policy.mjs';
 import {aiState,aiInput,validateAiConfig,applyAiProposal,DEFAULT_AI_CONFIG,MAX_PROMPT_BYTES,WORLD_AI_SYSTEM} from '../game/world-ai.ts';
 import {fixture} from './support.mjs';
@@ -29,8 +29,8 @@ test('generated hazards obey coverage and expire at their server turn boundary',
   w.ai.config.coverage=0;assert.throws(()=>applyAiProposal(w,proposal,'over',1));
 });
 test('configuration and snapshot enforce provider, size, and privacy boundaries',()=>{
-  const w=world(100);for(const values of [{model:'other-provider'},{interval:1},{budgetUsd:100},{maxRequests:100},{unknown:true}])assert.throws(()=>validateAiConfig({...DEFAULT_AI_CONFIG,...values},w));
-  const input=aiInput('run',3,2,w),serialized=JSON.stringify(input);assert.ok(new TextEncoder().encode(serialized+WORLD_AI_SYSTEM).byteLength<MAX_PROMPT_BYTES);assert.ok(!serialized.includes('weights'));assert.ok(!serialized.includes('email'));
+  const w=enableDevelopment(world(100));for(const values of [{model:'other-provider'},{interval:1},{budgetUsd:100},{maxRequests:100},{unknown:true}])assert.throws(()=>validateAiConfig({...DEFAULT_AI_CONFIG,...values},w));
+  const input=aiInput('run',3,2,w),serialized=JSON.stringify(input);assert.ok(new TextEncoder().encode(serialized+WORLD_AI_SYSTEM).byteLength<MAX_PROMPT_BYTES);assert.equal(input.world.capabilitySets.length,1);assert.equal(input.world.capabilitySets[0].maxEnergy,100);assert.ok(!serialized.includes('grants'));assert.ok(!serialized.includes('weights'));assert.ok(!serialized.includes('email'));
   assert.deepEqual(applyAiProposal(w,result().proposal,'same',1),applyAiProposal(w,result().proposal,'same',1));
 });
 test('fresh AI commits one audited result before advancing and rejects 100x',async()=>{
