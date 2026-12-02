@@ -27,6 +27,7 @@ This document records the current design intent. It does not establish that a fe
 | D10 | Admins can test the game in accelerated simulations | Observe longer-term behavior, progression, and balance without waiting for normal game time; use the gameplay simulation rules and measure achievable speed |
 | D11 | Every new player agent starts untrained | Initialize new weights and an empty teaching dataset; no pretrained starter policy, copied player knowledge, or task-solving fallback |
 | D12 | Target 100x with fixed inputs and 10x with fresh world AI for 100 agents | Treat these as benchmark targets accepted by the user, not measured capability or a deployment guarantee |
+| D13 | World simulation runs on the server, including accelerated admin testing | Execute live, practice, and evaluation worlds on the server from M0; the browser handles presentation, teaching inputs, and on-device model training |
 
 ## Features under investigation
 
@@ -55,11 +56,11 @@ This document records the current design intent. It does not establish that a fe
 
 ## V1 working baseline and owners
 
-The [V1 behavior specification](v1-specification.md) supplies concrete defaults for technical design; the [acceptance matrix](acceptance-matrix.md) supplies test definitions. Except for D11 and D12 and earlier established direction, these are proposed assumptions. They are not represented as user-approved requirements or demonstrated behavior.
+The [V1 behavior specification](v1-specification.md) supplies concrete defaults for technical design; the [acceptance matrix](acceptance-matrix.md) supplies test definitions. Except for D11–D13 and earlier established direction, these are proposed assumptions. They are not represented as user-approved requirements or demonstrated behavior.
 
 | ID | Baseline decision | Decision owner | Review milestone |
 | --- | --- | --- | --- |
-| V01 | M0 local learning proof; M1 shared teaching loop; M2 AI-driven V1 pilot | Product owner (user) | M0 technical design |
+| V01 | M0 on-device learning with server practice worlds; M1 persistent shared teaching loop; M2 AI-driven V1 pilot | Product owner (user) | M0 technical design |
 | V02 | Demonstration/correction teaching, reactive observations, and eight action choices | Product owner | M0 technical design |
 | V03 | Bounded grid, explicit one-second logical turns, resource delivery, energy/recovery, and seeded resource contention | Product owner; engineering defines the contract | M0 technical design |
 | V04 | Learning thresholds, proposed iPhone/Android reference devices, and held-out evaluation protocol | Product owner and playtest lead | Freeze before M0 evaluation |
@@ -107,5 +108,6 @@ No game implementation, model artifact, database schema, deployment, or release 
 | 2026-12-01 | Clarified that fast simulations are for admin playtesting; added an early test workflow and deferred live-world acceleration beyond this scope |
 | 2026-12-02 | Reviewed technical-design gaps; added a V1 behavior baseline, acceptance matrix, decision ownership, and explicit simulation-intervention modes |
 | 2026-12-02 | User confirmed untrained starting agents and accepted 100x fixed-input / 10x fresh-AI benchmark targets for 100 agents |
+| 2026-12-02 | User clarified that world simulation runs on the server; moved practice/evaluation execution and basic server access, model validation, and run controls into M0 while retaining on-device model training |
 
 When a decision is resolved, update its status here and amend the affected design and prototype documents in the same change.

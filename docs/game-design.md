@@ -25,8 +25,8 @@ Structures can supply storage, shelter, and machinery. Additional independently 
 ## Proposed play loop
 
 1. **Observe:** inspect live activity, earnings, discoveries, and selected replays.
-2. **Teach:** demonstrate a behavior or correct a decision in a local training scenario.
-3. **Practice:** train a candidate model on the device and evaluate it on varied scenarios.
+2. **Teach:** demonstrate a behavior or correct a decision in an isolated practice world running on the server.
+3. **Practice:** train a candidate model on the device, upload its weights, and evaluate it on varied server-run scenarios.
 4. **Deploy:** publish the candidate as the agent's active model.
 5. **Participate:** the agent acts alongside other players' agents while the shared world evolves.
 6. **Progress:** use earned resources and research to unlock new capabilities and teaching opportunities.
@@ -37,12 +37,14 @@ The sequence describes a player's interaction with the game. It does not prescri
 
 The V1 working method uses demonstrations and corrections; interface usability remains a prototype question. The proposal combines:
 
-- **Demonstrations:** control an agent in a practice environment to provide observation/action examples.
-- **Replay corrections:** select a past decision and demonstrate an alternative in a reconstructed practice scenario.
-- **Varied practice:** train and evaluate across different layouts, resource distributions, and other-agent behaviors.
+- **Demonstrations:** send actions to an agent in a server-hosted practice world to obtain observation/action examples.
+- **Replay corrections:** select a past decision and demonstrate an alternative in a separate scenario reconstructed on the server.
+- **Varied practice:** train locally on collected examples and evaluate the resulting policy in server simulations with different layouts, resource distributions, and other-agent behaviors.
 - **Version comparison:** compare a candidate with the deployed policy before publishing it.
 
 Correcting a replay creates training material; it does not change the recorded event. Outcomes from practice are hypothetical and should be labeled accordingly.
+
+All world simulation runs on the server, including practice and admin testing. The browser supplies controls, renders server-confirmed activity, and trains the model. Offline model training can use saved examples, but producing new simulated experience requires a server connection.
 
 Start with short, interruptible sessions and save checkpoints. Ordinary phones, interrupted sessions, and limited battery are part of the target experience. Training time, model size, and useful learning within that budget remain unmeasured.
 
@@ -105,7 +107,7 @@ Blueprints can introduce construction, but open invention requires a more genera
 
 ## Spectating and learning from observation
 
-Basic observation and agent inspection are part of the V1 working baseline, with local practice traces in M0 and world replay-to-teaching in M1. Follow-camera refinements, significant-event highlights, and social spectating remain later proposals.
+Basic observation and agent inspection are part of the V1 working baseline, with server-recorded practice traces in M0 and persistent live-world replay-to-teaching in M1. Follow-camera refinements, significant-event highlights, and social spectating remain later proposals.
 
 Inspection should show observable facts: energy, inventory, perceived objects, available actions, and the selected action. Optional model diagnostics can show measured action scores or probabilities where the model supports them. Do not present an invented inner monologue as the model's actual reasoning.
 

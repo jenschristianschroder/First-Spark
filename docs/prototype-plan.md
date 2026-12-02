@@ -4,7 +4,7 @@ Status: proposed sequence, updated 2026-12-02. Nothing below is marked complete.
 
 ## First playable target
 
-M0 is the first playable learning experiment: one untrained agent, a bounded practice region, real browser training, and basic admin test controls. M1 completes the shared teaching loop with one agent per player, server deployment, persistence, and replay-to-teaching. M2 adds AI-developed conditions and is the proposed V1 pilot. These milestones map to Stages 1, 2–3, and 4 below.
+M0 is the first playable learning experiment: one untrained agent in a bounded server practice world, real on-device model training, server-side candidate evaluation, and authenticated admin run controls. M1 completes the persistent shared teaching loop with one live agent per player, live-world deployment, and replay-to-teaching. M2 adds AI-developed conditions and is the proposed V1 pilot. These milestones map to Stages 1, 2–3, and 4 below.
 
 The first complete experience is: teach the agent a useful behavior, deploy it alongside other agents, close the browser, return to its activity, and use a recorded mistake to improve the next model version.
 
@@ -12,11 +12,11 @@ Choose a deliberately small environment. A grid or simple spatial map with resou
 
 Admin control of AI world parameters and accelerated game playtesting are requirements. Introduce clock foundations and basic fast-playtest controls early, add isolated admin runs with persistence, and expose AI controls when world generation is implemented. Test scenarios and snapshots are the proposed starting points; live-world acceleration is deferred beyond this playtesting scope. See [administration and accelerated simulation](admin-and-simulation.md).
 
-## Stage 1: demonstrate useful local learning
+## Stage 1: demonstrate on-device learning with server worlds
 
-Build a practice environment and an initially untrained compact model that learns from demonstrations and corrections. Compare it with its own untrained baseline and earlier checkpoints. A scripted reference policy may be reported separately as a diagnostic; it must never act on behalf of the player's agent or supply hidden demonstrations.
+Build an isolated server practice world and an initially untrained compact model that learns on the device from demonstrations and corrections. Submit teaching actions to the server and collect the resulting permitted examples. Upload and validate candidate weights, then compare their server-run gameplay with the untrained baseline and earlier checkpoints. A scripted reference policy may be reported separately as a diagnostic; it must never act on behalf of the player's agent or supply hidden demonstrations.
 
-Keep the simulation engine reusable and give it an explicit logical clock, independent of rendering and real-time scheduling. Provide a basic developer/admin playtest view with selectable pace, pause, agent inspection, and restart from the same scenario. This early tool tests the available gameplay; server-authorized shared admin runs follow in Stage 2.
+Keep the server simulation engine reusable and give it an explicit logical clock, independent of browser rendering and real-time scheduling. M0 includes authenticated test access, authorization of run controls, candidate-weight validation, retained run state/results, and bounded server workers. Provide a browser playtest view with selectable server pace, pause, agent inspection, and restart from the same scenario. Stage 2 extends this server foundation to persistent shared play; it does not introduce server simulation for the first time.
 
 Evidence to collect:
 
@@ -24,14 +24,15 @@ Evidence to collect:
 - Time, memory, responsiveness, and interruption recovery on representative iPhone and Android browsers.
 - Whether a player can recognize a mistake and provide a correction that helps.
 - Regression on previously learned tasks after a new lesson.
-- Agreement between browser and proposed server inference.
+- Agreement between browser model computation and server policy inference on matched observations; all gameplay evaluation remains on the server.
+- Server-run execution and result retrieval remain independent of an open browser or client rendering rate.
 - An admin can observe the resource-collection scenario at accelerated pace, pause to inspect an outcome, and rerun it after adjusting an available world parameter.
 
-**Gate:** satisfy A01–A07 in the acceptance matrix, including held-out improvement, mobile training budgets, correction, and repeatable simulation. These numerical learning thresholds are proposed and must be frozen before measurement. If the gate fails, reduce task or model complexity and record any protocol revision before adding world scope.
+**Gate:** satisfy A01–A07 and A17 in the acceptance matrix, including held-out improvement, mobile training budgets, correction, repeatable server simulation, and the execution boundary. These numerical learning thresholds are proposed and must be frozen before measurement. If the gate fails, reduce task or model complexity and record any protocol revision before adding world scope.
 
 ## Stage 2: prove persistent participation
 
-Add accounts, one agent per account, validated model versions, one active deployment, and a single region that progresses independently of connected clients.
+Extend the M0 server foundation with durable player accounts, one live agent per account, retained model-version history, one active live deployment, and a shared region that progresses independently of connected clients.
 
 Evidence to collect:
 
@@ -46,7 +47,7 @@ Evidence to collect:
 
 ### Stage 2 admin milestone: configuration and accelerated simulation
 
-Add authorized admin access, versioned world settings, consistent snapshots, and isolated simulation runs. AI parameter fields can be introduced with Stage 4 when they have real effects; this milestone establishes the configuration lifecycle and simulation controls.
+Extend existing authorized admin access and isolated server runs with versioned live-world settings, consistent persistent-world snapshots, configuration history, and larger test cohorts. AI parameter fields can be introduced with Stage 4 when they have real effects.
 
 Evidence to collect:
 

@@ -16,6 +16,7 @@ The preferred delivery platform is a mobile web app, with Vercel and Neon as the
 
 - **One agent per player:** a persistent identity with one active deployment.
 - **Real local training:** each new agent starts untrained; players improve its compact decision model in their phone's browser.
+- **Server world simulation:** live worlds, practice scenarios, candidate evaluations, and accelerated admin runs execute on the server. The browser renders results and provides controls and on-device training.
 - **Autonomous participation:** the deployed model runs on the backend, including while its player is away.
 - **An evolving world:** world developments come from AI responding to shared state and history.
 - **Learned decisions:** small models choose agents' actions; consistent rules resolve those actions.

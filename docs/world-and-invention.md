@@ -9,7 +9,7 @@ Status: proposed design, updated 2026-12-02. AI-generated world development is e
 | Player's small decision model | Select actions and experiments using permitted observations, memory, and researched capabilities |
 | Admin configuration | Set world-AI direction, permitted development operations, cadence, and enforced limits within supported rules |
 | World AI | Propose environmental developments, opportunities, discoveries, and responses to collective activity |
-| Simulation rules | Resolve actions and interactions consistently, account for resources, and enforce capabilities and ownership |
+| Server simulation rules | Resolve actions and interactions consistently in live, practice, and admin test worlds; account for resources and enforce capabilities and ownership |
 
 The world AI does not choose the player's agent's decisions. AI descriptions do not establish that an agent actually reasoned, discovered, or accomplished something.
 

@@ -1,6 +1,6 @@
 # V1 behavior specification
 
-Status: working design baseline, 2026-12-02. No game implementation or benchmark results exist. The product owner confirmed that agents start untrained and accepted benchmark targets of 100x with fixed inputs and 10x with fresh world AI, initially for 100 agents. Other defaults below are reversible proposals for technical design, not additional confirmed product commitments.
+Status: working design baseline, 2026-12-02. No game implementation or benchmark results exist. The product owner confirmed untrained starting agents, server-side world simulation, and benchmark targets of 100x with fixed inputs and 10x with fresh world AI, initially for 100 agents. Other defaults below are reversible proposals for technical design, not additional confirmed product commitments.
 
 This document defines observable behavior. Algorithms, tensor layouts, APIs, schemas, rendering, and worker placement are technical-design outputs. The [acceptance matrix](acceptance-matrix.md) defines the evidence required before progressing.
 
@@ -8,17 +8,26 @@ This document defines observable behavior. Algorithms, tensor layouts, APIs, sch
 
 | Milestone | Required experience | Existing prototype stages |
 | --- | --- | --- |
-| M0: learning proof | Start untrained, demonstrate actions, train locally, compare behavior, correct a recorded practice decision; admin can change available parameters, accelerate, pause, inspect, and reset practice | Stage 1 |
+| M0: learning proof with server worlds | Start untrained, demonstrate actions in a server practice world, train weights on the device, upload/evaluate candidates on the server, and correct a recorded practice decision; provide authenticated admin controls to accelerate, pause, inspect, configure, and reset server runs | Stage 1 |
 | M1: shared test loop | Two real players can teach, deploy one agent each, close the browser, return to recorded activity, and improve a model using a replay; add rewards, one capability upgrade, and isolated admin snapshot runs | Stages 2 and 3 |
 | M2: V1 pilot | World AI changes playable conditions within admin limits; admins compare configurations with fresh AI and exercise the 100-agent workloads | Stage 4 |
 
 M0 is the first playable experiment. M1 completes the shared teaching loop. M2 is the proposed V1 pilot and includes the established AI-developed-world direction. Basic observation and inspection are required in each applicable milestone. Cinematic cameras, highlight selection, public spectating, construction, open invention, trading, PvP, monetization, multiple regions, and a broader research tree remain later work.
 
+## Execution boundary
+
+| Location | Responsibility |
+| --- | --- |
+| Server | All world state transitions: live play, isolated practice, candidate gameplay evaluation, replay-derived practice worlds, and accelerated admin simulations; run agent policies, resolve actions, and record outcomes |
+| Browser/device | Render server-confirmed state, send teaching/admin commands, collect permitted examples, optimize model weights, manage local training checkpoints, and upload candidate weights |
+
+M0 includes minimal authenticated test access, candidate-weight validation, server-controlled run lifecycles, and retained run state/results. A browser tab does not supply the simulation clock or worker. Running automated server tests continue to their configured horizon, pause condition, or budget when the browser disconnects; interactive teaching worlds advance only through server-accepted commands or an explicitly started run. On reconnection the browser fetches the actual run status. Offline training can use saved examples, but the browser cannot generate new simulated experience offline.
+
 ## Player teaching and the agent contract
 
 Every new player agent starts with freshly initialized model weights and no demonstrations, pretrained policy, copied player knowledge, or task-solving script. Action implementations and legal-action checks belong to the game engine; they do not teach a strategy. Seed initialization so an evaluation can reproduce its starting policy. Admin copies of explicitly selected checkpoints are test fixtures, not additional new player agents.
 
-The proposed M0 teaching method is demonstration plus correction. The player pauses practice, chooses actions, and records the agent's observation/action pairs. A correction starts from a recorded practice state and adds examples without rewriting history. Local training produces a candidate checkpoint; evaluation compares it with its own untrained baseline and previous checkpoint. M1 extends this workflow to recorded world events. Natural-language teaching and reward-programming interfaces are deferred from this baseline.
+The proposed M0 teaching method is demonstration plus correction. The player pauses an isolated server practice run, submits chosen actions, and records the server-supplied observation/action pairs. A correction forks the recorded state into a separate server practice run and adds examples without rewriting history. On-device training produces a candidate checkpoint; after upload and validation, server evaluation compares it with its own untrained baseline and previous checkpoint. M1 extends this workflow to persistent live-world events. Natural-language teaching and reward-programming interfaces are deferred from this baseline.
 
 Use a reactive policy initially: the current observation is its input, and one action is its output. Persistent recurrent policy memory is deferred; agent identity, inventory, energy, progression, and event history are game state. Learning changes weights only during explicit on-device training. Deployment, passing time, research purchases, and accelerated runs do not silently train weights.
 
@@ -59,9 +68,9 @@ The player controls teaching, candidate deployment, and the capability purchase.
 
 ## Scenarios and admin playtesting
 
-The M0 fixture is a 12-by-12 grid with one depot, four resource nodes, four hazard cells, and one agent. Resources and hazards occupy distinct cells, neither occupies the depot, and hazards are outside Manhattan distance 2 of the depot. Use varied placements; retain a separate evaluation set. Recovery and the depot ensure failures are recoverable.
+The M0 fixture is a server-run 12-by-12 grid with one depot, four resource nodes, four hazard cells, and one agent. Resources and hazards occupy distinct cells, neither occupies the depot, and hazards are outside Manhattan distance 2 of the depot. Use varied placements; retain a separate server evaluation set. Recovery and the depot ensure failures are recoverable.
 
-The default performance fixture is one 32-by-32 region, one depot, 24 resource nodes, 16 hazard cells, and 100 test agents. Run for six simulated hours: 21,600 turns and 2,160,000 agent-turn opportunities. Use ten recorded model checkpoints with ten test copies of each, including an untrained checkpoint and a successfully trained checkpoint. Record checkpoint IDs, configuration, layout, and seeds. Successful runs retain the same population throughout; recovery temporarily prevents actions without removing agents.
+The default performance fixture runs on server workers: one 32-by-32 region, one depot, 24 resource nodes, 16 hazard cells, and 100 test agents. Run for six simulated hours: 21,600 turns and 2,160,000 agent-turn opportunities. Use ten recorded model checkpoints with ten test copies of each, including an untrained checkpoint and a successfully trained checkpoint. Record checkpoint IDs, configuration, layout, and seeds. Successful runs retain the same population throughout; recovery temporarily prevents actions without removing agents.
 
 The user-approved target rates are 100x for fixed-input execution and 10x with fresh AI. At the proposed one-second normal clock and six-hour horizon, these correspond to at most 216 seconds and 2,160 seconds of wall time respectively. These are acceptance targets, not measured capability or commitments from the hosting stack.
 
@@ -79,7 +88,7 @@ An intervention script includes turn, target agent, command, and referenced chec
 
 ## AI world operations and parameter catalog
 
-M2 initially permits three operation types: adjust one resource node's stock by a bounded integer delta, place a temporary hazard patch on eligible cells, or remove an existing hazard patch. A validated no-change response is also allowed. The simulation owns the resulting stock, energy effects, expiry, and rendering. World AI cannot create new rules, agent actions, model knowledge, credits, or research unlocks.
+M2 initially permits three operation types: adjust one resource node's stock by a bounded integer delta, place a temporary hazard patch on eligible cells, or remove an existing hazard patch. A validated no-change response is also allowed. The server simulation owns the resulting stock, energy effects, and expiry; the browser renders the confirmed state. World AI cannot create new rules, agent actions, model knowledge, credits, or research unlocks.
 
 | Parameter | Proposed default and valid range | Effect and scope |
 | --- | --- | --- |
@@ -109,7 +118,7 @@ For M1, deployed agents continue while browsers are closed. There is no inactivi
 
 Players access their own models, teaching data, private inspections, and deployment history. Public terrain and agent positions may be shown in the shared region; model weights and other agents' detailed inventory/energy are not public. Server-authorized admins can manage configuration and isolated test runs. Admin privileges are assigned explicitly, never obtained through an agent or client-side claim. Account-provider and privilege-provisioning implementation belongs in technical design.
 
-Keep practice examples and candidate checkpoints locally in M0 with resumable saves. M1 offers owner-controlled backup of teaching data; deployed weights necessarily persist on the server. Proposed retention is 14 days for world replays, seven days for test snapshots and detailed test events, and 30 days for test summaries. Retain active and five recent model versions plus any versions needed by retained runs/replays. Do not delete referenced checkpoints early. Deletion or expiry must leave clear unavailable-history indicators.
+Keep permitted teaching examples and training checkpoints locally in M0 with resumable saves. Server practice/evaluation state, uploaded candidate artifacts, traces, and results are retained on the server so execution and inspection do not depend on the tab remaining open. M1 adds owner-controlled backup of teaching data and persistent live deployments. Proposed retention is 14 days for world replays, seven days for test snapshots and detailed test events, and 30 days for test summaries. Retain active and five recent model versions plus any versions needed by retained runs/replays. Do not delete referenced checkpoints early. Deletion or expiry must leave clear unavailable-history indicators.
 
 V1 uses one observation/action schema. The cargo upgrade changes a value within that schema. Incompatible future policy uploads are rejected explicitly; existing compatible deployments continue. Adding new schema fields, recurrent memory, and migrating old policies are later design work rather than silent changes to the pilot.
 
@@ -120,6 +129,7 @@ The product owner is the user; engineering owns implementation choices and measu
 | Decision group | Status | Decision owner | Resolve or revisit by |
 | --- | --- | --- | --- |
 | Untrained initial policy | Confirmed by product owner | Product owner | Fixed input to M0 design |
+| Server-side world simulation, including practice/evaluation and accelerated testing | Confirmed by product owner | Product owner | Fixed input to M0 design |
 | 100x fixed-input and 10x fresh-AI targets for 100 agents | Confirmed benchmark targets; feasibility unmeasured | Product owner; engineering measures | Fixed input to benchmark design |
 | Milestones, teaching workflow, observations, and game rules | Proposed V1 baseline | Product owner | Review in M0 technical design; revise explicitly before implementation if needed |
 | Learning thresholds, test devices, and evaluation fixtures | Proposed acceptance baseline | Product owner and playtest lead | Freeze before M0 evaluation |

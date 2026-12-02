@@ -7,10 +7,10 @@ Status: proposed architecture, updated 2026-12-02. No application or infrastruct
 | Component | Proposed responsibility |
 | --- | --- |
 | Mobile web app / PWA | Training interaction, world rendering, spectating, replays, research, and account UI |
-| Local training worker | Compact-model training, practice simulation, candidate evaluation, and resumable checkpoints |
+| Local training worker | Compact-model optimization from captured examples and resumable training/model checkpoints |
 | Admin console and APIs | Authorized world configuration, activation history, simulation controls, and run comparisons |
-| Vercel application | Authenticated APIs, upload validation, model deployment, and delivery of world views |
-| Vercel simulation jobs | Authoritative region updates and execution of deployed small decision models; bounded work for isolated accelerated runs |
+| Vercel application | Authenticated APIs, teaching commands, model upload validation, practice/evaluation requests, deployment, and delivery of world views |
+| Vercel simulation jobs | Server execution of all live worlds, isolated practice/evaluation worlds, and accelerated admin runs, including policy inference, action resolution, and outcomes |
 | World-AI jobs | Generate regional development proposals from state and relevant history |
 | Neon Postgres | Persistent identities, model metadata, deployments, world state, progression, and event accounting |
 
@@ -18,17 +18,18 @@ Next.js, TensorFlow.js, and Vercel Queues are initial candidates, not locked imp
 
 ```mermaid
 flowchart TD
-    Phone["Phone web app and local trainer"] -->|"Candidate model"| API["Vercel application"]
+    Phone["Phone web app and local trainer"] -->|"Teaching commands and model weights"| API["Vercel application"]
     API -->|"World views and replays"| Phone
     API <-->|"Read and validate writes"| DB["Neon state and history"]
-    Jobs["Scheduled and queued work"] --> Sim["Simulation and small models"]
+    API -->|"Authorized run requests"| Jobs["Scheduled and queued work"]
+    Jobs --> Sim["Server world simulation and policies"]
     Jobs --> World["World AI"]
     Sim <-->|"State and outcomes"| DB
     DB -->|"Snapshot and relevant history"| World
     World -->|"Development proposals"| Sim
 ```
 
-All browser access to canonical state goes through authorized application endpoints. The arrows summarize logical responsibilities rather than prescribing individual services or connections.
+All browser access to canonical state goes through authorized application endpoints. World simulation is server-side from M0, including practice, candidate evaluation, and accelerated admin testing. The browser renders confirmed states and may interpolate presentation; it does not advance world rules or compute authoritative gameplay outcomes. The arrows summarize logical responsibilities rather than prescribing individual services or connections.
 
 ## Training on the device
 
@@ -39,6 +40,10 @@ Evaluate TensorFlow.js as a browser-training candidate. Test CPU and accelerated
 The interface should remain responsive during training. Save model and training checkpoints locally and define an authenticated backup strategy for valuable progress. Local browser storage alone is not a permanent account record.
 
 Training must survive interruption by resuming from a checkpoint. Do not rely on sustained background execution after the page is hidden or the phone locks. The deployed agent runs on the backend regardless of the browser session.
+
+Teaching uses an isolated server practice world: the browser sends a chosen action, and the server supplies the corresponding observation, action result, and trace. The browser stores permitted examples and optimizes model weights locally. Upload and validate each candidate, then evaluate its gameplay on server-run scenarios and return measured outcomes to the browser. Browser forward passes used in training or numerical parity checks are model computation, not world simulation.
+
+M0 therefore includes minimal authenticated test access, server-side authorization of run controls, candidate-weight validation, isolated run state, bounded server workers, and retained run results/checkpoints. M1 extends this foundation to durable player accounts, live deployments, shared-world persistence, and longer history. Existing examples may be trained on while offline; new simulated observations, practice actions, and evaluations require the server.
 
 ## Versioned model contract
 
@@ -119,7 +124,7 @@ The browser renders confirmed states and interpolates presentation. Meaningful l
 
 Replay data must retain enough state, events, model versions, and rule versions to explain actual outcomes. If exact replay cannot be guaranteed across runtime differences, record the resolved actions and outcomes rather than recreating them by running an updated model.
 
-Turning a replay into practice creates a separate local scenario. Protect other players' hidden state when generating that scenario and label alternative outcomes as simulated.
+Turning a replay into practice creates a separate server-hosted scenario. The browser receives only permitted observations and training examples, not an unrestricted world snapshot. Protect other players' hidden state and label alternative outcomes as simulated.
 
 ## Scaling and observability
 

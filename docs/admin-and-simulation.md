@@ -6,6 +6,7 @@ Status: requirements and proposed design, updated 2026-12-02. No admin console o
 
 - Admins can manage AI world parameters.
 - Admins can test the game in accelerated simulations to inspect behavior, progression, and balance over longer periods.
+- World simulation runs on the server, including every accelerated admin test; the browser submits controls and displays committed results.
 - Initial benchmark targets are 100x with fixed inputs and 10x with fresh world AI for 100 agents, as confirmed by the user; achieved performance remains unmeasured.
 
 User story: **As an admin, I want to test the game at increased simulation speed so I can observe longer-term outcomes, tune world parameters, and find gameplay problems without waiting for normal game time.**
@@ -49,7 +50,7 @@ Administrative access must be checked on the server for configuration and run op
 
 Speed labels describe requested pace relative to the normal world clock. The 100x fixed-input and 10x fresh-AI rates are confirmed benchmark targets, not performance promises. Show achieved speed separately. A simulated day uses the same gameplay duration in every run; V1 proposes 86,400 one-second logical turns.
 
-Use the same logical turns, agent decisions, action resolution, reward accounting, and AI scheduling semantics as ordinary play. Acceleration processes turns more quickly in real time. Rendering may sample frames while the engine still processes the required turns. Keep browser training separate: faster world execution does not supply additional player demonstrations or change model weights by itself.
+Use the same server world-simulation engine, logical turns, agent decisions, action resolution, reward accounting, and AI scheduling semantics as ordinary play. Acceleration makes server workers process turns more quickly in real time. Browser rendering may sample frames while the server still processes the required turns; client frame rate never drives the simulation clock. Keep on-device model training separate: faster world execution does not supply additional player demonstrations or change model weights by itself.
 
 Every run also records a player-intervention mode: fixed policies with no player commands, scheduled recorded deployments/purchases, or manual admin intervention. Fixed-policy runs measure behavior without continuing player teaching. Recorded interventions use existing actually trained checkpoints and validated player commands. This distinction is required when interpreting long-term progression; a fast world run does not establish that players would teach or choose research in the simulated way.
 
@@ -75,8 +76,8 @@ Reports should include the source snapshot, configuration and model versions, se
 
 ## Prototype sequence and acceptance
 
-- During local-learning work, introduce explicit logical time, a reusable simulation engine, and a basic fast-playtest view with pacing and pause controls for the available gameplay.
-- During persistent-world work, add basic admin access, versioned configuration, isolated snapshot runs, and speed controls.
+- During the first learning prototype, provide authenticated access, a reusable server world-simulation engine, isolated practice/evaluation runs, validated candidate-model uploads, and a browser playtest view with server-controlled pacing and pause.
+- During persistent-world work, extend that foundation with durable accounts, versioned configuration history, live-world snapshot forks, and larger test cohorts.
 - During AI-development work, expose AI parameters and measure accelerated runs with fresh generation.
 
 Demonstrate that authorized admins can change settings while ordinary players cannot; changes take effect at the recorded turn; pause and restart preserve run state; retries do not duplicate outcomes; and test runs leave the live world unchanged. The admin must be able to watch accelerated gameplay, inspect a specific outcome, adjust a parameter, and compare a new run. For a fixed scenario and recorded inputs, compare normal and accelerated execution at the same logical horizon. Benchmark fresh-AI runs separately and report their cost and achieved speed.
