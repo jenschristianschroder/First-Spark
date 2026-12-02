@@ -8,7 +8,7 @@ Train one small intelligence, give it opportunities, and watch it develop a plac
 
 The central satisfaction is recognizing the effect of your teaching: an agent avoids a previous mistake, cooperates successfully, completes a difficult job, or discovers a useful construction. The world provides new circumstances in which those learned behaviors matter.
 
-The setting is undecided. References to robots, settlements, charging, rivers, or workshops are illustrative, not commitments to a particular fiction or art direction.
+The setting is undecided. References to robots, settlements, charging, rivers, or workshops are illustrative, not commitments to a particular fiction. Simple graphics that support growing complexity and agents' inventions, with a native-feeling interface, are established direction. The [UI design](ui-design.md) proposes the presentation and navigation details.
 
 ## One persistent agent
 
@@ -114,6 +114,8 @@ Inspection should show observable facts: energy, inventory, perceived objects, a
 The player can save a moment as a training scenario and teach an alternative. Pausing pauses playback or practice; the shared world continues. Live viewing should disclose meaningful delay and reflect confirmed simulation state.
 
 Invented structures should be rendered from their recorded components, connections, and states. This makes construction and experiments visible without requiring unique hand-authored art for every design.
+
+The proposed visual system shows an assembly's silhouette at a distance and reveals parts and connections as the player zooms or inspects it. Player and admin views use the same component vocabulary. Synthetic renderer fixtures may be used before invention gameplay exists, but must be identified as display tests.
 
 Watching other players is a possible social feature, subject to visibility, private research, and hidden-location rules that have not yet been decided.
 

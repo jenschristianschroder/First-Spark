@@ -28,6 +28,8 @@ This document records the current design intent. It does not establish that a fe
 | D11 | Every new player agent starts untrained | Initialize new weights and an empty teaching dataset; no pretrained starter policy, copied player knowledge, or task-solving fallback |
 | D12 | Target 100x with fixed inputs and 10x with fresh world AI for 100 agents | Treat these as benchmark targets accepted by the user, not measured capability or a deployment guarantee |
 | D13 | World simulation runs on the server, including accelerated admin testing | Execute live, practice, and evaluation worlds on the server from M0; the browser handles presentation, teaching inputs, and on-device model training |
+| D14 | Graphics should be simple, scale with complexity, and support agents' inventions | Represent unfamiliar assemblies through their actual supported parts and states; preserve readability as the world grows |
+| D15 | The UI should feel like a native app | Use consistent app navigation, responsive controls, and familiar inspection/task flows within the preferred mobile-web delivery |
 
 ## Features under investigation
 
@@ -53,10 +55,12 @@ This document records the current design intent. It does not establish that a fe
 | P10 | Start accelerated admin tests in isolated worlds created from scenarios or snapshots | Compare parameter sets without changing live player progress; live-world acceleration is deferred beyond the current playtesting scope |
 | P11 | Version world configuration and activate changes at turn boundaries | Associate outcomes with settings and restore earlier settings for future turns |
 | P12 | Reuse the gameplay simulation rules for normal and accelerated runs | Test actual world behavior and measure achieved throughput without changing logical turn length |
+| P13 | Use top-down 2D geometry, reusable component visuals, and detail that changes with zoom/selection | Supports readable inventions without separate artwork for every assembly; validate dense scenes on target phones |
+| P14 | Use World, Teach, and Agent tabs with adaptive object inspectors and a dedicated admin workspace | Keeps the world central and provides familiar app interaction patterns; validate with UI mockups |
 
 ## V1 working baseline and owners
 
-The [V1 behavior specification](v1-specification.md) supplies concrete defaults for technical design; the [acceptance matrix](acceptance-matrix.md) supplies test definitions. Except for D11–D13 and earlier established direction, these are proposed assumptions. They are not represented as user-approved requirements or demonstrated behavior.
+The [V1 behavior specification](v1-specification.md) supplies concrete defaults for technical design; the [acceptance matrix](acceptance-matrix.md) supplies test definitions. The [UI direction](ui-design.md) separates the confirmed graphics/native-feel requirements from proposed layouts and rendering choices. Except for established direction, working baselines are proposed assumptions, not user-approved details or demonstrated behavior.
 
 | ID | Baseline decision | Decision owner | Review milestone |
 | --- | --- | --- | --- |
@@ -75,7 +79,7 @@ Engineering and playtest lead are responsibility roles; no additional individual
 
 | Question | Why it matters | When to resolve |
 | --- | --- | --- |
-| What setting and visual style should the game use? | Defines agent identity and how players interpret resources and constructions | Before a polished presentation prototype |
+| What setting, palette, and perspective fit the confirmed simple-graphics direction? | D14/D15 establish the graphics and interaction goals; top-down 2D and the detailed app layout remain proposals | UI mockup review |
 | Does demonstration/correction teaching meet the V1 usability and learning gates? | V02 is the working method; natural-language and reward-programming interfaces remain deferred | Local-learning prototype |
 | Which rewards and currencies exist? | Defines incentives, inflation, and progression | Before persistent economy testing |
 | How do capabilities, research dependencies, and specialization work? | Shapes strategy and compatibility between model versions | Before a broader research tree |
@@ -109,5 +113,6 @@ No game implementation, model artifact, database schema, deployment, or release 
 | 2026-12-02 | Reviewed technical-design gaps; added a V1 behavior baseline, acceptance matrix, decision ownership, and explicit simulation-intervention modes |
 | 2026-12-02 | User confirmed untrained starting agents and accepted 100x fixed-input / 10x fresh-AI benchmark targets for 100 agents |
 | 2026-12-02 | User clarified that world simulation runs on the server; moved practice/evaluation execution and basic server access, model validation, and run controls into M0 while retaining on-device model training |
+| 2026-12-02 | User specified simple graphics that scale with complexity, support inventions, and feel native at the UI level; recorded a proposed component-based visual system and app navigation |
 
 When a decision is resolved, update its status here and amend the affected design and prototype documents in the same change.

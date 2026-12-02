@@ -69,6 +69,8 @@ An illustrative timer could consist of a container, a slow fluid inlet, and a le
 
 The proposed starting domains are materials, energy, fluid, signals, and connections. Implementing all of them at once is not a prototype requirement. A small subset should first demonstrate useful combinations and consistent outcomes.
 
+The confirmed graphics direction requires inventions to remain representable as complexity grows. The proposed [component-based visual system](ui-design.md) renders supported parts, connections, orientation, and observable state directly from the server's assembly record, with detail revealed by zoom and inspection. Visual support for an unfamiliar arrangement does not add unsupported physical rules or establish that the arrangement functions.
+
 ## What counts as an invention
 
 A candidate discovery should have an observable function, reproducible conditions, recorded construction or action steps, and accounted costs. It should provide measurable usefulness or a new tradeoff relative to existing designs.
