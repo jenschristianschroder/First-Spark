@@ -39,7 +39,7 @@ The setting, precise palette and perspective, economy, exact training interface,
 | [Acceptance matrix](docs/acceptance-matrix.md) | Learning gates, device tests, 100-agent speed benchmarks, and the technical-design sequence |
 | [UI and graphics design specification](docs/ui-design.md) | Player/admin screens, adaptive layouts, extensible graphics, design tokens, accessibility, and rendering acceptance checks |
 | [Game design](docs/game-design.md) | Player experience, training, progression, multiplayer, construction, and spectating |
-| [GitHub deployment](docs/github-deployment.md) | GitHub environment secrets, Vercel synchronization, verified release, and initial setup |
+| [GitHub deployment](docs/github-deployment.md) | GitHub repository/environment secrets, Vercel synchronization, verified release, and setup |
 | [OpenAI implementation](docs/openai-world-manager.md) | Provider setup, validated world operations, admin controls, accounting, and audit |
 | [World AI and invention](docs/world-and-invention.md) | AI authority, world consistency, experimental construction, and the limits of invention |
 | [Administration and accelerated simulation](docs/admin-and-simulation.md) | Admin parameter controls, simulation runs, comparison, and live-world boundaries |
@@ -80,4 +80,4 @@ See [implementation notes](docs/implementation-status.md) for deployment, authen
 
 The world manager uses OpenAI via Vercel AI Gateway deployment authentication, or a server-only `OPENAI_API_KEY` for direct OpenAI access. See [OpenAI setup and limits](docs/openai-world-manager.md).
 
-Manage keys and secrets in GitHub environments. The [deployment workflow](docs/github-deployment.md) syncs the selected environment to Vercel and verifies each release.
+Manage shared keys as GitHub repository secrets and environment-specific values as GitHub environment secrets/variables. The [deployment workflow](docs/github-deployment.md) syncs the selected environment to Vercel and verifies each release.

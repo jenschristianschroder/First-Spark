@@ -4,7 +4,7 @@ GitHub is the intended source of truth for First Spark's keys and configuration.
 
 ## Initial setup
 
-The [repository environments](https://github.com/jenschristianschroder/First-Spark/settings/environments) `preview` and `production` are configured and restricted to `main`. The workflow itself also refuses other branches. Production has no additional reviewer gate; adding one is an owner decision. These account settings are configured in GitHub; committing the workflow does not establish the protection rules.
+The [repository environments](https://github.com/jenschristianschroder/First-Spark/settings/environments) `preview` and `production` are configured and restricted to `main`. The workflow itself also refuses other branches. Production requires approval from `jenschristianschroder`, and administrator bypass is disabled. Self-review remains allowed so the owner can approve a manually started workflow. These account settings are configured in GitHub; committing the workflow does not establish the protection rules.
 
 Both environments inherit repository Actions secrets. The existing repository `OPENAI_API_KEY` and `VERCEL_TOKEN` do not need to be copied into each environment. Use environment **secrets** to override a shared value or to keep preview and production credentials separate. Keys and connection strings must never be ordinary GitHub variables.
 
@@ -41,4 +41,4 @@ Deleting a GitHub secret does not remove an existing Vercel copy. Rotate it by s
 
 ## Current verification boundary
 
-The workflow scripts have local tests for environment scoping, required inputs, secret exclusion, URL validation, token isolation, and promotion only after healthy staging. The repository secrets were accepted and preview deployment, database health, and direct OpenAI generation were verified on 2026-12-02. The release API change still requires a complete successful workflow run. A real `gpt-6-luna` evaluation inspected a 100-agent world and committed a no-change audit plus one server turn. This does not establish the full fresh-AI speed benchmark.
+The workflow scripts have local tests for environment scoping, required inputs, secret exclusion, URL validation, token isolation, and promotion only after healthy staging. The repository secrets were accepted and preview deployment, database health, and direct OpenAI generation were verified on 2026-12-02. [Preview workflow #4](https://github.com/jenschristianschroder/First-Spark/actions/runs/46852327391) completed successfully, including the stable preview alias. Production release is prepared separately and requires the owner’s GitHub approval before runtime synchronization or deployment. A real `gpt-6-luna` evaluation inspected a 100-agent world and committed a no-change audit plus one server turn. This does not establish the full fresh-AI speed benchmark.

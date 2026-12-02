@@ -34,7 +34,7 @@ This document records the current design intent. It does not establish that a fe
 
 | D17 | Use OpenAI for the world manager | Server-only OpenAI requests; validate proposals before applying them, independently of player policy training |
 
-| D18 | Manage keys and secrets in GitHub environments | GitHub is the source of truth; deployment copies encrypted runtime values into the selected Vercel environment |
+| D18 | Manage keys and secrets in GitHub Actions | Shared repository secrets are inherited by preview and production; environment secrets/variables can override them. Deployment copies supplied runtime values into the selected Vercel environment. |
 
 ## Features under investigation
 
