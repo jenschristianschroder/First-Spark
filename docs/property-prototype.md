@@ -60,3 +60,8 @@ The demonstration UI, correction forks, and player model-upload/evaluation route
 ## Verification
 
 Automated coverage includes budget and unlock validation, every property’s physical effect, energy/cargo/recovery constraints, exactly-once rewards, durable build retries, competing edits, unaffordable and forged quotes, ownership, persistence, matched comparisons, sandbox isolation, and deterministic 100-agent batching with progression. It also retains server execution, OpenAI job races/budgets, and deployment-gate checks. TypeScript and production bundling are required before deployment. These checks do not establish reference-device accessibility, learning improvement, or the six-hour performance targets.
+
+
+## Preview release evidence
+
+[Preview workflow #6](https://github.com/jenschristianschroder/First-Spark/actions/runs/46861782437) passed all 32 tests, TypeScript, production bundling, protected health, and alias release for feature commit `b4d76e2b3b16b697122047e461b5d6bca9240100`. Deployment `dpl_AZhMX2Tp3BTswsgR1gX8XUGo3yUd` is READY at the [stable preview](https://first-spark-preview-jcschrod.vercel.app). Follow-up checks returned health `ready` and HTTP 401 for unauthenticated gameplay. Browser inspection confirmed the new title, World/Agent/Progress navigation, and working sign-in entry screen. An authenticated browser playthrough remains outstanding; it requires the player’s game sign-in. The subsequent review-dialog accessibility label is a presentation-only follow-up. Production retains the owner’s required approval gate.
