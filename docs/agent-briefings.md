@@ -87,7 +87,11 @@ The complete 54-test suite, TypeScript and production build are the release chec
 
 ## Reliability release status
 
-The reliability changes are implemented and locally validated. Deployment evidence for this revision is recorded after publication; the earlier preview and pending production workflow below do not contain these fixes. Production still requires the owner's approval of a new workflow for the updated commit.
+The reliability changes are pushed in [21d12f8](https://github.com/jenschristianschroder/First-Spark/commit/21d12f826c857f73200163996ae87285ec64d2cb). All 54 automated tests, TypeScript checks, and the production build passed. The performance and action-log components also rendered successfully with synthetic data; an authenticated browser interaction test and visual/device QA remain outstanding.
+
+The protected [stable preview](https://first-spark-preview-jcschrod.vercel.app/) now resolves to READY deployment `dpl_7JyPGEZBCkEZ3TssC9eGRjLsmbBh`, built from the committed runtime source through the Vercel connector. The immutable URL is [first-spark-4q6mtcs8w-jcschrod.vercel.app](https://first-spark-4q6mtcs8w-jcschrod.vercel.app/). Build time was approximately 51 seconds. Follow-up checks verified HTTP 200 with database status `ready`, HTTP 401 for unsigned gameplay, HTML at the root, and JavaScript for the v2 policy and Worker. The existing Vercel Authentication setting remains enabled for all deployments. Existing GitHub-managed runtime settings were reused; no secrets or configuration were changed.
+
+Production has not been updated with these fixes. The older pending workflow #11 targets `765a3ae` and does not contain them. A new [deployment workflow](https://github.com/jenschristianschroder/First-Spark/actions/workflows/deploy.yml) must run against the updated main branch with the production environment and owner approval; no SQL migration is needed. The following earlier release records are historical.
 
 ## Preview release evidence
 

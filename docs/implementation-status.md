@@ -1,6 +1,6 @@
 # M0 implementation status
 
-**Agent reliability update implemented:** progress-aware stall recovery, richer v2 observations, terminal failure learning, matched practice validation with best-checkpoint adoption, and inspectable/exportable action logs extend the briefing prototype. Existing v1 learned policies are archived and require fresh practice; builds, inventory, active briefings and earned ledgers are preserved. See [the exact contract, migration and evidence](agent-briefings.md). The previous preview (`765a3ae`) and pending production workflow #11 predate these fixes. Production remains gated by owner approval.
+**Agent reliability update implemented:** progress-aware stall recovery, richer v2 observations, terminal failure learning, matched practice validation with best-checkpoint adoption, and inspectable/exportable action logs extend the briefing prototype. Existing v1 learned policies are archived and require fresh practice; builds, inventory, active briefings and earned ledgers are preserved. See [the exact contract, migration and evidence](agent-briefings.md). The protected preview is READY on runtime commit `21d12f8`; database, authentication, v2 policy and Worker asset checks passed. All 54 tests, TypeScript and production bundling passed locally. The older pending production workflow #11 predates these fixes; production needs a new deployment from updated main and remains gated by owner approval.
 
 Updated 2026-12-02. This is a working prototype, not a declaration that the M0 acceptance gates or the V1 design are complete.
 
