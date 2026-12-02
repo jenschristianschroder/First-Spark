@@ -4,9 +4,9 @@ GitHub is the intended source of truth for First Spark's keys and configuration.
 
 ## Initial setup
 
-In [repository Settings → Environments](https://github.com/jenschristianschroder/First-Spark/settings/environments), create `preview` and `production`. Restrict deployment branches to `main`; set the repository owner as a required reviewer for production. The workflow itself also refuses other branches. These account settings must be configured in GitHub; committing the workflow does not establish the protection rules.
+The [repository environments](https://github.com/jenschristianschroder/First-Spark/settings/environments) `preview` and `production` are configured and restricted to `main`. The workflow itself also refuses other branches. Production has no additional reviewer gate; adding one is an owner decision. These account settings are configured in GitHub; committing the workflow does not establish the protection rules.
 
-Add the following environment **secrets**. Keys and connection strings must never be ordinary GitHub variables.
+Both environments inherit repository Actions secrets. The existing repository `OPENAI_API_KEY` and `VERCEL_TOKEN` do not need to be copied into each environment. Use environment **secrets** to override a shared value or to keep preview and production credentials separate. Keys and connection strings must never be ordinary GitHub variables.
 
 | Secret | Required now? | Purpose |
 | --- | --- | --- |

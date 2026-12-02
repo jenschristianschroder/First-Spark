@@ -1,5 +1,7 @@
 import {execFileSync} from 'node:child_process';
-import {appendFileSync} from 'node:fs';
+import {appendFileSync,mkdtempSync,readFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
 export function deploymentUrl(value){
@@ -24,7 +26,14 @@ export function runVercelTask(task,env=process.env,execute=execFileSync){
   if(task!=='release')throw new Error('Unknown Vercel CI task.');
   const invoke=args=>execute('vercel',args,{encoding:'utf8',stdio:['ignore','pipe','inherit'],env});
   const url=deploymentUrl(invoke(['deploy','--prebuilt','--yes',...(target==='production'?['--prod','--skip-domain']:[])]));
-  const health=JSON.parse(invoke(['curl',url+'/api/health','--yes','--','--silent','--show-error','--fail','--max-time','30','--retry','2']));
+  // CLI stdout may contain diagnostics. Parse curl's response file, never the CLI transcript.
+  const healthDir=mkdtempSync(join(tmpdir(),'first-spark-health-'));
+  let health;
+  try{
+    const healthFile=join(healthDir,'response.json');
+    invoke(['curl',url+'/api/health','--yes','--','--silent','--show-error','--fail','--max-time','30','--retry','2','--output',healthFile]);
+    health=JSON.parse(readFileSync(healthFile,'utf8'));
+  }finally{rmSync(healthDir,{recursive:true,force:true});}
   if(health.status!=='ready')throw new Error('Deployment database health check failed; production was not promoted.');
   if(target==='production')invoke(['promote',url,'--yes']);
   if(target==='preview'&&env.PREVIEW_ALIAS){
