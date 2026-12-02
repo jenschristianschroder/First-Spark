@@ -35,10 +35,10 @@ export function runVercelTask(task,env=process.env,execute=execFileSync){
     health=JSON.parse(readFileSync(healthFile,'utf8'));
   }finally{rmSync(healthDir,{recursive:true,force:true});}
   if(health.status!=='ready')throw new Error('Deployment database health check failed; production was not promoted.');
-  if(target==='production')invoke(['promote',url,'--yes']);
+  if(target==='production')invoke(['promote',url,'--yes','--scope',env.VERCEL_ORG_ID]);
   if(target==='preview'&&env.PREVIEW_ALIAS){
     if(env.PREVIEW_ALIAS!=='first-spark-preview-jcschrod.vercel.app')throw new Error('Unexpected preview alias; configure its Neon trusted origin before changing it.');
-    invoke(['alias','set',url,env.PREVIEW_ALIAS]);
+    invoke(['alias','set',url,env.PREVIEW_ALIAS,'--scope',env.VERCEL_ORG_ID]);
     return 'https://'+env.PREVIEW_ALIAS;
   }
   return url;

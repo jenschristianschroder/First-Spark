@@ -14,11 +14,21 @@ test('CI sync only copies supplied runtime settings into the selected environmen
 test('production is only promoted after staged deployment health passes',()=>{
   const calls=[];const execute=(_cmd,args)=>{calls.push(args);if(args[0]==='curl')writeFileSync(args[args.indexOf('--output')+1],'{"status":"ready"}');return args[0]==='deploy'?'https://first-spark-test.vercel.app\n':'CLI diagnostic output';};
   assert.equal(runVercelTask('release',{...env,DEPLOY_ENVIRONMENT:'production'},execute),'https://first-spark-test.vercel.app');assert.ok(calls[0].includes('--skip-domain'));assert.equal(calls[2][0],'promote');
+  assert.deepEqual(calls[2].slice(-2),['--scope','team_test']);
   assert.equal(existsSync(calls[1][calls[1].indexOf('--output')+1]),false);
   for(const response of ['{"status":"unavailable"}','<html>Authentication required</html>']){
     const rejected=[];assert.throws(()=>runVercelTask('release',{...env,DEPLOY_ENVIRONMENT:'production'},(_cmd,args)=>{rejected.push(args);if(args[0]==='curl')writeFileSync(args[args.indexOf('--output')+1],response);return args[0]==='deploy'?'https://first-spark-test.vercel.app':'{"status":"ready"}';}));assert.ok(!rejected.some(args=>args[0]==='promote'));
   }
   for(const url of ['http://first-spark.vercel.app','https://vercel.app.attacker.test','https://a.vercel.app/extra','https://u:p@a.vercel.app'])assert.throws(()=>deploymentUrl(url));
+});
+test('preview alias is assigned in the configured Vercel team',()=>{
+  const calls=[];
+  runVercelTask('release',{...env,PREVIEW_ALIAS:'first-spark-preview-jcschrod.vercel.app'},(_cmd,args)=>{
+    calls.push(args);
+    if(args[0]==='curl')writeFileSync(args[args.indexOf('--output')+1],'{"status":"ready"}');
+    return args[0]==='deploy'?'https://first-spark-test.vercel.app':'';
+  });
+  assert.deepEqual(calls.at(-1),['alias','set','https://first-spark-test.vercel.app','first-spark-preview-jcschrod.vercel.app','--scope','team_test']);
 });
 test('build uses GitHub runtime overrides without exposing the deployment token',()=>{
   let invoked;runVercelTask('build',{...env,GH_NEON_AUTH_COOKIE_SECRET:'test-cookie'},(_cmd,args,options)=>invoked={args,options});assert.equal(invoked.options.env.NEON_AUTH_COOKIE_SECRET,'test-cookie');assert.equal(invoked.options.env.VERCEL_TOKEN,undefined);assert.equal(invoked.options.env.GH_NEON_AUTH_COOKIE_SECRET,undefined);
