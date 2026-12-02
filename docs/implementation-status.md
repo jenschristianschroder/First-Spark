@@ -15,6 +15,7 @@ Updated 2026-12-02. This is a working prototype, not a declaration that the M0 a
 - One canonical property world per account, starting from the original untrained baseline; old teaching runs and models retained, with teaching/correction/upload routes retired.
 - Admin creation of isolated 1-, 10-, or 100-agent tests; requested 1x/10x/100x pace; start, pause, resume, step, stop, rerun; hazard-cost and resource-regeneration configuration; saved run selection and measured aggregate outcomes.
 - OpenAI world management in isolated admin tests: structured resource/hazard proposals, complete validation, atomic world/audit commits, logical-time scheduling, request/spend reservations, provider failure pauses, and admin controls. See [OpenAI implementation](openai-world-manager.md).
+- Visible resource stock bars and depletion markers; click/tap/keyboard selection with overlapping-object choice; exact stock and replenishment inspection; data-driven type symbols, outlines, palette roles and an in-world type key. Current worlds still contain one generic material; this presentation update requires no migration or retraining.
 - Neutral geometric world rendering through generic visual descriptors, selection/property inspection, map pan/zoom, object lookup, synthetic unfamiliar assemblies, responsive player/admin views, theme selection, and a standalone web-app manifest.
 
 ## Server execution boundary and hosting

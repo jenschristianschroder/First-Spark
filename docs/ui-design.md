@@ -65,6 +65,17 @@ Organize additional fields as typed properties with units, groups, and disclosur
 
 Selection highlights both the object in the world and its row in the accessible object list. Selecting a part preserves a breadcrumb back to its assembly. Missing, removed, or expired objects retain an explanatory inspector instead of unexpectedly selecting something else.
 
+### Implemented resource presentation (2026-12-02)
+
+Every resource deposit shows a stock bar. At zero stock, its outline becomes dashed, the bar is empty, and a small **0** badge makes depletion visible without relying on color. Its type shape and symbol remain present. Replenishment restores the available appearance when a subsequent confirmed server state has stock again.
+
+Click, tap, Enter or Space selects a resource. The map callout immediately shows its type and exact stock; the object inspector shows units left out of 20, availability, type, position, regeneration interval and simulation turns until the next replenishment. A paused-run message explains that replenishment resumes when simulation advances. Pointer-up selection uses the originally pressed entity even when the map captures the pointer; drags and pinch gestures never count as taps. When objects share a location, a chooser exposes both the agent and underlying deposit. The object list also exposes remaining stock and can be searched by type name or symbol.
+
+Resource identity is data-driven: optional `Resource.typeId` and `World.resourceTypes` definitions provide a name, short symbol, outline shape and palette role. The map, type key and inspector use the same shared primitive renderer. Unknown IDs receive a stable fallback symbol, shape and palette role with an explicit resource label. Current worlds without type metadata resolve to **Material / M**; this is an additive presentation change with no migration or retraining. New names or symbols do not require new sprites or components.
+
+Only generic material is currently simulated. Wood/ore and other type definitions in tests are synthetic rendering fixtures, not new gameplay. Typed inventories, recipes, resource-specific harvesting and type-generation rules remain future mechanics. This display contract does not grant those mechanics. Device and screen-reader interaction QA remains separate from automated descriptor and gesture tests.
+
+
 ### Agent and build editor
 
 Replace the Teach workflow with an allocation screen. Show total earned, assigned, and available attribute points, plus a separate research balance. Keep the budget visible while expanding property rows. Each supported property has a plain-language effect, exact current/proposed values, and plus/minus controls or numeric entry. Children roll up into the parent's total without charging the same point twice. A chart is supplementary, not the sole input.
