@@ -2,7 +2,7 @@
 
 Updated 2026-12-02. This implements the first world-development subset in isolated admin tests. Shared-world AI, recorded-proposal replay controls, invention, and the formal fresh-AI performance gate remain future work.
 
-**Deployment check:** the hosted provider request is currently blocked by Gateway account access/credits. The failure path and audit were verified; successful live OpenAI generation is not yet verified. Add a funded `OPENAI_API_KEY` to the matching GitHub environment and run [the deployment workflow](github-deployment.md), then repeat an AI turn.
+**Deployment check:** direct OpenAI generation was verified on the protected Vercel preview on 2026-12-02 using the repository secret deployed by GitHub Actions. A 100-agent admin run completed a real `gpt-6-luna` evaluation, persisted its audit, and advanced one server turn. OpenAI deliberately proposed no change to the initial fully stocked world. This establishes live generation and audited scheduling, not the full fresh-AI speed benchmark.
 
 ## Authority and execution
 
@@ -23,12 +23,12 @@ Supported operations adjust resource stock, add temporary hazard patches, or rem
 | `NEON_AUTH_COOKIE_SECRET` | Server session protection | Already configured as an encrypted variable |
 | `FIRST_SPARK_ADMIN_EMAILS` | Verified-email administrator allowlist | Already configured for the project owner's accounts |
 | Vercel deployment OIDC | Authenticate Vercel AI Gateway requests | Enabled on the project; account access and credits must be available |
-| `OPENAI_API_KEY` | Direct OpenAI authentication | Manage as a GitHub environment secret; deployment syncs its encrypted Vercel runtime copy |
+| `OPENAI_API_KEY` | Direct OpenAI authentication | Manage as a GitHub repository or environment secret; deployment syncs its encrypted Vercel runtime copy |
 | `DATABASE_URL_UNPOOLED` | Direct connection for migration tooling | Local migration setup only; not needed by deployed functions |
 
 If `OPENAI_API_KEY` is present, requests go directly to OpenAI. Otherwise the app uses Vercel AI Gateway with deployment OIDC and routing restricted to provider `openai`. There is no fallback to another provider or to fabricated world output. A funded Gateway account or a funded OpenAI API account is required for paid usage. No key belongs in client code, a `NEXT_PUBLIC_` variable, source control, or chat.
 
-GitHub environments are the source of truth for keys and configuration; see [deployment setup](github-deployment.md). After changing GitHub values, run the workflow for the affected environment. Check access in Admin studio; a successful access check verifies credentials or available Gateway credits, not a successful generation. A completed AI turn and its audit record establish generation access. On errors, the run pauses with a readable reason and retains committed state.
+GitHub Actions secrets and variables are the source of truth for keys and configuration; see [deployment setup](github-deployment.md). After changing GitHub values, run the workflow for the affected environment. Check access in Admin studio; a successful access check verifies credentials or available Gateway credits, not a successful generation. A completed AI turn and its audit record establish generation access. On errors, the run pauses with a readable reason and retains committed state.
 
 ## Admin controls and limits
 
