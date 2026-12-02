@@ -1,6 +1,6 @@
 # Technical architecture
 
-Status: proposed architecture, updated 2026-12-02. A first M0 implementation uses a separate Sites/Cloudflare hosting adapter; see [implementation status](implementation-status.md). The architecture below remains the proposed long-term design. Vercel and Neon are the preferred starting stack; performance and scale are unmeasured. Use the [V1 behavior specification](v1-specification.md) and [acceptance matrix](acceptance-matrix.md) as explicit inputs to milestone-specific technical design.
+Status: proposed architecture, updated 2026-12-02. The M0 implementation runs on the agreed Vercel and Neon stack; see [implementation status](implementation-status.md). The broader architecture below remains a proposed staged design; performance and scale are unmeasured. Use the [V1 behavior specification](v1-specification.md) and [acceptance matrix](acceptance-matrix.md) as explicit inputs to milestone-specific technical design.
 
 ## Responsibilities
 
@@ -14,7 +14,7 @@ Status: proposed architecture, updated 2026-12-02. A first M0 implementation use
 | World-AI jobs | Generate regional development proposals from state and relevant history |
 | Neon Postgres | Persistent identities, model metadata, deployments, world state, progression, and event accounting |
 
-Next.js, TensorFlow.js, and Vercel Queues are initial candidates, not locked implementation choices. Authentication, rendering library, model architecture, and model-artifact storage remain to be selected.
+M0 uses Next.js, Neon Auth, pooled Postgres connections, a small JavaScript neural network, and an SVG descriptor renderer. Model weights are stored in Neon. Durable work dispatch (including Vercel Queues), larger model storage, and the later shared-world renderer remain design decisions.
 
 ```mermaid
 flowchart TD

@@ -1,13 +1,26 @@
-import { env } from "cloudflare:workers";
-import { drizzle } from "drizzle-orm/d1";
-import * as schema from "./schema";
+import { Pool, types } from 'pg';
+import { attachDatabasePool } from '@vercel/functions';
+import { SqlStore } from './store';
 
-export function getDb() {
-  if (!env.DB) {
-    throw new Error(
-      "Cloudflare D1 binding `DB` is unavailable. Set the `d1` field in .openai/hosting.json to `DB` or let your control plane inject the real binding values before using the database."
-    );
-  }
-
-  return drizzle(env.DB, { schema });
+// These bigint columns hold bounded counters and epoch milliseconds.
+types.setTypeParser(types.builtins.INT8, Number);
+let store: SqlStore | undefined;
+export function getStore() {
+  if (store) return store;
+  if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is not configured.');
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 5, idleTimeoutMillis: 5000, connectionTimeoutMillis: 10000 });
+  attachDatabasePool(pool);
+  pool.on('error', () => console.error('Database pool connection failed.'));
+  store = new SqlStore((sql, values) => pool.query(sql, values), async statements => {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      for (const statement of statements) await client.query(statement.sql, statement.values);
+      await client.query('COMMIT');
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally { client.release(); }
+  });
+  return store;
 }

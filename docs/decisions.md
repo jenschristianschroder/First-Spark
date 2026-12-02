@@ -22,7 +22,7 @@ This document records the current design intent. It does not establish that a fe
 | D05 | Activity generates progression | Design useful work and discovery rewards, levels, and capability research |
 | D06 | World developments are driven by AI | Developments respond to state and history rather than a programmed chronology |
 | D07 | Agent decisions can use small decision models | Keep autonomous action selection distinct from world generation |
-| D08 | Prefer a mobile web app with Vercel and Neon | Validate browser training and backend simulation on this stack first |
+| D08 | Host the mobile web app and server simulation on Vercel, with Neon persistence | Agreed hosting requirement for the prototype and subsequent validation; retain on-device training |
 | D09 | Admins can manage AI world parameters | Provide administrative configuration with explicit scope, validation, and change history |
 | D10 | Admins can test the game in accelerated simulations | Observe longer-term behavior, progression, and balance without waiting for normal game time; use the gameplay simulation rules and measure achievable speed |
 | D11 | Every new player agent starts untrained | Initialize new weights and an empty teaching dataset; no pretrained starter policy, copied player knowledge, or task-solving fallback |
@@ -101,13 +101,13 @@ The clarified acceleration requirement concerns admin playtesting. Accelerating 
 
 ## Current evidence limits
 
-No device benchmarks, gameplay playtests, economy simulations, model evaluations, or scale tests have been run for First Spark. Browser ML and emergent-tool-use research are relevant references, not proof of this particular design.
+Formal device benchmarks, gameplay playtests, economy simulations, held-out learning acceptance tests, and scale benchmarks have not been run for First Spark. Narrower automated and hosted checks are documented separately. Browser ML and emergent-tool-use research are relevant references, not proof of this particular design.
 
-An M0 prototype, schema, and private deployment are now provided. Its initial models are newly initialized; trained candidates arise only from supplied demonstrations. [Implementation status](implementation-status.md) records the hosting deviation, supported workflows, and remaining gates. No broader release date is selected.
+An M0 prototype, schema, and private deployment are now provided. Its initial models are newly initialized; trained candidates arise only from supplied demonstrations. [Implementation status](implementation-status.md) records the deployed stack, supported workflows, and remaining gates. No broader release date is selected.
 
 ## Prototype implementation choice
 
-The first playable M0 uses Sites/Vinext, Cloudflare Workers, and D1 so it can be reviewed privately in this environment. This is an implementation adapter, not a replacement of the preferred Vercel/Neon direction. Automated runs have explicit 20-second execution sessions and durable checkpoints; the user resumes longer runs. Persistent background scheduling, full learning/device gates, fresh world AI, and multiplayer remain unfinished.
+The M0 prototype now uses Next.js on Vercel, Neon Postgres, and Neon Auth. The initial Sites/Cloudflare implementation was an unapproved departure and is superseded. D08 is a hosting requirement, not a suggestion. Automated runs have explicit four-minute server execution sessions and durable checkpoints; the user resumes longer runs. Continuous background scheduling, full learning/device gates, fresh world AI, and multiplayer remain unfinished.
 
 ## Change record
 
@@ -121,5 +121,7 @@ The first playable M0 uses Sites/Vinext, Cloudflare Workers, and D1 so it can be
 | 2026-12-02 | User clarified that world simulation runs on the server; moved practice/evaluation execution and basic server access, model validation, and run controls into M0 while retaining on-device model training |
 | 2026-12-02 | User specified simple graphics that scale with complexity, support inventions, and feel native at the UI level; recorded a proposed component-based visual system and app navigation |
 | 2026-12-02 | User rejected the cartoonish concept and required support for future features beyond current graphics; replaced the initial direction with a UI/graphics specification, extensible presentation contract, and staged acceptance checks |
+
+| 2026-12-02 | Reaffirmed Vercel and Neon as required hosting; migrated M0 to Next.js, Neon Postgres, and Neon Auth, with isolated preview data and four-minute server sessions |
 
 When a decision is resolved, update its status here and amend the affected design and prototype documents in the same change.

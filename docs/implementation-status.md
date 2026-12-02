@@ -15,20 +15,22 @@ Updated 2026-12-02. This is a working prototype, not a declaration that the M0 a
 
 ## Server execution boundary and hosting
 
-The prototype is privately hosted with Sites using Vinext, Cloudflare Workers, and D1. Vercel/Neon remain the preferred longer-term stack in the architecture proposal. `game/engine.ts` and `public/policy.mjs` are independent of the hosting adapter. There is no browser world simulation and no advance-on-poll implementation.
+The prototype uses the agreed Vercel and Neon stack: standard Next.js on Vercel Fluid Compute, Neon Postgres, and Neon Auth. Both application functions and database are in Frankfurt. All deployments require Vercel Authentication; the game additionally validates a Neon session. The old Sites deployment is superseded. `game/engine.ts` and `public/policy.mjs` are independent of the hosting adapter. There is no browser world simulation or advance-on-poll implementation.
 
-A start command acquires a revision-checked run lease and registers server work with `waitUntil`. A server task processes and persists turns for at most 20 seconds, then pauses with a visible reason; Resume starts another bounded session. Closing the viewer does not drive or cancel the job. A failed/expired lease is exposed as interrupted and can resume from the last persisted state. This is bounded prototype execution, not a durable queue or a continuous live-world service.
+A start command acquires a revision-checked run lease and registers server work with Next.js `after()`. A server task processes and persists turns for at most four minutes, then pauses with a visible reason; Resume starts another bounded session. Closing the viewer does not drive or cancel the job. A failed/expired lease is exposed as interrupted and can resume from the last persisted state. This is bounded prototype execution, not a durable queue or a continuous live-world service.
 
-The cap stays below the documented post-response Worker execution window. The browser polls confirmed state; it never supplies the logical clock. CPU/provider limits can reduce achieved speed or interrupt a session. Achieved pace uses only timed automatic turns and elapsed execution, excluding manual demonstration turns. The UI distinguishes the requested multiplier from that measurement. The full six-hour 100x and fresh-AI 10x benchmark protocols remain unrun.
+The game route sets a 300-second function limit, leaving time beyond the 240-second simulation budget for setup and checkpointing. The browser polls confirmed state; it never supplies the logical clock. CPU/provider limits can reduce achieved speed or interrupt a session. Achieved pace uses only timed automatic turns and elapsed execution, excluding manual demonstration turns. The UI distinguishes the requested multiplier from that measurement. The full six-hour 100x and fresh-AI 10x benchmark protocols remain unrun.
 
 Model training is explicitly local. Candidate gameplay evaluation is server-side. The ten-map evaluation is practice feedback, not the private 50-map/three-seed formal acceptance protocol. Its fixed nearby resource provides an easy first lesson; it is not evidence of broad generalization.
 
 ## Validation performed
 
-- TypeScript checking and production bundling.
+- TypeScript checking, standard Next.js production bundling, and protected Vercel deployments.
+- Generated Postgres migration applied and its Drizzle journal verified on the isolated Neon validation branch before production.
+- Hosted HTTP checks on that branch cover database readiness, synthetic account creation/session restoration, rejected spoofed headers, an untrained initial agent, persisted teaching, duplicate-command protection, admin denial, and a server run completing without polling. Sign-out, wrong-password rejection, sign-in, and saved-world restoration are checked through the auth API. These use a synthetic password account without sending mail; the email-code UI and email delivery still require a manual check.
 - Automated engine/model/API tests: fresh initialization, 39-value observations, legal actions, gather/deposit accounting, hazard/recovery rules, deterministic batching with 100 agents, seeded resource contention, actual supervised learning, deterministic evaluation, synthetic descriptors, authentication/admin denial, owner isolation, origin validation, idempotent/stale commands, correction forks, server execution without polling, active-run pause, timed-turn accounting, interval activation, and malformed model rejection.
-- API tests use an in-memory SQLite adapter for the D1 interface. They verify behavior of the actual API/runner implementation, but do not establish hosted D1 latency, throughput, or production reliability.
-- Local preview/browser QA was blocked by the unavailable managed preview relay. Reference-phone, screen-reader, 200% text, rendering/frame-time, thermal, and five-person usability gates have not been run.
+- API tests execute the generated Postgres migration and actual API/runner queries using PGlite. They cover rejected spoofed identity headers and verified-email admin membership. These tests do not establish hosted latency, throughput, or production reliability.
+- Reference-device browser QA remains outstanding. Reference-phone, screen-reader, 200% text, rendering/frame-time, thermal, and five-person usability gates have not been run.
 
 The acceptance matrix remains the authoritative test plan. No formal A01–A19 gate is reported passed solely because these narrower tests pass.
 
@@ -36,14 +38,14 @@ The acceptance matrix remains the authoritative test plan. No formal A01–A19 g
 
 | Area | Current boundary | Next work |
 | --- | --- | --- |
-| Background execution | Explicit 20-second sessions with retained state and manual resume | Durable scheduled work with recovery and full disconnected-duration tests |
+| Background execution | Explicit four-minute sessions with retained state and manual resume | Durable scheduled work with recovery and full disconnected-duration tests |
 | Learning | Real local supervised training and ten-scenario practice feedback | Formal held-out improvement, regression, device time/memory, and usability gates |
 | Accounts and deployment | One conceptual agent per account; isolated practice/test copies and selected practice policy | M1 persistent shared region, one live deployment, economic transactions, and backups |
 | World AI | Disabled; supported world-rule parameters work | M2 validated fresh/recorded AI, parameter catalog, provider budgets, failure behavior, and repeated comparisons |
 | Invention | Generic renderer and labeled synthetic geometry | Actual construction and invention gameplay in later stages |
 | Graphics fixtures | Basic unfamiliar/dense geometry display | Full R0–R2 workload manifests, separate relationship counts, device budgets, fallback fuzzing, and frame measurements |
 | Accessibility | Semantic controls/object list, labels, keyboard map controls, dialog focus, reduced motion | Screen-reader and full WCAG audits; larger text and narrow-screen review |
-| Data retention | Saved D1 runs/models/traces and device-local lesson checkpoints | Cleanup quotas, explicit retention/backup/deletion policies, and owner-controlled lesson sync |
+| Data retention | Saved Neon runs/models/traces and device-local lesson checkpoints | Cleanup quotas, explicit retention/backup/deletion policies, and owner-controlled lesson sync |
 | Comparisons | Candidate/baseline evaluation and selectable saved run outcomes | Side-by-side matched run parameter comparison and benchmark reports |
 
 Recovery currently means ten subsequent turns without decisions, followed by resumed action on the next turn. Configuration edits apply to future decisions; a regeneration interval change schedules its next occurrence from the editing boundary plus the new interval. Resolve any interpretation differences against the behavior specification before freezing formal fixtures.
@@ -52,18 +54,14 @@ Recovery currently means ten subsequent turns without decisions, followed by res
 
 Use Node.js 24+. Install the locked dependencies with `npm ci`, then run `npm run typecheck`, `npm test`, and `npm run build`.
 
-The tracked hosting manifest declares D1 binding `DB`. SQL migrations in `drizzle/` are applied by Sites publication. For a local preview, build once to create the Wrangler configuration, then apply each migration in order:
+Copy `.env.example` to an ignored `.env.local`. Configure `DATABASE_URL` with a pooled Neon URL and `DATABASE_URL_UNPOOLED` with the direct URL. Generate the session cookie secret with `openssl rand -base64 32`. Supply the branch's `NEON_AUTH_BASE_URL`. Use `npm run db:generate` when changing the Drizzle schema and `npm run db:migrate` to apply versioned SQL. Test migrations on an isolated Neon branch before production. Production and preview use different Neon branches.
 
-```sh
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_overrated_white_tiger.sql
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0001_worthless_shockwave.sql
-npm run dev
-```
+Vercel project: `first-spark` in team `jcschrod`, project ID `prj_DDH9GQQDBmltuLskF4kU1daN9Af6`. Neon project: `floral-sea-06978551`; production branch: `br-sparkling-moon-bhny5oxv`; validation/preview branch: `br-long-surf-bhanba3f`. No secrets belong in the repository. Set production and preview environment variables separately in Vercel. `DATABASE_URL_UNPOOLED` is used only by migration tooling, not runtime functions.
 
-Do not replay applied migrations. Local and hosted data are separate.
+The initial Vercel deployment uses source upload because the account's Vercel GitHub integration is not installed. GitHub holds the matching source; automatic deploy-on-push requires connecting that repository in Vercel. Keep Vercel Authentication enabled on every deployment.
 
-Set `FIRST_SPARK_ADMIN_EMAILS` through the hosting environment, not source control. For portable local development, the starter's simulated sign-in uses `seedy@sites.test`; a developer may explicitly allow that identity in an ignored `.dev.vars`. Hosted authentication is owned by the Sites gateway; `oai-authenticated-user-id` and `oai-authenticated-user-email` are trusted only behind that gateway. Do not expose the Worker directly on an untrusted host without replacing this authentication boundary. API commands enforce same-origin requests, ownership, explicit admin membership, model validation, revision checks, and run leases.
+Players sign in using an emailed code through Neon Auth. `FIRST_SPARK_ADMIN_EMAILS` is an explicit server-side allowlist; the session must have a verified matching email. Client headers cannot establish identity or admin privileges. API commands enforce same-origin requests, ownership, model validation, revision checks, and run leases. Sign-in email delivery uses Neon's shared service for this private prototype; email branding/delivery settings must be reviewed before a public launch.
 
-No external AI API key or paid AI generation is needed for this M0 build. Changing the Site audience does not grant application admin privileges.
+No player profiles existed in the superseded database at migration time. Device-local lesson storage and policy artifacts retain their format; there is no trained starter model. No external AI API key or paid AI generation is needed for M0.
 
-Reference: [Cloudflare Worker duration limits](https://developers.cloudflare.com/workers/platform/limits/) (reviewed 2026-12-02).
+References: [Vercel function duration](https://vercel.com/docs/functions/configuring-functions/duration), [Neon Next.js authentication](https://neon.com/docs/auth/quick-start/nextjs-api-only), [Neon connection pooling](https://neon.com/docs/connect/connection-pooling).

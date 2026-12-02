@@ -10,9 +10,9 @@ The player shapes behavior through training. The agent acts independently in the
 
 **Playable M0 prototype.** The repository now contains a private, server-backed teaching experiment with newly initialized agent weights, demonstrations, on-device neural-network training, server evaluation, and isolated admin simulations. The broader design remains a proposed target; the formal learning, device, and six-hour speed gates have not been demonstrated.
 
-[Open the private prototype](https://first-spark-prototype.jeschro.chatgpt.site) · [Implementation status and limitations](docs/implementation-status.md)
+[Open the private prototype](https://first-spark-jcschrod.vercel.app) · [Implementation status and limitations](docs/implementation-status.md)
 
-The preferred long-term delivery remains a mobile web app with Vercel and Neon. This reviewable prototype uses a Sites/Vinext deployment on Cloudflare Workers and D1; the simulation engine and model math are independent of that hosting adapter. Massive multiplayer is an ambition to validate through staged prototypes and load testing.
+The agreed hosting stack is Vercel and Neon. This prototype uses Next.js on Vercel, Neon Postgres for persisted state, and Neon Auth for accounts. The simulation engine and model math remain independent of the hosting adapter. Massive multiplayer is an ambition to validate through staged prototypes and load testing.
 
 ## Core direction
 
@@ -72,6 +72,6 @@ npm test
 npm run build
 ```
 
-For local development, configure the D1 binding `DB` from `.openai/hosting.json`, apply the SQL files in `drizzle/` in order to the local database, and run `npm run dev`. The repository includes the Sites/Vinext scripts for portable and managed environments. See [implementation notes](docs/implementation-status.md) for migration commands, authentication, and hosting behavior.
+For local development, copy `.env.example` to `.env.local`, supply a pooled Neon `DATABASE_URL`, a direct `DATABASE_URL_UNPOOLED`, your branch's `NEON_AUTH_BASE_URL`, and a random `NEON_AUTH_COOKIE_SECRET` of at least 32 characters. Set `FIRST_SPARK_ADMIN_EMAILS` explicitly; admin access requires a verified email. Apply migrations with `npm run db:migrate`, then run `npm run dev`.
 
-Useful source entry points are `game/engine.ts` (server rules), `game/api.ts` (authorized run lifecycle), `game/visuals.ts` (declarative world display), `public/policy.mjs` (shared neural-network math), `public/trainer.worker.js` (on-device training), and `app/page.tsx` (player/admin interface).
+See [implementation notes](docs/implementation-status.md) for deployment, authentication, and the prototype's bounded server execution.

@@ -43,3 +43,8 @@ yarn-error.log*
 
 # OS metadata
 .DS_Store
+
+.vercel/
+.neon
+!.env.example
+.migration-plan.json
