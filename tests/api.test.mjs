@@ -1,17 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PGlite} from '@electric-sql/pglite';
-import {SqlStore} from '../db/store.ts';
-import {readFileSync,readdirSync} from 'node:fs';
-import {gameApi} from '../game/api.ts';
-
-async function database(){
-  const pg=new PGlite();
-  for(const file of readdirSync(new URL('../drizzle/',import.meta.url)).filter(x=>x.endsWith('.sql')).sort())await pg.exec(readFileSync(new URL('../drizzle/'+file,import.meta.url),'utf8'));
-  const store=new SqlStore((sql,args)=>pg.query(sql,args),statements=>pg.transaction(async tx=>{for(const s of statements)await tx.query(s.sql,s.values);}));
-  store.close=()=>pg.close();return store;
-}
-async function fixture(){const DB=await database(),jobs=[];const request=async(path,body,who='owner',headers={},emailVerified=true)=>{const req=new Request('https://spark.test/api/game'+path,{method:body===undefined?'GET':'POST',headers:{...(body===undefined?{}:{'Content-Type':'application/json','Origin':'https://spark.test'}),...headers},body:body===undefined?undefined:JSON.stringify(body)});const env={DB,FIRST_SPARK_ADMIN_EMAILS:'owner@example.test',user:who?{id:who,email:who+'@example.test',emailVerified}:null};const res=await gameApi(req,env,{waitUntil:p=>jobs.push(p)});return {status:res.status,data:await res.json()};};return {DB,jobs,request};}
+import {fixture} from './support.mjs';
 
 test('authentication, explicit admin role, and owner isolation are enforced',async()=>{const f=await fixture();try{assert.equal((await f.request('/bootstrap',undefined,null)).status,401);assert.equal((await f.request('/bootstrap',undefined,null,{'oai-authenticated-user-id':'owner','oai-authenticated-user-email':'owner@example.test'})).status,401);assert.equal((await f.request('/bootstrap',undefined,'owner',{},false)).data.admin,false);const owner=(await f.request('/bootstrap')).data,player=(await f.request('/bootstrap',undefined,'player')).data;assert.equal(owner.admin,true);assert.equal(player.admin,false);assert.equal((await f.request('/runs',{mode:'admin',count:100},'player',{'x-role':'admin'})).status,403);assert.equal((await f.request('/runs/'+encodeURIComponent(owner.runs[0].id),undefined,'player')).status,404);assert.equal((await f.request('/runs',{mode:'practice'},'owner',{origin:'https://evil.test'})).status,403);}finally{await Promise.all(f.jobs);await f.DB.close();}});
 test('teaching records the server observation and duplicate commands cannot advance twice',async()=>{const f=await fixture();try{const b=(await f.request('/bootstrap')).data,id=b.runs[0].id;let r=(await f.request('/runs/'+encodeURIComponent(id))).data;const body={operation:'teach',action:1,revision:r.revision,requestId:'teach-1'};const first=await f.request('/runs/'+encodeURIComponent(id)+'/control',body);assert.equal(first.status,200);assert.equal(first.data.state.turn,1);assert.equal(first.data.example.input.length,39);const again=await f.request('/runs/'+encodeURIComponent(id)+'/control',body);assert.equal(again.data.state.turn,1);assert.equal((await f.request('/runs/'+encodeURIComponent(id)+'/control',{...body,requestId:'stale'})).status,409);const traces=(await f.request('/runs/'+encodeURIComponent(id)+'/traces')).data;const fork=await f.request('/runs/'+encodeURIComponent(id)+'/fork',{traceId:traces[0].id});assert.equal(fork.data.state.turn,0);assert.notEqual(fork.data.id,id);assert.equal((await f.request('/runs/'+encodeURIComponent(id))).data.state.turn,1);}finally{await Promise.all(f.jobs);await f.DB.close();}});

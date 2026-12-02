@@ -32,6 +32,10 @@ This document records the current design intent. It does not establish that a fe
 | D15 | The UI should feel like a native app | Use consistent app navigation, responsive controls, and familiar inspection/task flows within the preferred mobile-web delivery |
 | D16 | Graphics must support future features without being constrained by the current graphical components | Separate presentation from gameplay types; unfamiliar objects need generic display and inspection, with versioned extension and fallback paths |
 
+| D17 | Use OpenAI for the world manager | Server-only OpenAI requests; validate proposals before applying them, independently of player policy training |
+
+| D18 | Manage keys and secrets in GitHub environments | GitHub is the source of truth; deployment copies encrypted runtime values into the selected Vercel environment |
+
 ## Features under investigation
 
 | ID | Feature | Current design boundary |
@@ -107,7 +111,7 @@ An M0 prototype, schema, and private deployment are now provided. Its initial mo
 
 ## Prototype implementation choice
 
-The M0 prototype now uses Next.js on Vercel, Neon Postgres, and Neon Auth. The initial Sites/Cloudflare implementation was an unapproved departure and is superseded. D08 is a hosting requirement, not a suggestion. Automated runs have explicit four-minute server execution sessions and durable checkpoints; the user resumes longer runs. Continuous background scheduling, full learning/device gates, fresh world AI, and multiplayer remain unfinished.
+The M0 prototype now uses Next.js on Vercel, Neon Postgres, and Neon Auth. The initial Sites/Cloudflare implementation was an unapproved departure and is superseded. D08 is a hosting requirement, not a suggestion. Automated runs have explicit four-minute server execution sessions and durable checkpoints; the user resumes longer runs. Continuous background scheduling, full learning/device gates, full world-AI acceptance, and multiplayer remain unfinished. An initial OpenAI manager now supports bounded resource and hazard proposals in isolated admin tests; see [implementation](openai-world-manager.md).
 
 ## Change record
 

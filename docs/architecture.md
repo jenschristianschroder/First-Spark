@@ -11,8 +11,10 @@ Status: proposed architecture, updated 2026-12-02. The M0 implementation runs on
 | Admin console and APIs | Authorized world configuration, activation history, simulation controls, and run comparisons |
 | Vercel application | Authenticated APIs, teaching commands, model upload validation, practice/evaluation requests, deployment, and delivery of world views |
 | Vercel simulation jobs | Server execution of all live worlds, isolated practice/evaluation worlds, and accelerated admin runs, including policy inference, action resolution, and outcomes |
-| World-AI jobs | Generate regional development proposals from state and relevant history |
+| OpenAI world-manager jobs | Request structured OpenAI proposals from state and history; the server validates and atomically commits permitted developments |
 | Neon Postgres | Persistent identities, model metadata, deployments, world state, progression, and event accounting |
+
+The initial [OpenAI implementation](openai-world-manager.md) uses server-only AI SDK calls, Gateway OIDC or direct OpenAI authentication, validated operations, and Neon audit records.
 
 M0 uses Next.js, Neon Auth, pooled Postgres connections, a small JavaScript neural network, and an SVG descriptor renderer. Model weights are stored in Neon. Durable work dispatch (including Vercel Queues), larger model storage, and the later shared-world renderer remain design decisions.
 
@@ -23,7 +25,7 @@ flowchart TD
     API <-->|"Read and validate writes"| DB["Neon state and history"]
     API -->|"Authorized run requests"| Jobs["Scheduled and queued work"]
     Jobs --> Sim["Server world simulation and policies"]
-    Jobs --> World["World AI"]
+    Jobs --> World["OpenAI world manager"]
     Sim <-->|"State and outcomes"| DB
     DB -->|"Snapshot and relevant history"| World
     World -->|"Development proposals"| Sim

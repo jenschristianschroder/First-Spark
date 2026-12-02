@@ -2,13 +2,13 @@
 
 **Teach one mind. Change a world.**
 
-First Spark is a proposed persistent multiplayer game in which each player trains one small decision model on their own device, deploys it as an autonomous agent, and watches it explore, cooperate, build, and invent in a shared world. A separate world AI develops the environment in response to what happens there.
+First Spark is a proposed persistent multiplayer game in which each player trains one small decision model on their own device, deploys it as an autonomous agent, and watches it explore, cooperate, build, and invent in a shared world. A separate OpenAI world manager develops the environment in response to what happens there.
 
 The player shapes behavior through training. The agent acts independently in the world and earns resources, experience, and opportunities for further research.
 
 ## Project status
 
-**Playable M0 prototype.** The repository now contains a private, server-backed teaching experiment with newly initialized agent weights, demonstrations, on-device neural-network training, server evaluation, and isolated admin simulations. The broader design remains a proposed target; the formal learning, device, and six-hour speed gates have not been demonstrated.
+**Playable M0 prototype.** The repository now contains a private, server-backed teaching experiment with newly initialized agent weights, demonstrations, on-device neural-network training, server evaluation, and isolated admin simulations with an OpenAI world manager. The broader design remains a proposed target; the formal learning, device, and six-hour speed gates have not been demonstrated.
 
 [Open the private prototype](https://first-spark-jcschrod.vercel.app) · [Implementation status and limitations](docs/implementation-status.md)
 
@@ -39,6 +39,8 @@ The setting, precise palette and perspective, economy, exact training interface,
 | [Acceptance matrix](docs/acceptance-matrix.md) | Learning gates, device tests, 100-agent speed benchmarks, and the technical-design sequence |
 | [UI and graphics design specification](docs/ui-design.md) | Player/admin screens, adaptive layouts, extensible graphics, design tokens, accessibility, and rendering acceptance checks |
 | [Game design](docs/game-design.md) | Player experience, training, progression, multiplayer, construction, and spectating |
+| [GitHub deployment](docs/github-deployment.md) | GitHub environment secrets, Vercel synchronization, verified release, and initial setup |
+| [OpenAI implementation](docs/openai-world-manager.md) | Provider setup, validated world operations, admin controls, accounting, and audit |
 | [World AI and invention](docs/world-and-invention.md) | AI authority, world consistency, experimental construction, and the limits of invention |
 | [Administration and accelerated simulation](docs/admin-and-simulation.md) | Admin parameter controls, simulation runs, comparison, and live-world boundaries |
 | [Technical architecture](docs/architecture.md) | Proposed browser, Vercel, and Neon responsibilities; model deployment and world updates |
@@ -75,3 +77,7 @@ npm run build
 For local development, copy `.env.example` to `.env.local`, supply a pooled Neon `DATABASE_URL`, a direct `DATABASE_URL_UNPOOLED`, your branch's `NEON_AUTH_BASE_URL`, and a random `NEON_AUTH_COOKIE_SECRET` of at least 32 characters. Set `FIRST_SPARK_ADMIN_EMAILS` explicitly; admin access requires a verified email. Apply migrations with `npm run db:migrate`, then run `npm run dev`.
 
 See [implementation notes](docs/implementation-status.md) for deployment, authentication, and the prototype's bounded server execution.
+
+The world manager uses OpenAI via Vercel AI Gateway deployment authentication, or a server-only `OPENAI_API_KEY` for direct OpenAI access. See [OpenAI setup and limits](docs/openai-world-manager.md).
+
+Manage keys and secrets in GitHub environments. The [deployment workflow](docs/github-deployment.md) syncs the selected environment to Vercel and verifies each release.

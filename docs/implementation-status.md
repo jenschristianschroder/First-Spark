@@ -11,6 +11,7 @@ Updated 2026-12-02. This is a working prototype, not a declaration that the M0 a
 - Validated, immutable candidate uploads; server evaluation against the untrained baseline on ten matched, newly generated practice scenarios; selecting a candidate for subsequent practice decisions.
 - Recorded server moments can create separate correction lessons without rewriting the source run.
 - Admin creation of isolated 1-, 10-, or 100-agent tests; requested 1x/10x/100x pace; start, pause, resume, step, stop, rerun; hazard-cost and resource-regeneration configuration; saved run selection and measured aggregate outcomes.
+- OpenAI world management in isolated admin tests: structured resource/hazard proposals, complete validation, atomic world/audit commits, logical-time scheduling, request/spend reservations, provider failure pauses, and admin controls. See [OpenAI implementation](openai-world-manager.md).
 - Neutral geometric world rendering through generic visual descriptors, selection/property inspection, map pan/zoom, object lookup, synthetic unfamiliar assemblies, responsive player/admin views, theme selection, and a standalone web-app manifest.
 
 ## Server execution boundary and hosting
@@ -28,11 +29,15 @@ Model training is explicitly local. Candidate gameplay evaluation is server-side
 - TypeScript checking, standard Next.js production bundling, and protected Vercel deployments.
 - Generated Postgres migration applied and its Drizzle journal verified on the isolated Neon validation branch before production.
 - Hosted HTTP checks on that branch cover database readiness, synthetic account creation/session restoration, rejected spoofed headers, an untrained initial agent, persisted teaching, duplicate-command protection, admin denial, and a server run completing without polling. Sign-out, wrong-password rejection, sign-in, and saved-world restoration are checked through the auth API. These use a synthetic password account without sending mail; the email-code UI and email delivery still require a manual check.
-- Automated engine/model/API tests: fresh initialization, 39-value observations, legal actions, gather/deposit accounting, hazard/recovery rules, deterministic batching with 100 agents, seeded resource contention, actual supervised learning, deterministic evaluation, synthetic descriptors, authentication/admin denial, owner isolation, origin validation, idempotent/stale commands, correction forks, server execution without polling, active-run pause, timed-turn accounting, interval activation, and malformed model rejection.
+- Twenty-five automated engine/model/API tests, including nine OpenAI boundary/lifecycle tests and three deployment configuration/release tests. Provider fixtures verify bounded/atomic proposals, temporary hazard expiry, pause races, audit commits, error handling, and request/spending limits. Other coverage includes fresh initialization, 39-value observations, legal actions, gather/deposit accounting, hazard/recovery rules, deterministic batching with 100 agents, seeded resource contention, actual supervised learning, deterministic evaluation, synthetic descriptors, authentication/admin denial, owner isolation, origin validation, idempotent/stale commands, correction forks, server execution without polling, active-run pause, timed-turn accounting, interval activation, and malformed model rejection.
 - API tests execute the generated Postgres migration and actual API/runner queries using PGlite. They cover rejected spoofed identity headers and verified-email admin membership. These tests do not establish hosted latency, throughput, or production reliability.
 - Reference-device browser QA remains outstanding. Reference-phone, screen-reader, 200% text, rendering/frame-time, thermal, and five-person usability gates have not been run.
 
 The acceptance matrix remains the authoritative test plan. No formal A01–A19 gate is reported passed solely because these narrower tests pass.
+
+### Hosted OpenAI check
+
+The private Vercel preview passed database readiness, synthetic verified-admin sign-in, 100-agent test creation, settings persistence, and server scheduling. The actual OpenAI request was blocked by Gateway account access/credits. It paused at turn zero and retained a failed audit record without applying a world change. Successful live generation remains **unverified** until a funded `OPENAI_API_KEY` is supplied through GitHub deployment or Gateway access/credits are enabled. No external key is stored in this repository.
 
 ## Known limits and next work
 
@@ -41,7 +46,7 @@ The acceptance matrix remains the authoritative test plan. No formal A01–A19 g
 | Background execution | Explicit four-minute sessions with retained state and manual resume | Durable scheduled work with recovery and full disconnected-duration tests |
 | Learning | Real local supervised training and ten-scenario practice feedback | Formal held-out improvement, regression, device time/memory, and usability gates |
 | Accounts and deployment | One conceptual agent per account; isolated practice/test copies and selected practice policy | M1 persistent shared region, one live deployment, economic transactions, and backups |
-| World AI | Disabled; supported world-rule parameters work | M2 validated fresh/recorded AI, parameter catalog, provider budgets, failure behavior, and repeated comparisons |
+| World AI | OpenAI integration, bounded resource/hazard operations, admin configuration, audit, and failure/spend handling in isolated tests | Recorded replay controls, durable jobs, shared-world behavior, provider budget integration, repeated comparisons, and full M2 gate |
 | Invention | Generic renderer and labeled synthetic geometry | Actual construction and invention gameplay in later stages |
 | Graphics fixtures | Basic unfamiliar/dense geometry display | Full R0–R2 workload manifests, separate relationship counts, device budgets, fallback fuzzing, and frame measurements |
 | Accessibility | Semantic controls/object list, labels, keyboard map controls, dialog focus, reduced motion | Screen-reader and full WCAG audits; larger text and narrow-screen review |
@@ -56,12 +61,12 @@ Use Node.js 24+. Install the locked dependencies with `npm ci`, then run `npm ru
 
 Copy `.env.example` to an ignored `.env.local`. Configure `DATABASE_URL` with a pooled Neon URL and `DATABASE_URL_UNPOOLED` with the direct URL. Generate the session cookie secret with `openssl rand -base64 32`. Supply the branch's `NEON_AUTH_BASE_URL`. Use `npm run db:generate` when changing the Drizzle schema and `npm run db:migrate` to apply versioned SQL. Test migrations on an isolated Neon branch before production. Production and preview use different Neon branches.
 
-Vercel project: `first-spark` in team `jcschrod`, project ID `prj_DDH9GQQDBmltuLskF4kU1daN9Af6`. Neon project: `floral-sea-06978551`; production branch: `br-sparkling-moon-bhny5oxv`; validation/preview branch: `br-long-surf-bhanba3f`. No secrets belong in the repository. Set production and preview environment variables separately in Vercel. `DATABASE_URL_UNPOOLED` is used only by migration tooling, not runtime functions.
+Vercel project: `first-spark` in team `jcschrod`, project ID `prj_DDH9GQQDBmltuLskF4kU1daN9Af6`. Neon project: `floral-sea-06978551`; production branch: `br-sparkling-moon-bhny5oxv`; validation/preview branch: `br-long-surf-bhanba3f`. No secrets belong in the repository. Manage production and preview secrets/configuration in separate GitHub environments; the workflow syncs encrypted Vercel runtime copies. `DATABASE_URL_UNPOOLED` is used only by migration tooling, not runtime functions.
 
-The initial Vercel deployment uses source upload because the account's Vercel GitHub integration is not installed. GitHub holds the matching source; automatic deploy-on-push requires connecting that repository in Vercel. Keep Vercel Authentication enabled on every deployment.
+The initial Vercel deployment uses source upload because the account's Vercel GitHub integration is not installed. GitHub holds the matching source; the new [GitHub environment deployment workflow](github-deployment.md) performs manual verified deployments without that integration once its secrets are configured. Keep Vercel Authentication enabled on every deployment.
 
 Players sign in using an emailed code through Neon Auth. `FIRST_SPARK_ADMIN_EMAILS` is an explicit server-side allowlist; the session must have a verified matching email. Client headers cannot establish identity or admin privileges. API commands enforce same-origin requests, ownership, model validation, revision checks, and run leases. Sign-in email delivery uses Neon's shared service for this private prototype; email branding/delivery settings must be reviewed before a public launch.
 
-No player profiles existed in the superseded database at migration time. Device-local lesson storage and policy artifacts retain their format; there is no trained starter model. No external AI API key or paid AI generation is needed for M0.
+No player profiles existed in the superseded database at migration time. Device-local lesson storage and policy artifacts retain their format; there is no trained starter model. World AI is off by default. Enabling it uses OpenAI through Gateway deployment authentication or a server-only `OPENAI_API_KEY`; provider account access and credits must be available. Existing hosting, database, and authentication variables are configured. See [OpenAI setup](openai-world-manager.md).
 
 References: [Vercel function duration](https://vercel.com/docs/functions/configuring-functions/duration), [Neon Next.js authentication](https://neon.com/docs/auth/quick-start/nextjs-api-only), [Neon connection pooling](https://neon.com/docs/connect/connection-pooling).

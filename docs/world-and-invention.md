@@ -2,6 +2,8 @@
 
 Status: proposed design, updated 2026-12-02. AI-generated world development is established direction; the mechanisms and invention scope below require prototyping. The [V1 behavior specification](v1-specification.md) provides the initial proposed operation vocabulary and admin parameter bounds.
 
+The world manager must use **OpenAI**, as confirmed by the user. The first implemented subset covers resources and temporary hazards in isolated admin tests; see [OpenAI implementation](openai-world-manager.md). The broader development and invention vocabulary remains proposed.
+
 ## Division of authority
 
 | Layer | Responsibility |

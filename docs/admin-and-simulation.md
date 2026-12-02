@@ -1,6 +1,6 @@
 # Administration and accelerated simulation
 
-Status: requirements and proposed design, updated 2026-12-02. An M0 admin console and bounded server runner are implemented; see [implementation status](implementation-status.md). Full acceptance benchmarks remain unrun. The [V1 behavior specification](v1-specification.md) provides concrete proposed rules and parameters; the [acceptance matrix](acceptance-matrix.md) supplies the measurement protocol.
+Status: requirements and proposed design, updated 2026-12-02. An M0 admin console, bounded server runner, and initial OpenAI world manager are implemented; see [implementation status](implementation-status.md). Full acceptance benchmarks remain unrun. The [V1 behavior specification](v1-specification.md) provides concrete proposed rules and parameters; the [acceptance matrix](acceptance-matrix.md) supplies the measurement protocol.
 
 ## Established requirements
 
@@ -11,7 +11,7 @@ Status: requirements and proposed design, updated 2026-12-02. An M0 admin consol
 
 User story: **As an admin, I want to test the game at increased simulation speed so I can observe longer-term outcomes, tune world parameters, and find gameplay problems without waiting for normal game time.**
 
-The controls and workflows below are proposals. The current scope is admin playtesting, with isolated test worlds as the proposed implementation. Live multiplayer acceleration is a separate, deferred extension.
+The broader controls and workflows below are proposals. Implemented OpenAI controls and their narrower limits are documented in [OpenAI implementation](openai-world-manager.md). The current scope is admin playtesting, with isolated test worlds as the proposed implementation. Live multiplayer acceleration is a separate, deferred extension.
 
 The [UI and graphics specification](ui-design.md) defines the responsive admin workspace, run/settings screens, state feedback, object inspection, and client rendering checks. It uses the same extensible visual system as the player app.
 

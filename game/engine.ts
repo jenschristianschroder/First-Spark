@@ -39,6 +39,9 @@ export function addEvent(w:World,text:string,kind:GameEvent['kind']='system',age
 }
 export function stepWorld(w:World,model:Model,manual?:number):void {
   w.turn++;
+  const before=w.hazards.length;
+  w.hazards=w.hazards.filter(h=>h.expiresAt===undefined||h.expiresAt>w.turn);
+  if(w.hazards.length<before)addEvent(w,'A temporary world-AI hazard expired.');
   if(w.turn>=w.nextRegeneration){for(const r of w.resources)r.stock=Math.min(20,r.stock+1);w.nextRegeneration=w.turn+w.config.regeneration;}
   const recovering=new Set<string>();
   for(const a of w.agents) if(a.recovery>0) {recovering.add(a.id);a.recovery--;if(a.recovery===0){a.x=w.depot.x;a.y=w.depot.y;a.energy=100;addEvent(w,'Agent recovered at the depot.','recovery',a.id);}else recovering.add(a.id);}

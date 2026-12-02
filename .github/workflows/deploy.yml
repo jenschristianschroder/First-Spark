@@ -1,0 +1,99 @@
+name: Deploy First Spark
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: GitHub environment to deploy
+        type: choice
+        required: true
+        default: preview
+        options: [preview, production]
+      migrate:
+        description: Apply reviewed database migrations before deployment
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: first-spark-deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  deploy:
+    needs: verify
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ steps.release.outputs.url }}
+    env:
+      DEPLOY_ENVIRONMENT: ${{ inputs.environment }}
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID || 'team_gBCDChvyZo6DXkZ7mikU8qTX' }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID || 'prj_DDH9GQQDBmltuLskF4kU1daN9Af6' }}
+      VERCEL_CLI_VERSION: '68.2.0'
+      PREVIEW_ALIAS: first-spark-preview-jcschrod.vercel.app
+      VERCEL_TELEMETRY_DISABLED: '1'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Install pinned Vercel CLI
+        run: npm install --global "vercel@${VERCEL_CLI_VERSION}"
+      - name: Sync GitHub settings to the selected Vercel environment
+        run: node scripts/sync-vercel-env.mjs
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          NEON_AUTH_COOKIE_SECRET: ${{ secrets.NEON_AUTH_COOKIE_SECRET }}
+          NEON_AUTH_BASE_URL: ${{ vars.NEON_AUTH_BASE_URL }}
+          FIRST_SPARK_ADMIN_EMAILS: ${{ vars.FIRST_SPARK_ADMIN_EMAILS }}
+      - name: Pull Vercel project settings
+        run: vercel pull --yes --environment="$DEPLOY_ENVIRONMENT"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      - name: Build the selected environment
+        run: node scripts/vercel-ci.mjs build
+        env:
+          GH_DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GH_NEON_AUTH_COOKIE_SECRET: ${{ secrets.NEON_AUTH_COOKIE_SECRET }}
+          GH_NEON_AUTH_BASE_URL: ${{ vars.NEON_AUTH_BASE_URL }}
+      - name: Apply reviewed migrations
+        if: inputs.migrate
+        run: node scripts/migrate.mjs
+        env:
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+      - name: Deploy, verify, and release
+        id: release
+        run: node scripts/vercel-ci.mjs release
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      - name: Remove temporary deployment files
+        if: always()
+        run: rm -rf -- .vercel
