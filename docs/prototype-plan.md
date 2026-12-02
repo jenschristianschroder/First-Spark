@@ -1,6 +1,14 @@
 # Prototype plan
 
+**Player-loop revision (2026-12-02):** [Agent development](agent-development.md) supersedes demonstration/correction teaching and the one-upgrade progression proposal. Property allocation, earned points, unlockable sub-properties, and research-funded respec are the current direction. Existing teaching-specific fixtures describe the earlier prototype, not the revised acceptance contract. World hosting, simulation, privacy, and graphics requirements continue to apply.
+
 Status: proposed sequence, updated 2026-12-02. A first M0 implementation is available; no full stage gate below is marked complete. See [implementation status](implementation-status.md) for the implemented subset and remaining evidence. This is a learning plan rather than a release schedule or a claim that the full design is feasible. The [V1 behavior specification](v1-specification.md) provides explicit design assumptions and the [acceptance matrix](acceptance-matrix.md) defines measurable gates.
+
+## Revised next prototype
+
+Follow [Agent development](agent-development.md#implementation-sequence-and-open-design-work): version supported attribute effects, replace the teaching UI with allocation, add server-owned point/research ledgers and atomic respec, and compare builds in isolated simulations. Investigate local learning without player examples as a separate feasibility task. Preserve an untrained start and do not label stat changes as trained knowledge.
+
+The stage descriptions below retain the earlier milestone history. Stage 1's demonstration trainer and Stage 3's replay-to-teaching flow are superseded; their example-count gates are not requirements for the replacement interface. Shared simulation, isolation, world AI, and graphics work remain relevant.
 
 ## First playable target
 

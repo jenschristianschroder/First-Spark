@@ -36,6 +36,19 @@ This document records the current design intent. It does not establish that a fe
 
 | D18 | Manage keys and secrets in GitHub Actions | Shared repository secrets are inherited by preview and production; environment secrets/variables can override them. Deployment copies supplied runtime values into the selected Vercel environment. |
 
+## Property-allocation revision
+
+The user confirmed that RPG-style property allocation replaces demonstrations and replay corrections. [Agent development](agent-development.md) is the current source for this interaction, allocation budgets, progression, and respec. Earlier teaching-specific proposals and gates are superseded; the deployed teaching prototype remains historical implementation evidence.
+
+| ID | Decision | Implication |
+| --- | --- | --- |
+| D19 | Configure properties instead of demonstrating/correcting actions | Replace the player teaching interface; the internal learning method must be revised separately |
+| D20 | Allocation uses a finite point budget, with additional points earned in the game | Assignments and unspent points must reconcile with server-confirmed entitlement |
+| D21 | Progression unlocks additional properties; properties may have configurable children | Use an extensible property catalog and count each investment once across its hierarchy |
+| D22 | Research points are required to respec committed properties | Separate research from attribute points; validate and charge a respec atomically |
+
+Ingenuity, power, stamina, and resilience are the user's initial property examples. Their exact effects, other property names, starting points, reward schedules, and respec prices remain design proposals.
+
 ## Features under investigation
 
 | ID | Feature | Current design boundary |
@@ -48,7 +61,7 @@ This document records the current design intent. It does not establish that a fe
 
 | ID | Proposal | Reason / evidence needed |
 | --- | --- | --- |
-| P01 | Teach with demonstrations and replay corrections | Makes behavior visible and teachable; validate learning and usability |
+| P01 | Superseded: demonstrations and replay corrections | D19 replaces this player interface with property allocation; retain old tests only as historical evidence |
 | P02 | Keep immutable model versions and one active deployment | Enables iteration while preserving the agent's identity and history |
 | P03 | Enforce capabilities and world rewards on the server | Local model uploads and training claims must not determine entitlement |
 | P04 | Use structured, validated world-AI proposals | Makes generated developments consistent, persistent, and replayable |
@@ -56,12 +69,12 @@ This document records the current design intent. It does not establish that a fe
 | P06 | Build invention from interacting properties and components | Allows unprovided designs with reproducible behavior |
 | P07 | Keep practice generous; avoid scarcity based on local training counters | Players control their own devices and need room to experiment |
 | P08 | Prefer recoverable failures during early playtests | Preserves learning and attachment while loss rules are undecided |
-| P09 | Use "Teach one mind. Change a world." as the working tagline | Communicates teaching and shared-world impact |
+| P09 | Use "Shape one mind. Change a world." as the revised working tagline | Proposed copy reflecting configuration and shared-world impact |
 | P10 | Start accelerated admin tests in isolated worlds created from scenarios or snapshots | Compare parameter sets without changing live player progress; live-world acceleration is deferred beyond the current playtesting scope |
 | P11 | Version world configuration and activate changes at turn boundaries | Associate outcomes with settings and restore earlier settings for future turns |
 | P12 | Reuse the gameplay simulation rules for normal and accelerated runs | Test actual world behavior and measure achieved throughput without changing logical turn length |
 | P13 | Use abstract top-down 2D geometry, declarative visual descriptors, and detail that changes with density, zoom, and selection | New entity kinds can use generic geometry and property inspection; trusted view adapters and fallbacks accommodate later features without a fixed illustration catalog |
-| P14 | Use World, Teach, and Agent tabs with adaptive object inspectors and a dedicated admin workspace | Keeps the world central and provides familiar app interaction patterns; validate with UI mockups |
+| P14 | Use World, Agent, and Progress tabs with a build editor and a dedicated admin workspace | Makes allocation, earned points, unlocks, and respec accessible without a teaching workflow |
 
 ## V1 working baseline and owners
 
@@ -70,24 +83,24 @@ The [V1 behavior specification](v1-specification.md) supplies concrete defaults 
 | ID | Baseline decision | Decision owner | Review milestone |
 | --- | --- | --- | --- |
 | V01 | M0 on-device learning with server practice worlds; M1 persistent shared teaching loop; M2 AI-driven V1 pilot | Product owner (user) | M0 technical design |
-| V02 | Demonstration/correction teaching, reactive observations, and eight action choices | Product owner | M0 technical design |
+| V02 | Property allocation replaces teaching; preserve the current world-action contract until its version changes | Product owner; engineering resolves learning without manual examples | Revised prototype design |
 | V03 | Bounded grid, explicit one-second logical turns, resource delivery, energy/recovery, and seeded resource contention | Product owner; engineering defines the contract | M0 technical design |
 | V04 | Learning thresholds, proposed iPhone/Android reference devices, and held-out evaluation protocol | Product owner and playtest lead | Freeze before M0 evaluation |
-| V05 | One reward and upgrade, no outage catch-up, owner data visibility, and bounded replay/model retention | Product owner | Before M1 persistence/API design is finalized |
+| V05 | Attribute-point progression and research-funded respec replace the one-upgrade proposal; retain visibility, retention, and outage boundaries | Product owner | Before revised progression/API design is finalized |
 | V06 | Isolated test worlds and explicit fixed-policy, recorded-intervention, or manual-intervention modes | Product owner; engineering validates isolation | M1 design |
 | V07 | Bounded AI operation catalog, parameter ranges, generation failure behavior, and proposed run budget | Product owner; engineering validates enforceability | Before M2 implementation or paid runs |
 | V08 | Six-hour performance fixture, matched comparison protocol, and measured end-to-end execution | Product owner and engineering | Freeze before A13/A15 measurement |
 | V09 | Adaptive player/admin views, neutral graphics, generic visual descriptors, and UI/rendering acceptance fixtures | Product owner; engineering defines contracts and measures; playtest lead evaluates comprehension | M0 UI/technical design; extend checks for M1/M2 features |
 
-Engineering and playtest lead are responsibility roles; no additional individual has been assigned by this document. Technical design may proceed against the stated assumptions. Revise this register and the linked specification before changing a baseline used for measurement.
+Engineering and playtest lead are responsibility roles; no additional individual has been assigned by this document. Attribute accounting, UI, and server contracts can proceed against the revised direction; freeze the replacement learning method before implementing or measuring it. Revise this register and the linked specification before changing a baseline used for measurement.
 
 ## Open product decisions
 
 | Question | Why it matters | When to resolve |
 | --- | --- | --- |
 | Which palette, perspective, and layout refinements best fit the simple, extensible graphics direction? | D14–D16 establish the goals and reject the cartoonish approach; the UI specification supplies an abstract top-down baseline for review | UI mockup and reference-device review |
-| Does demonstration/correction teaching meet the V1 usability and learning gates? | V02 is the working method; natural-language and reward-programming interfaces remain deferred | Local-learning prototype |
-| Which rewards and currencies exist? | Defines incentives, inflation, and progression | Before persistent economy testing |
+| How does an initially untrained model learn locally without player demonstrations? | Property allocation is confirmed, but it is not a learning algorithm; the old supervised trainer requires a replacement source of experience and objective | Before claiming a revised local-learning prototype |
+| What are the initial attribute budget, point/research rewards, and respec prices? | Attribute points and research-funded respec are confirmed; numerical balance and earning rules are open | Before persistent economy testing |
 | How do capabilities, research dependencies, and specialization work? | Shapes strategy and compatibility between model versions | Before a broader research tree |
 | Should the proposed one-second normal turn pace change after testing? | V03 provides a baseline; measured responsiveness and runtime determine revisions | Persistent-world prototype |
 | How much can the world AI change, and how often? | Affects coherence, fairness, and whether agents can adapt | AI-development prototype |
@@ -117,6 +130,7 @@ The M0 prototype now uses Next.js on Vercel, Neon Postgres, and Neon Auth. The i
 
 | Date | Change |
 | --- | --- |
+| 2026-12-02 | Replaced player demonstrations/corrections with RPG-style property allocation; confirmed a finite earned-point budget, progression unlocks, configurable sub-properties, and research-funded respec |
 | 2026-12-01 | Recorded the initial game direction, separated proposals and open questions, and defined staged prototype evidence |
 | 2026-12-01 | Added admin control of AI world parameters and accelerated world simulations as requirements, with proposed snapshot runs and staged validation |
 | 2026-12-01 | Clarified that fast simulations are for admin playtesting; added an early test workflow and deferred live-world acceleration beyond this scope |

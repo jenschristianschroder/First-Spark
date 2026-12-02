@@ -1,5 +1,7 @@
 # V1 behavior specification
 
+**Player-loop revision (2026-12-02):** [Agent development](agent-development.md) supersedes demonstration/correction teaching and the one-upgrade progression proposal. Property allocation, earned points, unlockable sub-properties, and research-funded respec are the current direction. Existing teaching-specific fixtures describe the earlier prototype, not the revised acceptance contract. World hosting, simulation, privacy, and graphics requirements continue to apply.
+
 Status: working design baseline, 2026-12-02. A first M0 implementation now exists; [implementation status](implementation-status.md) records coverage and limits. Formal acceptance benchmark results do not yet exist. The product owner confirmed untrained starting agents, server-side world simulation, and benchmark targets of 100x with fixed inputs and 10x with fresh world AI, initially for 100 agents. Other defaults below are reversible proposals for technical design, not additional confirmed product commitments.
 
 This document defines observable behavior. Algorithms, tensor layouts, APIs, schemas, rendering implementation, and worker placement are technical-design outputs. The [UI and graphics specification](ui-design.md) supplies the proposed screens, extensible presentation contract, visual language, and client targets. The [acceptance matrix](acceptance-matrix.md) defines the evidence required before progressing.
@@ -23,11 +25,11 @@ M0 is the first playable experiment. M1 completes the shared teaching loop. M2 i
 
 M0 includes minimal authenticated test access, candidate-weight validation, server-controlled run lifecycles, and retained run state/results. A browser tab does not supply the simulation clock or worker. Running automated server tests continue to their configured horizon, pause condition, or budget when the browser disconnects; interactive teaching worlds advance only through server-accepted commands or an explicitly started run. On reconnection the browser fetches the actual run status. Offline training can use saved examples, but the browser cannot generate new simulated experience offline.
 
-## Player teaching and the agent contract
+## Earlier prototype learning contract (superseded player interface)
 
 Every new player agent starts with freshly initialized model weights and no demonstrations, pretrained policy, copied player knowledge, or task-solving script. Action implementations and legal-action checks belong to the game engine; they do not teach a strategy. Seed initialization so an evaluation can reproduce its starting policy. Admin copies of explicitly selected checkpoints are test fixtures, not additional new player agents.
 
-The proposed M0 teaching method is demonstration plus correction. The player pauses an isolated server practice run, submits chosen actions, and records the server-supplied observation/action pairs. A correction forks the recorded state into a separate server practice run and adds examples without rewriting history. On-device training produces a candidate checkpoint; after upload and validation, server evaluation compares it with its own untrained baseline and previous checkpoint. M1 extends this workflow to persistent live-world events. Natural-language teaching and reward-programming interfaces are deferred from this baseline.
+The **superseded M0 experiment** used demonstration plus correction. The player pauses an isolated server practice run, submits chosen actions, and records the server-supplied observation/action pairs. A correction forks the recorded state into a separate server practice run and adds examples without rewriting history. On-device training produces a candidate checkpoint; after upload and validation, server evaluation compares it with its own untrained baseline and previous checkpoint. M1 extends this workflow to persistent live-world events. D19 replaces this workflow with property allocation. Do not implement it as the new player interface; the local learning source/objective must be revised separately.
 
 Use a reactive policy initially: the current observation is its input, and one action is its output. Persistent recurrent policy memory is deferred; agent identity, inventory, energy, progression, and event history are game state. Learning changes weights only during explicit on-device training. Deployment, passing time, research purchases, and accelerated runs do not silently train weights.
 
@@ -58,7 +60,7 @@ These are deliberately small, proposed defaults. Controls in the parameter catal
 | Recovery | Energy reaching zero clamps to zero, discards cargo as an accounted sink, and starts 10 inactive turns; the agent then returns to the depot with full energy; identity, credits, and model survive |
 | Resources | Each node holds at most 20 units; starts full; regenerates 1 unit every 60 turns, capped at its maximum |
 | Reward | A completed deposit earns 1 credit per delivered world-resource unit, once; practice and admin runs affect only their own ledgers |
-| Capability upgrade | In M1, the player may spend 20 credits once to raise cargo capacity from 3 to 5; no new observation or action fields are introduced |
+| Property development | The former single cargo upgrade is superseded by attribute allocation and research-funded respec; exact effects and prices are specified in a new rules/catalog version before rollout |
 
 Resolve a turn in this order: activate scheduled configuration/model changes and valid player commands; apply due world developments, regeneration, hazard expiry, and recovery completion; construct all observations from one snapshot; collect actions; resolve moves and their costs; resolve gather/deposit/rest/wait; apply exhaustion and commit events, rewards, and state. A newly placed hazard affects subsequent entry, including movement this turn, and causes no immediate damage to occupants. If movement exhausts an agent it cannot perform another action that turn. Depositing transfers cargo and awards credit before any resulting exhaustion.
 
@@ -139,4 +141,4 @@ The product owner is the user; engineering owns implementation choices and measu
 | AI vocabulary, parameter limits, failure behavior, and run ceiling | Proposed baseline | Product owner; engineering validates enforceability | Before M2 implementation or paid runs |
 | Model architecture, libraries, storage, authentication, and worker layout | Technical-design outputs | Engineering | At the relevant milestone design |
 
-Technical design for M0 can proceed against these explicit assumptions. Evidence gates control expansion; neither documentation nor a selected numerical target proves feasibility. Record any changed baseline in the decision log and affected acceptance rows before measuring it.
+The attribute editor, entitlement ledger, and respec contract can proceed from the revised specification. The old manual-example learning protocol must be replaced before a new learning implementation or acceptance claim. Evidence gates control expansion; neither documentation nor a selected numerical target proves feasibility. Record any changed baseline in the decision log and affected acceptance rows before measuring it.

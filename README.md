@@ -1,14 +1,14 @@
 # First Spark
 
-**Teach one mind. Change a world.**
+**Shape one mind. Change a world.**
 
-First Spark is a proposed persistent multiplayer game in which each player trains one small decision model on their own device, deploys it as an autonomous agent, and watches it explore, cooperate, build, and invent in a shared world. A separate OpenAI world manager develops the environment in response to what happens there.
+First Spark is a proposed persistent multiplayer game in which each player develops one autonomous agent through property allocation and watches it explore, cooperate, build, and invent in a shared world. A separate OpenAI world manager develops the environment in response to what happens there.
 
-The player shapes behavior through training. The agent acts independently in the world and earns resources, experience, and opportunities for further research.
+Players shape their agent by allocating a limited pool of RPG-style property points. Gameplay earns more points and unlocks properties; research points pay for respec. Property allocation replaces the earlier demonstration-and-correction interface. The agent acts autonomously; how the initially untrained local model learns without demonstrations is a separate unresolved design task.
 
 ## Project status
 
-**Playable M0 prototype.** The repository now contains a private, server-backed teaching experiment with newly initialized agent weights, demonstrations, on-device neural-network training, server evaluation, and isolated admin simulations with an OpenAI world manager. The broader design remains a proposed target; the formal learning, device, and six-hour speed gates have not been demonstrated.
+**Playable earlier M0 prototype; revised player loop specified.** The repository now contains a private, server-backed teaching experiment with newly initialized agent weights, demonstrations, on-device neural-network training, server evaluation, and isolated admin simulations with an OpenAI world manager. The new [agent-development specification](docs/agent-development.md) is not implemented in the live app yet. The broader design remains a proposed target; the formal learning, device, and six-hour speed gates have not been demonstrated.
 
 [Open the private prototype](https://first-spark-jcschrod.vercel.app) · [Implementation status and limitations](docs/implementation-status.md)
 
@@ -17,7 +17,8 @@ The agreed hosting stack is Vercel and Neon. This prototype uses Next.js on Verc
 ## Core direction
 
 - **One agent per player:** a persistent identity with one active deployment.
-- **Real local training:** each new agent starts untrained; players improve its compact decision model in their phone's browser.
+- **Agent development:** allocate finite points among properties and sub-properties; earn more points and unlocks through gameplay; spend research to respec.
+- **Local learning:** the untrained starting model remains a requirement; the replacement for manual-example training needs a technical spike.
 - **Server world simulation:** live worlds, practice scenarios, candidate evaluations, and accelerated admin runs execute on the server. The browser renders results and provides controls and on-device training.
 - **Autonomous participation:** the deployed model runs on the backend, including while its player is away.
 - **An evolving world:** world developments come from AI responding to shared state and history.
@@ -28,12 +29,13 @@ The agreed hosting stack is Vercel and Neon. This prototype uses Next.js on Verc
 - **Administration and playtesting:** admins can manage AI world parameters and test the game in accelerated simulations to inspect behavior, progression, and balance over longer periods. Exact controls and achievable speeds remain to be validated.
 - **Graphics and interface:** simple, neutral graphics must scale with world complexity and unfamiliar inventions without a fixed artwork catalog; the mobile interface should feel like a native app.
 
-The setting, precise palette and perspective, economy, exact training interface, and competitive rules are still open within this direction.
+The setting, palette refinements, numerical property/economy balance, replacement learning method, and competitive rules remain open. The player interface is now property allocation.
 
 ## Documentation
 
 | Document | Contents |
 | --- | --- |
+| [Agent development](docs/agent-development.md) | Current property-allocation direction, sub-properties, point budgets, progression, respec, UI, and learning boundary |
 | [Implementation status](docs/implementation-status.md) | What the M0 prototype implements, checks performed, hosting boundaries, and next work |
 | [V1 behavior specification](docs/v1-specification.md) | Milestones, untrained agents, proposed gameplay rules, admin parameter catalog, and decision ownership |
 | [Acceptance matrix](docs/acceptance-matrix.md) | Learning gates, device tests, 100-agent speed benchmarks, and the technical-design sequence |
@@ -47,7 +49,7 @@ The setting, precise palette and perspective, economy, exact training interface,
 | [Prototype plan](docs/prototype-plan.md) | Staged experiments, evidence to collect, and gates before expanding scope |
 | [Decisions and open questions](docs/decisions.md) | Established direction, proposed choices, and unresolved product decisions |
 
-For technical-design preparation, start with the V1 behavior specification, UI and graphics specification, acceptance matrix, and decision record. The broader game design describes the longer-term direction; the prototype plan orders implementation and evidence gathering.
+For the revised player loop, start with [Agent development](docs/agent-development.md), which supersedes teaching-specific proposals. For technical-design preparation, also read the V1 behavior specification, UI and graphics specification, acceptance matrix, and decision record. The broader game design describes the longer-term direction; the prototype plan orders implementation and evidence gathering.
 
 The confirmed admin benchmark targets are 100x with fixed inputs and 10x with fresh world AI for 100 agents. These are targets, not measured performance. Other V1 numerical defaults are explicitly proposed and remain reviewable.
 

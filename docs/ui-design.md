@@ -4,7 +4,7 @@ Status: proposed design specification, 2026-12-02. This document replaces the ea
 
 ## 1. Intent and scope
 
-First Spark should feel like a quiet, responsive native app surrounding a living, understandable world. Players observe one autonomous agent, teach it, and see the consequences. Admins use the same world view to inspect and accelerate isolated server simulations.
+First Spark should feel like a quiet, responsive native app surrounding a living, understandable world. Players observe one autonomous agent, allocate its property points, and see the consequences. [Agent development](agent-development.md) supersedes the earlier teaching-screen proposal. Admins use the same world view to inspect and accelerate isolated server simulations.
 
 The confirmed requirements are simple graphics, readability as complexity grows, support for agents' inventions and future features, and a native app feel. The user rejected the cartoonish concept and asked for a simpler presentation that is not constrained by the existing graphical components. The visual system must accommodate unfamiliar objects without requiring a predetermined illustration for every object type.
 
@@ -12,8 +12,8 @@ The proposed baseline is an abstract, top-down 2D world with neutral surfaces, c
 
 | Scope | Design obligation |
 | --- | --- |
-| M0: learning proof | Server practice and evaluation views, an explicitly untrained agent, demonstrations, on-device training, comparison, and authorized server-run controls |
-| M1: shared loop | Live world, deployment, resources and upgrade, retained activity, replay-to-teaching, and isolated snapshot tests |
+| Revised prototype | Property/sub-property editor, honest capability previews, server-confirmed builds, isolated comparisons, and authorized simulation controls; local learning without examples remains a separate feasibility task |
+| M1: shared loop | Live agent, point/research progression, property unlocks, quoted respec, retained activity, and isolated snapshot tests |
 | M2: V1 pilot | AI parameter editing, development history, run comparisons, and 100-agent benchmark inspection |
 | Future construction and invention | Establish an extensible display contract now; introduce real gameplay only in the later prototype stages |
 
@@ -21,13 +21,13 @@ All world simulation runs on the server. The browser presents confirmed state, s
 
 ## 2. Information architecture and layout
 
-Use three stable, labeled player destinations. Each preserves its camera, selection, scroll position, and unfinished work when the player switches away. Train, Evaluate, and Use in world are actions inside screens.
+Use three stable, labeled player destinations. Each preserves its camera, selection, scroll position, and unfinished work when the player switches away. Compare builds, Apply points, and Respec are actions inside screens.
 
 | Destination | Primary content | Main actions |
 | --- | --- | --- |
-| World | Spatial view, agent status, object inspector, recent events | Find agent, inspect, review an event, enter practice from a permitted replay |
-| Teach | Practice scenario, demonstrations, saved examples, training and comparison | Demonstrate, train on device, evaluate, select a candidate |
-| Agent | Identity, active model, resources, capabilities, measured results, version history | Review a version, choose the available upgrade, open account/settings |
+| World | Spatial view, agent status, object inspector, recent events | Find agent, inspect, review an event, compare an eligible scenario |
+| Agent | Active build, point budget, properties and children, capability previews, build history | Allocate, compare builds, apply points, review a respec quote |
+| Progress | Earned points, research, unlock conditions, achievements, reward history | Inspect a reward or unlock, open newly available properties |
 
 Admin is a separate, role-authorized workspace reached from the account menu, with a persistent Return to game action. Its destinations are Runs, World settings, and History. It shares world rendering and inspection components with player views. Every privileged operation is authorized on the server; visibility of an Admin entry is not the security boundary.
 
@@ -45,7 +45,7 @@ Keep at least 360 px of world width before adding another persistent panel. On n
 
 Respect safe areas, browser viewport changes, portrait and landscape, and the on-screen keyboard. At 200% text size, switch to a simpler single-column composition where needed. Ordinary UI must reflow at 320 CSS px; the spatial map can pan within its own viewport. Sticky actions must not cover the focused field.
 
-Browser Back closes the current route/detail or returns to its parent without losing a lesson. Nonmodal inspectors leave the map interactive. Modal forms contain focus and restore it to the initiating control on dismissal. Do not stack modal sheets as a navigation system. Preserve a form draft when possible; ask about leaving only when unsaved work would actually be lost.
+Browser Back closes the current route/detail or returns to its parent without losing a build draft. Nonmodal inspectors leave the map interactive. Modal forms contain focus and restore it to the initiating control on dismissal. Do not stack modal sheets as a navigation system. Preserve a form draft when possible; ask about leaving only when unsaved work would actually be lost.
 
 ## 3. Player screens and flows
 
@@ -65,32 +65,31 @@ Organize additional fields as typed properties with units, groups, and disclosur
 
 Selection highlights both the object in the world and its row in the accessible object list. Selecting a part preserves a breadcrumb back to its assembly. Missing, removed, or expired objects retain an explanatory inspector instead of unexpectedly selecting something else.
 
-### Teach
+### Agent and build editor
 
-The opening state says Untrained and 0 examples, with a Start a lesson action. Give action explanations and task instructions without supplying hidden demonstrations or a task-solving policy.
+Replace the Teach workflow with an allocation screen. Show total earned, assigned, and available attribute points, plus a separate research balance. Keep the budget visible while expanding property rows. Each supported property has a plain-language effect, exact current/proposed values, and plus/minus controls or numeric entry. Children roll up into the parent's total without charging the same point twice. A chart is supplementary, not the sole input.
 
 | Step | Visible experience | Completion evidence |
 | --- | --- | --- |
-| Choose practice | Scenario goal and isolated Practice label | Server-created scenario is ready |
-| Demonstrate | Current permitted observation, legal action controls, last action result | Server accepts the action and returns an observation/action example |
-| Review examples | Saved count and inspect/remove controls | Examples are saved; pending saves remain distinguishable |
-| Train on this device | Progress if measurable, elapsed time, stop/resume control | A valid candidate checkpoint is saved locally |
-| Evaluate | Upload, validation, queued/running/result states | Server-produced outcomes identify the exact candidate and scenario set |
-| Compare and use | Candidate versus its untrained baseline and prior version | M0 selects a practice candidate; M1 activates the chosen live version at a server boundary |
+| Draft a build | Unspent points, unlocked properties, current and proposed effects | A resumable local draft; the active build remains identified |
+| Inspect trade-offs | Per-property effects and parent/child totals | No unexplained intelligence meter or inactive paid properties |
+| Compare builds | Same scenario, checkpoint, rules, and point entitlement | Measured server outcomes identify both build versions; test rewards stay isolated |
+| Apply new points | Available budget and resulting capabilities | Server-confirmed allocation followed by its effective turn |
+| Respec | Before/after allocations, moved points, exact quoted research cost, remaining balances | Atomic server payment/build record; pending until activation is confirmed |
 
-In practice, directional buttons and Gather, Deposit, Rest, and Wait reflect the V1 action vocabulary. An illegal action is unavailable with a reason; the UI must not replace a poor legal action with a strategic suggestion. There are no direct movement controls for the live agent.
+Draft edits and assigning unspent/new points are proposed to be free. Removing any committed leaf investment requires research, including redistribution between siblings. Previewing or canceling a draft costs nothing. An insufficient balance, stale quote, locked property, or incompatible carried load prevents commitment with a specific explanation.
 
-Present measured outcomes with denominators and context, for example Delivery success: 8/10 practice trials. This is sample copy, not a result. Show energy loss or recoveries when relevant. Avoid a fictional intelligence meter, invented thoughts, or an unexplained confidence score. Formal held-out acceptance scenarios remain separate from player-visible practice and correction.
+Distinguish Draft, Pending, and Active. Preserve drafts across navigation and offline interruption, then revalidate on reconnect. Local changes cannot spend currency or activate a build. Attribute changes affect future server turns and do not rewind history, refill energy, erase active recovery, or silently drop cargo.
 
-Use in world shows the candidate comparison and compatibility, then reports Pending activation until the server confirms the effective turn. Compatibility is required; V1 does not impose a minimum evaluation score. Switching model versions changes future decisions and preserves world progression. Local training interruptions resume from saved examples/checkpoints; offline training can use saved examples, while new practice and evaluation require a connection.
+There are no required demonstrations, saved action labels, directional teaching controls, or replay corrections. The initially untrained model and any internal learning status must be represented honestly; a stat increase is not evidence that weights were trained. Do not surface fake learning progress while the replacement method is unresolved.
 
-Replay corrections create a separate server practice scenario. Keep the original event intact and label alternative outcomes as practice. A retained replay or baseline that has expired must be identified as unavailable.
+### Progress
 
-### Agent
+Show earned-point grants and research transactions with their gameplay sources, next unlock conditions, and newly available property choices. Unlocking a choice does not silently allocate a point. Identity, point entitlement, unlocks, inventory, discoveries, and model history persist through respec.
 
-Prioritize identity, deployment state, current capabilities, resources, and measured task results. Version history distinguishes local draft, uploaded candidate, evaluated candidate, pending activation, active, and previous versions. Keep one active deployment visible throughout replacement.
+Only show usable investment controls when a supported simulation effect exists. Ingenuity's future invention effects and proposed perception/coordination branches must not look playable before their mechanics exist. The editor and inspector must accept new catalog properties without bespoke art or a fixed set of stat cards.
 
-The M1 upgrade screen shows the available cargo upgrade, cost, current capacity, resulting capacity, and server-confirmed purchase state. A broader research tree, additional currencies, and social galleries arrive only with their gameplay. Do not populate the initial UI with decorative feature placeholders.
+Keep account/settings and the separate authorized Admin entry available from the app shell. Technical model version history may remain available as a diagnostic, but manually supplying training examples is no longer the player loop.
 
 ## 4. Admin workspace
 
@@ -225,10 +224,10 @@ Do not intercept page scrolling or browser shortcuts outside the map's interacti
 
 | State | UI requirement |
 | --- | --- |
-| First load / empty | Stable shell, labeled loading state; distinguish no examples or events from a failed fetch |
+| First load / empty | Stable shell, labeled loading state; distinguish an unallocated build or empty event history from a failed fetch |
 | Command pending | Immediate acknowledgement of input, named operation, and prevention of accidental duplicate submission; world state changes only after confirmation |
 | Slow or disconnected | Keep the last confirmed view with last-update time and stale/reconnecting label; suspend controls requiring fresh state |
-| Training interrupted | Preserve saved examples and last valid checkpoint; offer resume/restart with a clear saved point |
+| Allocation interrupted | Preserve the saved draft and last server-confirmed build; revalidate points, unlocks, catalog, and quote on reconnect |
 | Server run active / paused / waiting | Reflect the server status and reason; a frozen picture does not imply that the server paused |
 | Rejected or failed | Explain what failed, retain valid input, and provide retry or correction; do not invent progress percentages |
 | Reconnected | Fetch actual state and pending-command outcomes before retrying; do not blindly repeat purchases or deployments |
@@ -240,7 +239,7 @@ Navigation and input feedback should be immediate even when the result waits for
 
 Target WCAG 2.2 AA in implementation. Require 4.5:1 contrast for normal text and 3:1 for large text and meaningful non-text controls/graphics. Support 200% text resizing, visible unobscured focus, keyboard operation, and text alternatives. The 48 CSS px touch baseline is a project proposal, not WCAG's stated minimum.
 
-Provide a semantic object list and property inspector alongside the spatial renderer. A screen-reader user must be able to find their agent, inspect permitted state, teach, compare results, and operate available run controls. Announce meaningful status changes without reading every simulation turn. Pair color with text or shape; honor reduced motion. Verify both themes, zoom, focus order, and VoiceOver/TalkBack on reference devices. This specification and a palette calculation alone do not establish conformance.
+Provide a semantic object list and property inspector alongside the spatial renderer. A screen-reader user must be able to find their agent, inspect permitted state, allocate points, review a respec, compare results, and operate available run controls. Announce meaningful status changes without reading every simulation turn. Pair color with text or shape; honor reduced motion. Verify both themes, zoom, focus order, and VoiceOver/TalkBack on reference devices. This specification and a palette calculation alone do not establish conformance.
 
 ## 8. Performance and validation
 
@@ -254,7 +253,7 @@ Client frame rate and input response are separate from server simulation through
 
 R1 and R2 are display fixtures, explicitly labeled Synthetic display test. They do not prove agent invention, imply these mechanics exist in V1, or change the server benchmark workload. Their full data contains 200/2,000 parts and 200/2,000 connections respectively; actual drawn detail depends on the view. Include branched, cyclic, overlapping, and unfamiliar shapes, not just repeated familiar machines.
 
-After warm-up, record three 60-second pan/zoom/selection traces per fixture in both themes on each device. Report frame intervals, input-to-feedback, drawn object/label counts, memory where measurable, loading delays, and selection failures. Repeat R0 interaction while the A04 training workload is active; maintain A04's p95 input-to-feedback ceiling of 200 ms and report frame performance separately. Freeze fixture versions and numeric geometry/text/nesting limits before measurement.
+After warm-up, record three 60-second pan/zoom/selection traces per fixture in both themes on each device. Report frame intervals, input-to-feedback, drawn object/label counts, memory where measurable, loading delays, and selection failures. Repeat R0 interaction while any supported replacement local-learning workload is active; retain the proposed p95 input-to-feedback ceiling of 200 ms, using a revised workload manifest in place of superseded A04. Report frame performance separately. Freeze fixture versions and numeric geometry/text/nesting limits before measurement.
 
 The attached admin viewer follows the existing proposed progress target: refresh committed progress at least once per wall-clock second during execution, with p95 viewer delay at most two seconds. Keep that measure separate from smooth camera rendering. There are no measured graphics or server-speed results yet.
 
@@ -264,10 +263,10 @@ All checks are **not run**. UI01–UI08 form A18; UI09–UI12 form A19 in the [a
 
 | ID | Check | Acceptance evidence |
 | --- | --- | --- |
-| UI01 | Navigation continuity | Switching destinations and using Back restores camera, selection, saved lesson, and scroll; Admin returns to player context |
+| UI01 | Navigation continuity | Switching destinations and using Back restores camera, selection, saved build draft, and scroll; Admin returns to player context |
 | UI02 | Adaptive layout | At 320, 390, 768, and 1,280 CSS px, portrait/landscape and 200% text, controls remain reachable and focused content is unobscured |
 | UI03 | Inspection and modes | Users find their agent, inspect a permitted object, identify live/practice/replay/test, and understand what a pause control affects |
-| UI04 | Teaching truth | An untrained start, server demonstrations, local training, server evaluation, comparison, and pending/confirmed activation are distinguishable; no live manual steering |
+| UI04 | Allocation and activation truth | Players distinguish earned/unspent points, parent/child totals, draft/active builds, actual capability effects, respec cost, and pending/confirmed activation; no demonstration workflow or fake learning claims |
 | UI05 | Admin workflow | Run and configuration controls address the selected server scope; modes, requested/achieved pace, failure reasons, and comparison provenance remain visible |
 | UI06 | Recovery | Delayed, failed, duplicate, reordered, and disconnected responses preserve saved work and cannot falsely complete or misapply an action |
 | UI07 | Privacy | Player and admin views expose only authorized fields, geometry, search results, and actions, including after a role/session change |
@@ -277,15 +276,15 @@ All checks are **not run**. UI01–UI08 form A18; UI09–UI12 form A19 in the [a
 | UI11 | Visual fidelity | Zoom and detail changes preserve identity, footprint, real joints, observed state, and selected-part context; missing motion data never produces a fictional mechanism |
 | UI12 | Rendering budget | R0–R2 results meet the stated device targets or trigger an explicit baseline revision before expanding scope; record failures and actual detail levels |
 
-Engineering owns implementation evidence; the playtest lead owns comprehension observations; the product owner reviews visual direction and changes to targets. UI03/UI04 should be observed during A06's existing five-person teaching pilot, rather than treated as claims from internal review alone.
+Engineering owns implementation evidence; the playtest lead owns comprehension observations; the product owner reviews visual direction and changes to targets. UI03/UI04 should be observed during A06's proposed five-person allocation pilot, rather than treated as claims from internal review alone.
 
 ## 9. Design handoff and remaining choices
 
-The next design artifacts are a compact World view with agent and unfamiliar-object inspectors, the Teach sequence including its empty/error states, an Agent/version comparison view, and an expanded admin run/settings/comparison view. Include light/dark states, selection at three detail levels, and the same object on phone and desktop.
+The next design artifacts are a compact World view with agent and unfamiliar-object inspectors, the Agent allocation/respec sequence including empty/error states, a Progress/unlock view and matched build comparison, and an expanded admin run/settings/comparison view. Include light/dark states, selection at three detail levels, and the same object on phone and desktop.
 
 Technical design should specify the versioned visual envelope and privacy filters, trusted adapter registration, numeric complexity budgets, hit testing and semantic object access, state/update reconciliation, and renderer choice. Evaluate Canvas, SVG, WebGL, or a combination against R0–R2 and accessibility; this document does not select a library. Keep model-training work from blocking interaction.
 
-Product review can refine palette, perspective, navigation, and interaction sizing against this baseline. Construction semantics, new physical rules, discovery credit, and a broader research UI remain tied to their later gameplay stages. Technical design can proceed now with these documented assumptions; no further product decision is required merely to begin it.
+Product review can refine palette, perspective, navigation, and interaction sizing against this baseline. Construction semantics, new physical rules, discovery credit, and a broader research UI remain tied to their later gameplay stages. Attribute UI and accounting design can proceed from the confirmed allocation direction. Freeze effect/reward/pricing values before balance implementation, and resolve the replacement learning method before implementing a new trainer.
 
 ## References
 

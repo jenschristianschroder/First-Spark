@@ -1,5 +1,7 @@
 # M0 implementation status
 
+**New design, not yet implemented:** the user has replaced demonstrations/corrections with RPG-style property allocation. Finite attribute points, progression unlocks, configurable children, and research-funded respec are specified in [Agent development](agent-development.md). The live app still exposes the earlier teaching workflow described below. A replacement local-learning method also remains unresolved; allocation alone is not model training.
+
 Updated 2026-12-02. This is a working prototype, not a declaration that the M0 acceptance gates or the V1 design are complete.
 
 ## Implemented experience
@@ -44,7 +46,7 @@ The protected Vercel preview passed database readiness, synthetic verified-admin
 | Area | Current boundary | Next work |
 | --- | --- | --- |
 | Background execution | Explicit four-minute sessions with retained state and manual resume | Durable scheduled work with recovery and full disconnected-duration tests |
-| Learning | Real local supervised training and ten-scenario practice feedback | Formal held-out improvement, regression, device time/memory, and usability gates |
+| Player development | Earlier demonstration-based trainer remains live | Replace with property allocation, earned-point/research ledgers, unlocks, and respec; prove a replacement local-learning method without player examples |
 | Accounts and deployment | One conceptual agent per account; isolated practice/test copies and selected practice policy | M1 persistent shared region, one live deployment, economic transactions, and backups |
 | World AI | OpenAI integration, bounded resource/hazard operations, admin configuration, audit, and failure/spend handling in isolated tests | Recorded replay controls, durable jobs, shared-world behavior, provider budget integration, repeated comparisons, and full M2 gate |
 | Invention | Generic renderer and labeled synthetic geometry | Actual construction and invention gameplay in later stages |

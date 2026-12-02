@@ -6,10 +6,10 @@ Status: proposed architecture, updated 2026-12-02. The M0 implementation runs on
 
 | Component | Proposed responsibility |
 | --- | --- |
-| Mobile web app / PWA | Training interaction, world rendering, spectating, replays, research, and account UI |
-| Local training worker | Compact-model optimization from captured examples and resumable training/model checkpoints |
+| Mobile web app / PWA | Property allocation drafts, capability previews, world viewing, progression, quoted respec, and account UI |
+| Local training worker | Replacement learning without player demonstrations remains to be designed and validated; keep model/optimizer checkpoints separate from attribute builds |
 | Admin console and APIs | Authorized world configuration, activation history, simulation controls, and run comparisons |
-| Vercel application | Authenticated APIs, teaching commands, model upload validation, practice/evaluation requests, deployment, and delivery of world views |
+| Vercel application | Authenticated allocation/respec commands, reward/unlock validation, model upload validation, server comparisons, activation, and world views |
 | Vercel simulation jobs | Server execution of all live worlds, isolated practice/evaluation worlds, and accelerated admin runs, including policy inference, action resolution, and outcomes |
 | OpenAI world-manager jobs | Request structured OpenAI proposals from state and history; the server validates and atomically commits permitted developments |
 | Neon Postgres | Persistent identities, model metadata, deployments, world state, progression, and event accounting |
@@ -20,7 +20,7 @@ M0 uses Next.js, Neon Auth, pooled Postgres connections, a small JavaScript neur
 
 ```mermaid
 flowchart TD
-    Phone["Phone web app and local trainer"] -->|"Teaching commands and model weights"| API["Vercel application"]
+    Phone["Phone web app and local trainer"] -->|"Build requests and model weights"| API["Vercel application"]
     API -->|"World views and replays"| Phone
     API <-->|"Read and validate writes"| DB["Neon state and history"]
     API -->|"Authorized run requests"| Jobs["Scheduled and queued work"]
@@ -41,19 +41,17 @@ Use trusted versioned adapters for new presentation needs, including overlays, i
 
 Choose rendering technology, transport, compatibility rules, and numeric budgets during technical design against UI09–UI12 and the synthetic R0–R2 visual fixtures. On-device training must not block navigation and input feedback. Camera animation, update sampling, and reduced visual detail remain independent of authoritative server time.
 
-## Training on the device
+## Attributes and local learning
 
-Every new agent starts with untrained weights and no example data. The V1 working baseline is a compact reactive policy mapping the specified current observations to action choices. Demonstrations and replay corrections are the proposed training method, with varied practice scenarios and a held-out evaluation set. These are explicit prototype assumptions; exact model architecture and algorithms are technical-design choices.
+[Agent development](agent-development.md) replaces manual demonstration/correction as the intended player interaction. A build is a versioned allocation of server-earned points; it is not a model checkpoint. Keep catalog definitions, point entitlement, research, unlocks, current/pending build revisions, and activation turns separate from weights, experience, optimizer state, and model versions.
 
-Evaluate TensorFlow.js as a browser-training candidate. Test CPU and accelerated execution paths on target devices; worker/backend compatibility, memory usage, heat, and battery impact must be measured. Do not assume a particular GPU API is available on every phone.
+The browser edits resumable allocation drafts and previews declared effects. The server validates point conservation, leaf/parent accounting, supported effects, unlocks, caps, ownership, and current revision. A respec command atomically spends its quoted research amount, commits the build and receipt, and schedules the activation boundary. Idempotent retries cannot deduct research twice; stale or invalid commands spend nothing. Reward grants have unique server event identities. Practice/admin ledgers never fund the live agent.
 
-The interface should remain responsive during training. Save model and training checkpoints locally and define an authenticated backup strategy for valuable progress. Local browser storage alone is not a permanent account record.
+Retain the initially untrained model requirement. The earlier supervised trainer requires player-provided examples and is now a legacy implementation. Learning from permitted server-generated experience is a candidate replacement, not an implemented or proven method. Specify its objective, experience generation, policy conditioning on properties, observation normalization, device budgets, and evaluation protocol before claiming a local-learning result. Attribute configuration alone does not optimize weights.
 
-Training must survive interruption by resuming from a checkpoint. Do not rely on sustained background execution after the page is hidden or the phone locks. The deployed agent runs on the backend regardless of the browser session.
+Any replacement local trainer must remain interruptible and responsive, with resumable checkpoints. Do not rely on background browser execution after a phone locks. All simulated experience and gameplay evaluation still execute on the server; browser training is numerical model computation. A skilled fallback or OpenAI choosing agent actions would change the existing agent contract and must not be introduced silently.
 
-Teaching uses an isolated server practice world: the browser sends a chosen action, and the server supplies the corresponding observation, action result, and trace. The browser stores permitted examples and optimizes model weights locally. Upload and validate each candidate, then evaluate its gameplay on server-run scenarios and return measured outcomes to the browser. Browser forward passes used in training or numerical parity checks are model computation, not world simulation.
-
-M0 therefore includes minimal authenticated test access, server-side authorization of run controls, candidate-weight validation, isolated run state, bounded server workers, and retained run results/checkpoints. M1 extends this foundation to durable player accounts, live deployments, shared-world persistence, and longer history. Existing examples may be trained on while offline; new simulated observations, practice actions, and evaluations require the server.
+A build activation changes authorized future capabilities; it preserves model history and current world state under explicit compatibility rules. Compare builds using a fixed policy/checkpoint and matched scenarios to isolate attribute effects; measure policy learning separately. Record both build and model versions in observations, runs, outcomes, and replays.
 
 ## Versioned model contract
 
@@ -99,7 +97,7 @@ Separate logical simulation time from wall-clock scheduling from the first proto
 
 Configuration is versioned, validated, and activated at a turn boundary through server-authorized admin APIs. Record the administrator, before/after values, and effective turn. Include the active configuration version in turns and world-AI proposals. Restore older settings by activating a new version referencing them; committed history remains intact.
 
-The proposed first runner creates isolated worlds from consistent snapshots. Scope state, deployments, events, jobs, and reward ledgers to a world or run identifier, with access checks that prevent test workers from writing live records. Each snapshot retains the rules, configuration, agent/model versions, logical clock, and pending work needed to resume. One live deployment per player remains the rule; simulation copies are scoped to their test run.
+The proposed first runner creates isolated worlds from consistent snapshots. Scope state, deployments, events, jobs, and reward ledgers to a world or run identifier, with access checks that prevent test workers from writing live records. Each snapshot retains the rules, configuration, agent/model/build/catalog versions, point entitlement, research, unlocks, reward identities, logical clock, and pending work needed to resume. One live deployment per player remains the rule; simulation copies are scoped to their test run.
 
 Schedule gameplay intervals, including world-AI evaluations, in logical time. Enforce operating budgets and request limits in wall-clock time. Fresh-AI runs wait or pause when required generation cannot keep pace; they must not silently reduce AI cadence. Recorded-proposal and fixed-scenario modes are explicitly labeled alternatives with different evidence limits. Persist generated inputs and resolved outcomes because a random seed alone does not guarantee reproducible external AI generation.
 
@@ -113,6 +111,8 @@ These are conceptual entities, not a finished SQL schema.
 | --- | --- |
 | Players and agents | Account ownership, the single agent's identity, and current progression |
 | Model versions and deployments | Immutable policies, compatibility, and the active-version history |
+| Property catalog and builds | Versioned effects, parents/children, limits, active/pending allocations, and effective turns |
+| Attribute grants and research ledger | Unique earned-point events, research balance, respec quotes/receipts, and idempotent spending |
 | Regions and turns | Authoritative state version, logical time, and work coordination |
 | World entities and components | Positions, properties, ownership, structure assemblies, and connections |
 | Development proposals | Generated changes, preconditions, validation, and acceptance status |

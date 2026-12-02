@@ -4,9 +4,9 @@ Status: concept design with V1 baseline, updated 2026-12-02. See [decisions and 
 
 ## Player promise
 
-Train one small intelligence, give it opportunities, and watch it develop a place in a world shared with other players' agents.
+Develop one autonomous agent, choose its capabilities, and watch it find a place in a world shared with other players' agents.
 
-The central satisfaction is recognizing the effect of your teaching: an agent avoids a previous mistake, cooperates successfully, completes a difficult job, or discovers a useful construction. The world provides new circumstances in which those learned behaviors matter.
+The central satisfaction is recognizing the consequences of a chosen specialization: an agent carries more, sustains longer work, survives difficult conditions, cooperates, or eventually invents something useful. [Agent development](agent-development.md) defines the current property-allocation direction, replacing player demonstrations and corrections.
 
 The setting is undecided. References to robots, settlements, charging, rivers, or workshops are illustrative, not commitments to a particular fiction. Simple graphics that support growing complexity and agents' inventions, with a native-feeling interface, are established direction. The [UI design](ui-design.md) proposes the presentation and navigation details.
 
@@ -14,7 +14,7 @@ The setting is undecided. References to robots, settlements, charging, rivers, o
 
 Each player has one agent with a continuing identity, progression, inventory, and history. The proposed deployment rule permits one active model version for that agent at a time.
 
-Every new player agent starts untrained: new model weights and no teaching examples or pretrained strategy. The engine provides action meanings and legal-action checks, while the player teaches useful action selection. V1 initially proposes a reactive policy; persistent recurrent memory is deferred.
+Every new player agent starts untrained: new model weights and no teaching examples or pretrained strategy. The engine provides action meanings and legal-action checks. Players configure properties instead of teaching individual decisions; the replacement local-learning method remains to be demonstrated. V1 initially proposes a reactive policy; persistent recurrent memory is deferred.
 
 Players may keep earlier model checkpoints and train a candidate version while the current version remains deployed. These are versions of the same agent's behavior. Training simulations do not produce additional live agents or world income.
 
@@ -24,65 +24,42 @@ Structures can supply storage, shelter, and machinery. Additional independently 
 
 ## Proposed play loop
 
-1. **Observe:** inspect live activity, earnings, discoveries, and selected replays.
-2. **Teach:** demonstrate a behavior or correct a decision in an isolated practice world running on the server.
-3. **Practice:** train a candidate model on the device, upload its weights, and evaluate it on varied server-run scenarios.
-4. **Deploy:** publish the candidate as the agent's active model.
-5. **Participate:** the agent acts alongside other players' agents while the shared world evolves.
-6. **Progress:** use earned resources and research to unlock new capabilities and teaching opportunities.
+1. **Configure:** allocate available points among unlocked properties and their children.
+2. **Compare:** inspect concrete capability changes and optionally compare builds in isolated server scenarios.
+3. **Activate:** commit a build at a recorded server turn boundary.
+4. **Observe:** watch the autonomous agent and inspect meaningful outcomes.
+5. **Progress:** earn attribute points, research, and new property choices through gameplay.
+6. **Respec:** spend research to redistribute committed investments when changing specialization.
 
-The sequence describes a player's interaction with the game. It does not prescribe a sequence of world events.
+The sequence describes player choices, not a programmed chronology of world events.
 
-## Training as the controls
+## Property allocation as the controls
 
-The V1 working method uses demonstrations and corrections; interface usability remains a prototype question. The proposal combines:
+The player configures capabilities using a finite attribute-point budget. Ingenuity, power, stamina, and resilience are initial examples; perception and coordination are proposed additions when their mechanics exist. Configurable children divide a parent's investment without spending each point twice. The canonical [agent-development specification](agent-development.md) defines proposed effects, accounting, respec, and extension rules.
 
-- **Demonstrations:** send actions to an agent in a server-hosted practice world to obtain observation/action examples.
-- **Replay corrections:** select a past decision and demonstrate an alternative in a separate scenario reconstructed on the server.
-- **Varied practice:** train locally on collected examples and evaluate the resulting policy in server simulations with different layouts, resource distributions, and other-agent behaviors.
-- **Version comparison:** compare a candidate with the deployed policy before publishing it.
+Property edits are local drafts until the server validates and activates them. They are not demonstrations, direct steering, neural-network weights, or proof that learning occurred. The old supervised trainer depends on player examples; retaining an initially untrained local model requires a new learning method and evidence.
 
-Correcting a replay creates training material; it does not change the recorded event. Outcomes from practice are hypothetical and should be labeled accordingly.
-
-All world simulation runs on the server, including practice and admin testing. The browser supplies controls, renders server-confirmed activity, and trains the model. Offline model training can use saved examples, but producing new simulated experience requires a server connection.
-
-Start with short, interruptible sessions and save checkpoints. Ordinary phones, interrupted sessions, and limited battery are part of the target experience. Training time, model size, and useful learning within that budget remain unmeasured.
-
-More advanced reward configuration, preference comparisons, and autonomous experimentation are candidates for later work. Their effectiveness and accessibility are not yet established.
+All world simulation, including comparison and admin tests, remains on the server. Browser responsiveness and resumable local learning remain requirements for any replacement trainer. There is no live directional-control or replay-correction workflow in the revised player design.
 
 ## Progression and research
 
-Research unlocks capabilities; training determines how the agent uses them. Proposed examples are:
+Gameplay grants a finite supply of attribute points and unlocks additional properties or children. Unlocking a choice does not automatically fund it. Assigned plus unspent points equals the initial grant plus verified earned grants. Research points pay for respec; assigning newly earned points is proposed to be free.
 
-| Branch | Capability progression | New teaching opportunity |
-| --- | --- | --- |
-| Perception | Resource recognition, hazard sensing, terrain information | Identify opportunities and interpret danger |
-| Memory | Recent observations, remembered places, route information | Revisit useful locations and avoid repeated mistakes |
-| Tools | Carrying, specialized equipment, construction | Choose tasks and use equipment effectively |
-| Communication | Read signals, send signals, share observations | Ask for help and respond to other agents |
-| Experimentation | Join materials, connect components, measure results | Discover and reproduce useful arrangements |
+A respec changes the distribution while preserving identity, earned point entitlement, unlocks, inventory, and history. Show a server-quoted research cost and before/after capabilities; commit payment and build activation atomically. Proposed earning sources, pricing, caps, and protections for temporary energy/cargo conditions are in [Agent development](agent-development.md).
 
-These are example branches, not a finalized tree. Research dependencies, costs, level requirements, specialization limits, and respec rules are open.
-
-Capability access must be reflected in the agent's actual observations and permitted actions. A locked sensor should not silently supply information to the model. New capabilities should come with practice opportunities and checks for regression in existing skills.
+Research unlocking capabilities may still be explored later, but its confirmed purpose here is paying for reconfiguration. Capability access must change actual supported observations/actions, and unsupported properties must not appear as effective investments.
 
 ## Rewards and economy
 
-The original direction allows income from activity to support progression. The starting proposal distinguishes:
-
-| Reward | Example source | Example use |
+| Balance | Purpose | Status |
 | --- | --- | --- |
-| Materials or credits | Deliveries, production, completed work | Construction, equipment, maintenance |
-| Research knowledge | Discoveries and demonstrated challenges | Capability research |
-| Trainer XP | Learning milestones and achievements | Levels, regions, training tools |
+| Attribute points | Invest in properties and sub-properties | Confirmed; starting total and award schedule open |
+| Research points | Pay for redistribution of committed property points | Confirmed; exact earning and respec prices open |
+| Materials or credits | Possible construction, equipment, and maintenance economy | Proposed; keep separate from attribute entitlement |
 
-These currencies and their exchange rules are not decided. Training credits remain an option, but counts of training iterations performed on a player's device cannot be treated as a trustworthy competitive limit. Server-run evaluations or other server-delivered services are possible uses for such credits.
+Candidate sources include levels, first-time challenges, useful work, and verified discoveries. Award live progress once from server outcomes; practice/admin results, replayed requests, and local training counters cannot award live points. The former 20-credit cargo upgrade is superseded as the progression baseline by property allocation; existing delivery rules remain simulation fixtures until explicitly revised.
 
-For the V1 pilot only, the proposed minimum is one credit per deposited resource unit and one player-selected cargo-capacity upgrade. The V1 specification supplies the initial costs and recovery rules; the broader currency and research designs remain open. Admin simulations must label whether player purchases and model deployments are absent, recorded, or performed manually.
-
-Basic practice should be generous enough to encourage experimentation. Rewards should recognize measured useful outcomes, with accounting that prevents duplicate payouts. Construction counts or novel names alone are weak evidence of value.
-
-Currency sources, sinks, upkeep, offline earning limits, and protections against self-dealing require economy design. Real-money trading and monetization have not been selected.
+Keep access to research achievable for a weak build so experimentation does not permanently trap the player. Economy inflation, contribution credit, recurring rewards, and numerical balance need testing. Monetization remains undecided.
 
 ## Multiplayer and structures
 
@@ -111,7 +88,7 @@ Basic observation and agent inspection are part of the V1 working baseline, with
 
 Inspection should show observable facts: energy, inventory, perceived objects, available actions, and the selected action. Optional model diagnostics can show measured action scores or probabilities where the model supports them. Do not present an invented inner monologue as the model's actual reasoning.
 
-The player can save a moment as a training scenario and teach an alternative. Pausing pauses playback or practice; the shared world continues. Live viewing should disclose meaningful delay and reflect confirmed simulation state.
+The player can inspect a moment, revise a build draft, and compare an alternative in an isolated server scenario. Pausing pauses playback or practice; the shared world continues. Live viewing should disclose meaningful delay and reflect confirmed simulation state.
 
 Invented structures should be rendered from their recorded geometry, components, connections, and states. Generic visual descriptions and property inspection must support unfamiliar object kinds without requiring unique artwork or limiting inventions to the initial graphical components.
 
@@ -121,6 +98,6 @@ Watching other players is a possible social feature, subject to visibility, priv
 
 ## What makes the design work
 
-The prototype must demonstrate understandable improvement, useful variation between agents, and opportunities for cooperation. The player should have enough information to teach without needing to understand machine learning internals.
+The prototype must demonstrate understandable improvement, useful variation between agents, and opportunities for cooperation. The player should understand the trade-offs of a build and its observed consequences without manipulating machine-learning internals.
 
 An evolving world needs periods of stability and signals of major change so learned behavior remains useful. Exact pacing and the balance between calm work, discovery, and disruption must be established through playtests.
