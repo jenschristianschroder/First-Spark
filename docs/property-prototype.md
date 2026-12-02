@@ -10,13 +10,14 @@ The first build and additions from unspent points cost no research. Removing any
 
 | Property | Sub-property | Effect per point | Cap | Unlock |
 | --- | --- | --- | --- | --- |
+| Cognition | Comprehension | +24 briefing characters; extra condition per 3 points and objective per 5, subject to caps | 10 | Start |
 | Power | Carrying strength | +1 cargo capacity; base 3 | 10 | Start |
 | Stamina | Energy reserve | +10 max energy; base 100 | 10 | Start |
 | Stamina | Energy efficiency | −0.05 energy per move, gather, or deposit; base 1 | 10 | 60 server decisions |
 | Resilience | Hazard tolerance | −1 hazard entry energy, minimum 0 | 10 | Start |
 | Resilience | Recovery rate | −1 recovery turn; base 10, minimum 2 | 8 | 150 server decisions |
 
-Ingenuity is shown as future work with no investment control. Experimentation, inventions, perception, and cooperation need real simulator mechanics before becoming spendable properties. Properties never select an action or install a trained policy.
+Ingenuity is shown as future work with no investment control. Experimentation, inventions, perception, and cooperation need real simulator mechanics before becoming spendable properties. Properties never select an action or install a trained policy. Reducing comprehension is blocked while an active/pending briefing exceeds the proposed capacity.
 
 ## Progress and research
 
@@ -45,7 +46,7 @@ Milestones pay once per world. Every 100 server decisions adds **5 research**, i
 
 At the next server turn, pending allocation, capacity, energy clamp, build revision, and activation receipt are persisted together with the turn. Edits require a paused world, including while a world-AI job is in flight. The normal revision and lease checks arbitrate pause/start/build races.
 
-Rules use `spark-grid-v2`; catalog uses `spark-properties-v1`. A mismatched catalog is rejected rather than silently rebalanced. Existing runs without development retain their original capability behavior. The prototype retains at most 1,000 build receipts per world; a future persistent world needs a normalized ledger, retention, migration/refund tooling, and long-run load validation.
+Rules use `spark-grid-v3`; catalog uses `spark-properties-v2`. V1 allocations and receipts migrate additively with zero comprehension, preserving balances. Migrated worlds pause for a briefing; unknown catalogs are rejected. Existing runs without development retain their original capability behavior. The prototype retains at most 1,000 build receipts per world; a future persistent world needs a normalized ledger, retention, migration/refund tooling, and long-run load validation.
 
 ## Admin testing and OpenAI
 
@@ -55,7 +56,7 @@ OpenAI remains the server world manager. Its version-2 snapshot includes dedupli
 
 ## Learning boundary
 
-The demonstration UI, correction forks, and player model-upload/evaluation routes are retired. The old math and engine fixtures remain for regression/history. New agents still start untrained. **This slice does not implement a replacement learning algorithm.** Existing neural weights decide actions without further training; the UI says this explicitly. Property upgrades have measured physical effects and do not imply learned behavior. Untrained policies can wait, repeat ineffective actions, or fail to deliver resources.
+The demonstration UI, correction forks, and legacy model-upload/evaluation routes remain retired. The [briefing revision](agent-briefings.md) adds a zero-initialized Q policy, genuine Worker training from server experience, and policy adoption without live rewards. Existing neural artifacts remain archived. Properties change capabilities and instruction capacity; they do not grant trained behavior. OpenAI can interpret instructions but does not select agent actions.
 
 ## Verification
 

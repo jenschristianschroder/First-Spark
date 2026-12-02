@@ -4,11 +4,11 @@
 
 First Spark is a proposed persistent multiplayer game in which each player develops one autonomous agent through property allocation and watches it explore, cooperate, build, and invent in a shared world. A separate OpenAI world manager develops the environment in response to what happens there.
 
-Players shape their agent by allocating a limited pool of RPG-style property points. Gameplay earns more points and unlocks properties; research points pay for respec. Property allocation replaces the earlier demonstration-and-correction interface. The agent acts autonomously; how the initially untrained local model learns without demonstrations is a separate unresolved design task.
+Players shape their agent by allocating a limited pool of RPG-style property points. Gameplay earns more points and unlocks properties; research points pay for respec. Property allocation replaces the earlier demonstration-and-correction interface. The agent acts autonomously; players now review pre-deployment briefings and practice with an initially empty goal-conditioned policy. All world experience is generated on the server; a browser Worker learns the action values.
 
 ## Project status
 
-**Property allocation prototype implemented.** Players configure an untrained agent with a shared point budget, earn progression rewards and property unlocks, and spend research to respec. World/Agent/Progress replaces demonstrations. Server comparisons and admin copies preserve the player’s progression. See [implemented mechanics and provisional balance](docs/property-prototype.md). Autonomous learning without demonstrations and invention mechanics remain future work; properties currently change physical capabilities.
+**Properties, briefings, and isolated learning implemented.** Players configure an untrained agent with a shared point budget, earn progression rewards and property unlocks, and spend research to respec. World/Agent/Progress replaces demonstrations. Server comparisons and admin copies preserve the player’s progression. See [implemented mechanics and provisional balance](docs/property-prototype.md). The [briefing prototype](docs/agent-briefings.md) adds progression-based instruction capacity, OpenAI interpretation, genuine on-device Q-learning, and bounded stall handling. General learning, invention, and reference-device acceptance remain unproven.
 
 [Open the private prototype](https://first-spark-jcschrod.vercel.app) · [Implementation status and limitations](docs/implementation-status.md)
 
@@ -18,7 +18,7 @@ The agreed hosting stack is Vercel and Neon. This prototype uses Next.js on Verc
 
 - **One agent per player:** a persistent identity with one active deployment.
 - **Agent development:** allocate finite points among properties and sub-properties; earn more points and unlocks through gameplay; spend research to respec.
-- **Local learning:** the untrained starting model remains a requirement; the replacement for manual-example training needs a technical spike.
+- **Local learning:** an empty goal policy learns from server practice in a browser Worker; verified checkpoints can be adopted while paused.
 - **Server world simulation:** live worlds, practice scenarios, candidate evaluations, and accelerated admin runs execute on the server. The browser renders results and provides controls and on-device training.
 - **Autonomous participation:** the deployed model runs on the backend, including while its player is away.
 - **An evolving world:** world developments come from AI responding to shared state and history.
@@ -29,12 +29,13 @@ The agreed hosting stack is Vercel and Neon. This prototype uses Next.js on Verc
 - **Administration and playtesting:** admins can manage AI world parameters and test the game in accelerated simulations to inspect behavior, progression, and balance over longer periods. Exact controls and achievable speeds remain to be validated.
 - **Graphics and interface:** simple, neutral graphics must scale with world complexity and unfamiliar inventions without a fixed artwork catalog; the mobile interface should feel like a native app.
 
-The setting, palette refinements, numerical property/economy balance, replacement learning method, and competitive rules remain open. The player interface is now property allocation.
+The setting, palette refinements, numerical property/economy balance, broader learning generalization, and competitive rules remain open. The player interface is now property allocation.
 
 ## Documentation
 
 | Document | Contents |
 | --- | --- |
+| [Agent briefings and learning](docs/agent-briefings.md) | Implemented instruction capacity, supported language, practice flow, learning boundaries, migration, and evidence |
 | [Agent development](docs/agent-development.md) | Current property-allocation direction, sub-properties, point budgets, progression, respec, UI, and learning boundary |
 | [Implementation status](docs/implementation-status.md) | What the M0 prototype implements, checks performed, hosting boundaries, and next work |
 | [V1 behavior specification](docs/v1-specification.md) | Milestones, untrained agents, proposed gameplay rules, admin parameter catalog, and decision ownership |

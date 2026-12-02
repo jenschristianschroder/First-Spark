@@ -1,3 +1,4 @@
+import {interpretBriefing} from '@/game/briefing-provider';
 import { after } from 'next/server';
 import { auth } from '@/lib/auth/server';
 import { getStore } from '@/db';
@@ -11,7 +12,7 @@ async function handle(request: Request) {
     const { data: session } = await auth.getSession();
     return gameApi(request, {
       DB: getStore(),
-      generateWorldAI,worldAiAvailability,
+      generateWorldAI,worldAiAvailability,interpretBriefing,
       user: session?.user ?? null,
       FIRST_SPARK_ADMIN_EMAILS: process.env.FIRST_SPARK_ADMIN_EMAILS,
     }, { waitUntil: promise => after(() => promise) });

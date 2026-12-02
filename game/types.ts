@@ -1,12 +1,13 @@
+import type {AgentInstructions,BriefingAudit,PracticeState} from './briefing.ts';
 import type {Development} from './development.ts';
 export type Model = { architecture: string; seed: number; epochs: number; examples: number; w1:number[]; b1:number[]; w2:number[]; b2:number[] };
 export type Config = { hazardCost:number; regeneration:number };
-export type Agent = { id:string; x:number; y:number; energy:number; cargo:number; capacity:number; recovery:number; delivered:number; recoveries:number; lastAction:number|null; development?:Development };
+export type Agent = { id:string; x:number; y:number; energy:number; cargo:number; capacity:number; recovery:number; delivered:number; recoveries:number; lastAction:number|null; development?:Development; instructions?:AgentInstructions };
 export type Resource = { id:string; x:number; y:number; stock:number };
 export type GameEvent = { id:string; turn:number; text:string; kind:'action'|'delivery'|'recovery'|'system'|'progress'; agentId?:string };
 export type AiConfig = { enabled:boolean; model:'gpt-6-luna'|'gpt-5.4-mini'; direction:'balanced'|'exploration'|'cooperation'; interval:number; allowance:number; resourceDelta:number; patchSize:number; coverage:number; duration:number; timeoutSeconds:number; maxRequests:number; budgetUsd:number };
 export type AiState = { config:AiConfig; nextTurn:number; requests:number; chargedUsd:number; pending:string|null; last:{id:string;turn:number;status:string;explanation:string;model:string;costUsd:number|null;elapsedMs:number}|null };
-export type World = { seed:number; size:number; turn:number; depot:{x:number;y:number}; resources:Resource[]; hazards:{x:number;y:number;patchId?:string;expiresAt?:number}[]; agents:Agent[]; config:Config; events:GameEvent[]; decisions:number; invalidActions:number; nextRegeneration:number; eventSequence:number; rulesVersion?:string; ai?:AiState };
+export type World = { seed:number; size:number; turn:number; depot:{x:number;y:number}; resources:Resource[]; hazards:{x:number;y:number;patchId?:string;expiresAt?:number}[]; agents:Agent[]; config:Config; events:GameEvent[]; decisions:number; invalidActions:number; nextRegeneration:number; eventSequence:number; rulesVersion?:string; briefingAudit?:BriefingAudit; practice?:PracticeState; ai?:AiState };
 export type Primitive = { kind:'circle'|'rect'|'polygon'|'line'; points?:number[][]; x?:number; y?:number; width?:number; height?:number; radius?:number; role:'agent'|'resource'|'hazard'|'depot'|'structure' };
 export type Visual = { id:string; label:string; kind:string; x:number; y:number; width:number; height:number; revision:number; primitives:Primitive[]; properties:{label:string;value:string}[]; synthetic?:boolean };
 export type Run = { id:string; owner_id:string; mode:'practice'|'admin'; name:string; state:World; revision:number; status:'paused'|'running'|'completed'|'stopped'; model_id:string; pace:number; horizon:number; elapsed_ms:number; timed_turns:number; reason:string|null; lease:string|null; lease_until:number; created_at:number; updated_at:number; config_version:number; last_command:string|null };

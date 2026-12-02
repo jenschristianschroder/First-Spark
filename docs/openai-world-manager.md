@@ -6,7 +6,7 @@ Updated 2026-12-02. This implements the first world-development subset in isolat
 
 ## Authority and execution
 
-The world manager uses OpenAI. It is separate from each player's initially untrained, locally taught small neural network. OpenAI never chooses agent actions, modifies model weights, invents executable rules, or receives account emails or teaching datasets.
+The world manager uses OpenAI. It is separate from each player's initially untrained, locally learned action policy. OpenAI never chooses agent actions, modifies model weights, invents executable rules, or receives account emails or teaching datasets.
 
 At a configured simulated turn, the server holds logical advancement and supplies OpenAI with the authoritative world snapshot, recent events, permitted operations, and configuration version. Structured output contains an explanation and zero to three operations. No change is a valid result. The server validates the complete proposal on a copy, then commits the resulting world and audit outcome together in Neon using a run revision and lease check. Provider calls never hold a database transaction open. A pause or changed revision discards an in-flight result.
 
@@ -45,3 +45,7 @@ Before each provider request, the server durably reserves $0.03 and consumes one
 The `world_ai_events` table records the exact input snapshot, proposal, outcome, effective turn, model, prompt/configuration versions, token counts, latency, cost when supplied, and generation identifier when supplied. Owner and admin checks protect audit access. Audit outcomes include pending, applied, no change, failed, and discarded. An interrupted request is not silently retried. Resume advances toward the next cadence; an explicit AI turn can request another evaluation within the remaining allowance.
 
 Automated tests cover atomic rejection, hazard placement/expiry, bounded configuration, snapshot size/privacy, deterministic application, verified admin authorization, one audited commit, no advancement while awaiting AI, pause winning over a response, provider failure without retries, spending reservations, and cadence changes. They inject a provider fixture and are distinct from hosted OpenAI smoke checks. See [implementation status](implementation-status.md) for the current hosted evidence and remaining acceptance work.
+
+## Player briefing interpreter
+
+The [briefing prototype](agent-briefings.md) reuses the existing server-only OpenAI credential to translate reviewed player text into bounded objectives. This is a separate request and audit from world management, with its own request limits. It cannot modify the world or select agent actions. No additional GitHub or Vercel secret is needed.

@@ -1,8 +1,11 @@
+import {createInstructions} from './briefing.ts';
+import {activateBriefing,decideGoal,finishGoal} from './instruction-controller.ts';
+import type {Transition} from '../public/goal-policy.mjs';
 import {effects,awardProgress,createDevelopment} from './development.ts';
 import type {Development} from './development.ts';
 import { chooseAction, random } from '../public/policy.mjs';
 import type {Agent,Config,World,Model,GameEvent} from './types.ts';
-export const RULES_VERSION='spark-grid-v2';
+export const RULES_VERSION='spark-grid-v3';
 export const DEFAULT_CONFIG:Config={hazardCost:10,regeneration:60};
 export function validateConfig(value:unknown):Config {
   const c=value as Config;
@@ -22,7 +25,7 @@ export function createWorld(seed=42,count=1,size=12,config=DEFAULT_CONFIG):World
 }
 export function enableDevelopment(w:World,scope:Development['scope']='sandbox',snapshot?:Development) {
   w.rulesVersion=RULES_VERSION;
-  for(const a of w.agents){a.development=snapshot?structuredClone(snapshot):createDevelopment(scope);a.development.scope=scope;a.development.pending=null;const e=effects(a.development.allocation);a.capacity=e.capacity;a.energy=Math.min(a.energy,e.maxEnergy);}
+  for(const a of w.agents){a.development=snapshot?structuredClone(snapshot):createDevelopment(scope);a.development.scope=scope;a.development.pending=null;a.instructions=createInstructions();const e=effects(a.development.allocation);a.capacity=e.capacity;a.energy=Math.min(a.energy,e.maxEnergy);}
   return w;
 }
 export function agentEffects(a:Agent) { return a.development?effects(a.development.allocation):{...effects(),capacity:a.capacity}; }
@@ -45,10 +48,11 @@ export function addEvent(w:World,text:string,kind:GameEvent['kind']='system',age
   w.events.push({id:`${w.turn}-${++w.eventSequence}`,turn:w.turn,text,kind,...(agentId?{agentId}:{})});
   if(w.events.length>80) w.events.splice(0,w.events.length-80);
 }
-export function stepWorld(w:World,model:Model,manual?:number):void {
+export function stepWorld(w:World,model:Model,manual?:number,experience?:Transition[]):void {
   w.turn++;
   for(const a of w.agents){const d=a.development;if(d?.pending&&d.pending.effectiveTurn<=w.turn){const pending=d.pending;d.allocation=pending.allocation;d.buildRevision=pending.buildRevision;const receipt=d.receipts.find(r=>r.requestId===pending.requestId);if(receipt)receipt.status='active';d.pending=null;const e=agentEffects(a);a.capacity=e.capacity;a.energy=Math.min(a.energy,e.maxEnergy);if(a.id==='agent-1')addEvent(w,`Build ${d.buildRevision} is active.`);}}
 
+  for(const a of w.agents)activateBriefing(w,a);
   const before=w.hazards.length;
   w.hazards=w.hazards.filter(h=>h.expiresAt===undefined||h.expiresAt>w.turn);
   if(w.hazards.length<before)addEvent(w,'A temporary world-AI hazard expired.');
@@ -56,7 +60,7 @@ export function stepWorld(w:World,model:Model,manual?:number):void {
   const recovering=new Set<string>();
   for(const a of w.agents) if(a.recovery>0) {recovering.add(a.id);a.recovery--;if(a.recovery===0){a.x=w.depot.x;a.y=w.depot.y;a.energy=agentEffects(a).maxEnergy;addEvent(w,'Agent recovered at the depot.','recovery',a.id);}else recovering.add(a.id);}
   const deliveredBefore=new Map(w.agents.map(a=>[a.id,a.delivered]));
-  const selections=w.agents.filter(a=>!recovering.has(a.id)).map(a=>({a,action:a.id==='agent-1'&&manual!==undefined?manual:chooseAction(model,observe(w,a),legalActions(w,a))}));
+  const selections=w.agents.filter(a=>!recovering.has(a.id)).map(a=>{const decision=a.instructions?decideGoal(w,a,legalActions(w,a),!!experience):null;return {a,decision,action:a.id==='agent-1'&&manual!==undefined?manual:a.instructions?decision?.action??7:chooseAction(model,observe(w,a),legalActions(w,a))};});
   for(const s of selections) {w.decisions++;if(!legalActions(w,s.a)[s.action]){s.action=7;w.invalidActions++;addEvent(w,'Invalid action resolved as wait.','system',s.a.id);} s.a.lastAction=s.action;}
   for(const {a,action} of selections) if(action<4) {
     if(action===0)a.y--;if(action===1)a.x++;if(action===2)a.y++;if(action===3)a.x--;
@@ -68,12 +72,13 @@ export function stepWorld(w:World,model:Model,manual?:number):void {
     for(let i=gatherers.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[gatherers[i],gatherers[j]]=[gatherers[j],gatherers[i]];}
     for(const {a} of gatherers){a.energy-=agentEffects(a).actionCost;if(r.stock>0){a.cargo++;r.stock--;}else addEvent(w,'Gather failed: another agent used the remaining stock.','action',a.id);}
   }
-  for(const {a,action} of selections) {
+  for(const {a,action,decision} of selections) {
     if(action===5){const amount=a.cargo;a.delivered+=amount;a.cargo=0;a.energy-=agentEffects(a).actionCost;addEvent(w,`Delivered ${amount} resource${amount===1?'':'s'} to the depot.`,'delivery',a.id);}
     if(action===6)a.energy=Math.min(agentEffects(a).maxEnergy,a.energy+5);
     if(a.energy<=0){a.energy=0;a.cargo=0;a.recovery=agentEffects(a).recoveryTurns;a.recoveries++;addEvent(w,`Energy depleted. Recovering for ${a.recovery} turns.`,'recovery',a.id);}
     a.energy=Math.round(a.energy*100)/100;
     if(a.development){const earned=awardProgress(a.development,w.turn,a.x,a.y,a.delivered-(deliveredBefore.get(a.id)??a.delivered));if(a.id==='agent-1')for(const g of earned)addEvent(w,`${g.label}: +${g.points} points, +${g.research} research.`,'progress',a.id);}
+    if(decision){const transition=finishGoal(w,a,decision,legalActions(w,a));if(experience)experience.push(transition);}
     if(a.id==='agent-1'&&action!==5&&a.energy>0)addEvent(w,actionNames[action]+'.','action',a.id);
   }
 }

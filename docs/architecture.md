@@ -7,7 +7,7 @@ Status: proposed architecture, updated 2026-12-02. The M0 implementation runs on
 | Component | Proposed responsibility |
 | --- | --- |
 | Mobile web app / PWA | Property allocation drafts, capability previews, world viewing, progression, quoted respec, and account UI |
-| Local training worker | Replacement learning without player demonstrations remains to be designed and validated; keep model/optimizer checkpoints separate from attribute builds |
+| Local training worker | Browser Worker applies Q-learning to authoritative server experience; server verifies checkpoint updates; keep policy and build records separate |
 | Admin console and APIs | Authorized world configuration, activation history, simulation controls, and run comparisons |
 | Vercel application | Authenticated allocation/respec commands, reward/unlock validation, model upload validation, server comparisons, activation, and world views |
 | Vercel simulation jobs | Server execution of all live worlds, isolated practice/evaluation worlds, and accelerated admin runs, including policy inference, action resolution, and outcomes |
@@ -47,9 +47,9 @@ Choose rendering technology, transport, compatibility rules, and numeric budgets
 
 The browser edits resumable allocation drafts and previews declared effects. The server validates point conservation, leaf/parent accounting, supported effects, unlocks, caps, ownership, and current revision. A respec command atomically spends its quoted research amount, commits the build and receipt, and schedules the activation boundary. Idempotent retries cannot deduct research twice; stale or invalid commands spend nothing. Reward grants have unique server event identities. Practice/admin ledgers never fund the live agent.
 
-Retain the initially untrained model requirement. The earlier supervised trainer requires player-provided examples and is now a legacy implementation. Learning from permitted server-generated experience is a candidate replacement, not an implemented or proven method. Specify its objective, experience generation, policy conditioning on properties, observation normalization, device budgets, and evaluation protocol before claiming a local-learning result. Attribute configuration alone does not optimize weights.
+The initially untrained agent now uses an empty `spark-goal-q-v1` table. [Agent briefings](agent-briefings.md) specifies its server target/reward scaffold, supported objectives, browser Worker learning, server recomputation for validation, persistence, migration, and source-revision checks. The original supervised neural trainer remains historical. Attribute configuration does not train the policy.
 
-Any replacement local trainer must remain interruptible and responsive, with resumable checkpoints. Do not rely on background browser execution after a phone locks. All simulated experience and gameplay evaluation still execute on the server; browser training is numerical model computation. A skilled fallback or OpenAI choosing agent actions would change the existing agent contract and must not be introduced silently.
+Practice batches and pending experience persist in Neon; closing the browser may interrupt local learning but cannot advance the live world or lose an accepted batch. Resume requires an active browser. The OpenAI interpreter translates language once into bounded data, separately from both world management and learned action selection. This implemented prototype is narrower than the proposed general model-artifact contract below.
 
 A build activation changes authorized future capabilities; it preserves model history and current world state under explicit compatibility rules. Compare builds using a fixed policy/checkpoint and matched scenarios to isolate attribute effects; measure policy learning separately. Record both build and model versions in observations, runs, outcomes, and replays.
 

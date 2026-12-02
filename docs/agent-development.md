@@ -1,6 +1,6 @@
 # Agent development: properties, progression, and respec
 
-Status: confirmed player interaction direction, with the first property-allocation slice implemented on 2026-12-02. See [the implementation and provisional balance values](property-prototype.md) for the exact shipped mechanics and verification boundary. The replacement learning algorithm and invention effects remain open; the sections below retain the wider target design.
+Status: confirmed player interaction direction, with the first property-allocation slice implemented on 2026-12-02. See [the implementation and provisional balance values](property-prototype.md) for the exact shipped mechanics and verification boundary. The [briefing revision](agent-briefings.md) implements bounded instructions and a narrow Q-learning prototype; invention effects and broader learning acceptance remain open; the sections below retain the wider target design.
 
 ## Confirmed direction
 
@@ -17,7 +17,7 @@ The existing one-agent identity, initially untrained agent, server world simulat
 
 1. Allocate the available points and inspect the resulting capabilities.
 2. Commit the build; the server activates it at a recorded turn boundary.
-3. Observe the autonomous agent working and responding to the world.
+3. Write and review a capacity-limited briefing, activate it, and optionally learn in isolated server practice before adopting the policy and deploying.
 4. Earn points and unlock property choices through verified gameplay progress.
 5. Assign new points or spend research to change an existing specialization.
 6. Compare outcomes in isolated server simulations before committing an expensive change.
@@ -61,7 +61,7 @@ Illustrative allocation, using an unapproved 20-point budget:
 | Resilience | 4 |
 | Total | 20 |
 
-Stamina's seven points could be divided into five for energy reserve and two for energy efficiency. That is still seven points in stamina and twenty overall. This illustrates accounting; ingenuity is not yet an investable property. The first implementation uses 20 starting points across supported physical properties.
+Stamina's seven points could be divided into five for energy reserve and two for energy efficiency. That is still seven points in stamina and twenty overall. This illustrates accounting; ingenuity is not yet an investable property. The first implementation uses 20 starting points across supported physical properties and comprehension.
 
 Use data-defined stable property IDs, parent relationships, availability conditions, per-leaf limits, descriptions, and supported effect references. Display labels and layout must accommodate future properties. Numeric caps, thresholds, and diminishing returns belong to a versioned balance catalog. The renderer accepting a new label does not authorize a new simulator behavior.
 
@@ -103,11 +103,9 @@ An isolated Compare builds action uses the same world seed, policy checkpoint, p
 
 Property allocation replaces the player's teaching workflow; it is not itself neural-network training. Keep allocation records separate from model weights, optimizer state, experience, and checkpoints. An attribute change may alter validated simulation capabilities immediately at its activation boundary. It must not be reported as learned knowledge or secretly install a skilled policy.
 
-The previous trainer requires labeled player demonstrations. Removing those examples means that retaining the existing untrained-start and on-device-learning requirements needs a new learning method. A candidate is learning locally from authorized experience collected in server simulations, but its objectives, data volume, stability, device budget, and effect on autonomous behavior require a technical spike. No learning algorithm is selected or claimed feasible by this specification.
+The implemented replacement is an initially empty goal-conditioned Q table, trained numerically in a browser Worker from authoritative server practice. OpenAI interprets a reviewed briefing into supported objectives; it never chooses actions. Explicit server scaffolding selects target observations and rewards, while the policy learns action choices. See [Agent briefings](agent-briefings.md) for the precise algorithm, limits, and narrow regression evidence.
 
-Do not add a hidden demonstrator or task-solving fallback to satisfy an apparent improvement. Do not silently replace local learning with OpenAI agent decisions; OpenAI remains the separate world manager. If a deliberately non-learning policy is wanted instead, that is a separate product decision that changes the earlier small-model/untrained-learning requirements.
-
-The next prototype can demonstrate honest attribute effects and allocation accounting while that learning question is investigated. It must clearly identify what the existing policy does and must not call point spending a successful local-training result.
+Do not treat that small regression as proof of general learning. The broader device, unfamiliar-task, and gameplay gates remain open. Properties, instruction capacity, and policy updates are shown separately; none is presented as evidence of the others.
 
 ## Server contract and admin testing
 
@@ -122,7 +120,7 @@ A simulation snapshot must include builds, catalog versions, unlocks, earned/uns
 1. Define versioned effects for supported properties, neutral base capabilities, caps, point/research rewards, and exact respec prices. Retain unsupported invention/social properties as documented future work.
 2. Replace the player demonstration interface with the build editor, server entitlement/activation contract, and observable capability effects. Preserve the earlier prototype as implementation history rather than current UX guidance.
 3. Add verified progression and property unlocks, exact-once rewards, quoted respec, and matched build comparisons.
-4. Resolve and demonstrate local learning without manual examples, retaining the untrained-start requirement unless the user explicitly changes it. Revise the old learning fixtures before claiming an acceptance result.
+4. Extend and validate the implemented briefing/learning prototype across broader tasks and reference devices before claiming formal acceptance.
 5. Extend properties as construction, experimentation, sensing, and cooperation gain real supported mechanics.
 
-The remaining design inputs are the starting point total, reward/unlock schedule, effect curves/caps, respec pricing, and the replacement local-learning method. The player interface choice is resolved: property allocation replaces demonstrations.
+The remaining design inputs are the starting point total, reward/unlock schedule, effect curves/caps, respec pricing, and the broader learning/evaluation protocol. The player interface choice is resolved: property allocation replaces demonstrations.

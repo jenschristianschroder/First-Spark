@@ -1,10 +1,12 @@
 // Versioned prototype balance and allocation accounting. No world simulation runs here.
-export const CATALOG_VERSION = 'spark-properties-v1';
+export const CATALOG_VERSION = 'spark-properties-v2';
 export const STARTING_POINTS = 20;
 export type Allocation = Record<string, number>;
 export type Property = { id:string; label:string; description:string; children:{id:string;label:string;description:string;cap:number;unlockAt:number;effect:keyof Effects}[] };
-export type Effects = { capacity:number; maxEnergy:number; actionCost:number; hazardReduction:number; recoveryTurns:number };
+export type Effects = { capacity:number; maxEnergy:number; actionCost:number; hazardReduction:number; recoveryTurns:number; instructionBonus:number };
 export const PROPERTIES:Property[] = [
+  {id:'cognition',label:'Cognition',description:'Hold more detailed instructions.',children:[
+    {id:'comprehension',label:'Comprehension',description:'+24 briefing characters per point. Every 3 points allows another condition; every 5 allows another objective, within level limits.',cap:10,unlockAt:0,effect:'instructionBonus'}]},
   {id:'power',label:'Power',description:'Carry more on each trip.',children:[
     {id:'carrying',label:'Carrying strength',description:'One extra cargo space per point.',cap:10,unlockAt:0,effect:'capacity'}]},
   {id:'stamina',label:'Stamina',description:'Keep working for longer.',children:[
@@ -15,11 +17,11 @@ export const PROPERTIES:Property[] = [
     {id:'recovery',label:'Recovery rate',description:'One fewer recovery turn per point, down to two turns. Existing recovery stays unchanged.',cap:8,unlockAt:150,effect:'recoveryTurns'}]},
 ];
 export const LEAVES = PROPERTIES.flatMap(p=>p.children);
-export const EFFECT_LABELS:Record<keyof Effects,string> = {capacity:'Cargo capacity',maxEnergy:'Maximum energy',actionCost:'Energy per work action',hazardReduction:'Hazard energy blocked',recoveryTurns:'Recovery duration'};
+export const EFFECT_LABELS:Record<keyof Effects,string> = {capacity:'Cargo capacity',maxEnergy:'Maximum energy',actionCost:'Energy per work action',hazardReduction:'Hazard energy blocked',recoveryTurns:'Recovery duration',instructionBonus:'Extra briefing characters'};
 export const emptyAllocation = ():Allocation => Object.fromEntries(LEAVES.map(p=>[p.id,0]));
 export const assignedPoints = (allocation:Allocation) => Object.values(allocation).reduce((n,v)=>n+v,0);
 export function effects(allocation:Allocation = {}):Effects {
-  return {capacity:3+(allocation.carrying||0),maxEnergy:100+10*(allocation.reserve||0),actionCost:Math.round((1-.05*(allocation.efficiency||0))*100)/100,hazardReduction:allocation.tolerance||0,recoveryTurns:10-(allocation.recovery||0)};
+  return {instructionBonus:24*(allocation.comprehension||0),capacity:3+(allocation.carrying||0),maxEnergy:100+10*(allocation.reserve||0),actionCost:Math.round((1-.05*(allocation.efficiency||0))*100)/100,hazardReduction:allocation.tolerance||0,recoveryTurns:10-(allocation.recovery||0)};
 }
 export type Grant = {id:string;turn:number;label:string;points:number;research:number};
 export type BuildReceipt = {requestId:string;allocation:Allocation;cost:number;buildRevision:number;effectiveTurn:number;status:'pending'|'active'};
@@ -76,4 +78,14 @@ export function awardProgress(d:Development,turn:number,x:number,y:number,delive
   if(d.activeTurns%100===0)grant({id:`field-${d.activeTurns/100}`,turn,label:`Field research · ${d.activeTurns} decisions`,points:0,research:5});
   for(const p of LEAVES)if(d.activeTurns>=p.unlockAt&&!d.unlocked.includes(p.id))d.unlocked.push(p.id);
   return earned;
+}
+
+export function migrateDevelopment(d:Development):boolean {
+  if(d.catalogVersion===CATALOG_VERSION)return false;
+  if(d.catalogVersion!=='spark-properties-v1')throw new DevelopmentError('Unsupported property catalog.');
+  d.catalogVersion=CATALOG_VERSION;d.allocation={comprehension:0,...d.allocation};
+  if(d.pending)d.pending.allocation={comprehension:0,...d.pending.allocation};
+  for(const r of d.receipts)r.allocation={comprehension:0,...r.allocation};
+  if(!d.unlocked.includes('comprehension'))d.unlocked.push('comprehension');
+  return true;
 }

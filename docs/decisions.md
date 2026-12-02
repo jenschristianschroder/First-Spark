@@ -25,7 +25,7 @@ This document records the current design intent. It does not establish that a fe
 | D08 | Host the mobile web app and server simulation on Vercel, with Neon persistence | Agreed hosting requirement for the prototype and subsequent validation; retain on-device training |
 | D09 | Admins can manage AI world parameters | Provide administrative configuration with explicit scope, validation, and change history |
 | D10 | Admins can test the game in accelerated simulations | Observe longer-term behavior, progression, and balance without waiting for normal game time; use the gameplay simulation rules and measure achievable speed |
-| D11 | Every new player agent starts untrained | Initialize new weights and an empty teaching dataset; no pretrained starter policy, copied player knowledge, or task-solving fallback |
+| D11 | Every new player agent starts untrained | Initialize an empty goal-policy table and zero updates in the briefing prototype; no pretrained starter policy, copied player knowledge, or task-solving fallback |
 | D12 | Target 100x with fixed inputs and 10x with fresh world AI for 100 agents | Treat these as benchmark targets accepted by the user, not measured capability or a deployment guarantee |
 | D13 | World simulation runs on the server, including accelerated admin testing | Execute live, practice, and evaluation worlds on the server from M0; the browser handles presentation, teaching inputs, and on-device model training |
 | D14 | Graphics should be simple, scale with complexity, and support agents' inventions | Use a neutral presentation rather than the rejected cartoonish concept; preserve meaningful structure and readability as the world grows |
@@ -92,14 +92,14 @@ The [V1 behavior specification](v1-specification.md) supplies concrete defaults 
 | V08 | Six-hour performance fixture, matched comparison protocol, and measured end-to-end execution | Product owner and engineering | Freeze before A13/A15 measurement |
 | V09 | Adaptive player/admin views, neutral graphics, generic visual descriptors, and UI/rendering acceptance fixtures | Product owner; engineering defines contracts and measures; playtest lead evaluates comprehension | M0 UI/technical design; extend checks for M1/M2 features |
 
-Engineering and playtest lead are responsibility roles; no additional individual has been assigned by this document. Attribute accounting, UI, and server contracts can proceed against the revised direction; freeze the replacement learning method before implementing or measuring it. Revise this register and the linked specification before changing a baseline used for measurement.
+Engineering and playtest lead are responsibility roles; no additional individual has been assigned by this document. Attribute accounting, UI, and server contracts can proceed against the revised direction; use the versioned briefing learner for prototype measurements and revise its protocol before claiming broader acceptance. Revise this register and the linked specification before changing a baseline used for measurement.
 
 ## Open product decisions
 
 | Question | Why it matters | When to resolve |
 | --- | --- | --- |
 | Which palette, perspective, and layout refinements best fit the simple, extensible graphics direction? | D14–D16 establish the goals and reject the cartoonish approach; the UI specification supplies an abstract top-down baseline for review | UI mockup and reference-device review |
-| How does an initially untrained model learn locally without player demonstrations? | Property allocation is confirmed, but it is not a learning algorithm; the old supervised trainer requires a replacement source of experience and objective | Before claiming a revised local-learning prototype |
+| How well does the instruction learner generalize across tasks and devices? | Empty Q-learning from server practice is implemented; the narrow collection regression does not establish general skill or mobile suitability | Before claiming formal learning acceptance |
 | What are the initial attribute budget, point/research rewards, and respec prices? | Attribute points and research-funded respec are confirmed; numerical balance and earning rules are open | Before persistent economy testing |
 | How do capabilities, research dependencies, and specialization work? | Shapes strategy and compatibility between model versions | Before a broader research tree |
 | Should the proposed one-second normal turn pace change after testing? | V03 provides a baseline; measured responsiveness and runtime determine revisions | Persistent-world prototype |
@@ -148,3 +148,9 @@ When a decision is resolved, update its status here and amend the affected desig
 ## Property prototype implementation choices — 2026-12-02
 
 Implementation of the approved allocation direction uses provisional `spark-properties-v1` balance: 20 initial points; five investable leaves under power/stamina/resilience; decision/exploration/delivery milestones; two leaf unlocks; respec cost 2 research plus one per removed point. These are adjustable prototype values, not user-approved final balance. [Property prototype](property-prototype.md) records all values and the server transaction contract. Canonical player progression and isolated test copies are separate. Ingenuity remains unavailable until invention mechanics exist, and replacement local learning is not claimed implemented.
+
+## Briefing revision — 2026-12-02
+
+The user requested pre-deployment instructions whose capacity grows with configuration and maturity, then asked to update docs and implement. [Agent briefings](agent-briefings.md) is the implemented contract. Properties, instructions, and learned behavior are distinct. OpenAI translates supported player text once, with review; the empty agent policy learns actions through explicit practice. New comprehension uses the existing point pool. The 120/240/480 base characters, +24 per comprehension point, achievement thresholds, objective/condition caps, and learning parameters are provisional implementation choices, not approved final balance.
+
+The old east/west loop came from a fixed untrained neural policy with deterministic argmax and no goal or failure memory. The replacement uses goal-conditioned Q values, seeded tie-breaking, explicit recent-location memory, bounded exploration, and a visible stalled pause. This does not introduce a hidden skilled route controller. Existing worlds retain earned progression and pause for a new briefing; neural artifacts remain archived.

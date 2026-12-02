@@ -14,7 +14,7 @@ The setting is undecided. References to robots, settlements, charging, rivers, o
 
 Each player has one agent with a continuing identity, progression, inventory, and history. The proposed deployment rule permits one active model version for that agent at a time.
 
-Every new player agent starts untrained: new model weights and no teaching examples or pretrained strategy. The engine provides action meanings and legal-action checks. Players configure properties instead of teaching individual decisions; the replacement local-learning method remains to be demonstrated. V1 initially proposes a reactive policy; persistent recurrent memory is deferred.
+Every new player agent starts untrained: the briefing prototype initializes an empty action-value table with no pretrained strategy. The engine provides action meanings and legal-action checks. Players configure properties instead of teaching individual decisions; reviewed briefings establish bounded goals and isolated server practice supplies experience for on-device learning. The prototype retains explicit objective/stall memory; learned recurrent memory remains deferred. See [Agent briefings](agent-briefings.md).
 
 Players may keep earlier model checkpoints and train a candidate version while the current version remains deployed. These are versions of the same agent's behavior. Training simulations do not produce additional live agents or world income.
 

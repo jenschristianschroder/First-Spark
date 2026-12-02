@@ -22,7 +22,7 @@ Admin control of AI world parameters and accelerated game playtesting are requir
 
 ## Stage 1: demonstrate on-device learning with server worlds
 
-Build an isolated server practice world and an initially untrained compact model that learns on the device from demonstrations and corrections. Submit teaching actions to the server and collect the resulting permitted examples. Upload and validate candidate weights, then compare their server-run gameplay with the untrained baseline and earlier checkpoints. A scripted reference policy may be reported separately as a diagnostic; it must never act on behalf of the player's agent or supply hidden demonstrations.
+The current [briefing prototype](agent-briefings.md) implements an empty goal-conditioned Q policy, OpenAI interpretation of bounded goals, server-generated practice experience, Worker learning, and verified policy adoption. Extend evaluation against matched empty baselines across broader tasks and devices. The historical manual-example protocol is superseded. A scripted reference policy may be reported separately as a diagnostic; it must never act on behalf of the player's agent or supply hidden demonstrations.
 
 Keep the server simulation engine reusable and give it an explicit logical clock, independent of browser rendering and real-time scheduling. M0 includes authenticated test access, authorization of run controls, candidate-weight validation, retained run state/results, and bounded server workers. Provide a browser playtest view with selectable server pace, pause, agent inspection, and restart from the same scenario. Stage 2 extends this server foundation to persistent shared play; it does not introduce server simulation for the first time.
 

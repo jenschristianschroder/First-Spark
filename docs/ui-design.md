@@ -12,7 +12,7 @@ The proposed baseline is an abstract, top-down 2D world with neutral surfaces, c
 
 | Scope | Design obligation |
 | --- | --- |
-| Revised prototype | Property/sub-property editor, honest capability previews, server-confirmed builds, isolated comparisons, and authorized simulation controls; local learning without examples remains a separate feasibility task |
+| Revised prototype | Property/sub-property editor, honest capability previews, server-confirmed builds, isolated comparisons, and authorized simulation controls; reviewed briefings, instruction capacity, isolated practice, and adopted policies follow the implemented briefing specification |
 | M1: shared loop | Live agent, point/research progression, property unlocks, quoted respec, retained activity, and isolated snapshot tests |
 | M2: V1 pilot | AI parameter editing, development history, run comparisons, and 100-agent benchmark inspection |
 | Future construction and invention | Establish an extensible display contract now; introduce real gameplay only in the later prototype stages |
@@ -81,7 +81,13 @@ Draft edits and assigning unspent/new points are proposed to be free. Removing a
 
 Distinguish Draft, Pending, and Active. Preserve drafts across navigation and offline interruption, then revalidate on reconnect. Local changes cannot spend currency or activate a build. Attribute changes affect future server turns and do not rewind history, refill energy, erase active recovery, or silently drop cargo.
 
-There are no required demonstrations, saved action labels, directional teaching controls, or replay corrections. The initially untrained model and any internal learning status must be represented honestly; a stat increase is not evidence that weights were trained. Do not surface fake learning progress while the replacement method is unresolved.
+There are no required demonstrations, saved action labels, directional teaching controls, or replay corrections. The initially untrained model and any internal learning status must be represented honestly; a stat increase is not evidence that weights were trained. Show actual verified policy updates separately from properties and instruction maturity. Device learning is explicit and does not run automatically during observation.
+
+### Briefing and practice
+
+The Agent screen places a labeled instructions textarea, normalized character counter, maturity level, objective/condition capacity, OpenAI review action, and free presets above the property editor. A review lists the exact supported plan or explains rejection. Applying creates a pending next-turn revision. The player can explicitly advance that activation turn.
+
+A separate practice panel explains server experience and device learning, reports accepted batch/update counts, supports pausing and resuming saved work, and requires an explicit adopt action. Source changes invalidate adoption. World inspection shows the active briefing and factual working/exploring/stuck/complete state. Keep these controls in existing neutral panels; no new sprites or decorative artwork are required. See [the precise briefing contract](agent-briefings.md).
 
 ### Progress
 
@@ -284,7 +290,7 @@ The next design artifacts are a compact World view with agent and unfamiliar-obj
 
 Technical design should specify the versioned visual envelope and privacy filters, trusted adapter registration, numeric complexity budgets, hit testing and semantic object access, state/update reconciliation, and renderer choice. Evaluate Canvas, SVG, WebGL, or a combination against R0–R2 and accessibility; this document does not select a library. Keep model-training work from blocking interaction.
 
-Product review can refine palette, perspective, navigation, and interaction sizing against this baseline. Construction semantics, new physical rules, discovery credit, and a broader research UI remain tied to their later gameplay stages. Attribute UI and accounting design can proceed from the confirmed allocation direction. Freeze effect/reward/pricing values before balance implementation, and resolve the replacement learning method before implementing a new trainer.
+Product review can refine palette, perspective, navigation, and interaction sizing against this baseline. Construction semantics, new physical rules, discovery credit, and a broader research UI remain tied to their later gameplay stages. Attribute UI and accounting design can proceed from the confirmed allocation direction. Freeze effect/reward/pricing values before balance implementation, and validate the implemented instruction learner on reference devices before claiming acceptance.
 
 ## References
 

@@ -1,6 +1,6 @@
 # V1 acceptance matrix
 
-**Revised contract:** property allocation replaces demonstrations/corrections; see [Agent development](agent-development.md). A02–A04 and the historical learning protocol below are superseded pending a replacement learning design. A20–A25 cover the proposed allocation/progression contract. No old teaching result establishes the revised player loop.
+**Revised contract:** property allocation replaces demonstrations/corrections; see [Agent development](agent-development.md). A02–A04 and the historical learning protocol below are superseded. The implemented narrow learner is specified in [Agent briefings](agent-briefings.md); its automated regression is not a replacement formal gate. A20–A25 cover the proposed allocation/progression contract. No old teaching result establishes the revised player loop.
 
 Status: proposed measurement plan, 2026-12-02. All formal gate rows remain **not run**; narrower automated implementation checks are recorded separately in [implementation status](implementation-status.md). Starting untrained, server-side world simulation, and the 100x/10x targets for 100 agents are confirmed requirements; other numerical thresholds are proposed. This plan does not report test results.
 
@@ -12,7 +12,7 @@ Each result records test ID, source revision, configuration and model hashes, se
 
 | ID | Gate | Acceptance condition | Evidence owner |
 | --- | --- | --- | --- |
-| A01 | M0: untrained start | A new player policy uses newly initialized weights and an empty teaching dataset; no pretrained weights, copied examples, or strategic fallback acts on its behalf. Repeat an initialization seed to reproduce its baseline | Engineering |
+| A01 | M0: untrained start | A new player policy has an empty goal-policy table and zero updates; no pretrained weights, copied examples, or strategic fallback acts on its behalf. Repeat an initialization seed to reproduce its baseline | Engineering |
 | A02 | Superseded: manual-example learning | On each of three initialization seeds, after at most 200 player-provided action examples and 60 seconds of on-device training, upload the candidate and achieve at least 80% success across 50 held-out server-run maps, improving at least 30 percentage points over that seed's untrained policy | Playtest lead and engineering |
 | A03 | Superseded: correction and retention | After one additional correction lesson within the same 200-example total and 60-second cumulative training budget, improve success on the corrected scenario family by at least 20 percentage points and lose at most 10 points on the prior task family | Playtest lead and engineering |
 | A04 | Superseded: manual-trainer mobile use | Run A02's training on an iPhone 13 with Safari and a Pixel 7 with Chrome as proposed reference devices; evaluate both uploaded candidates on the server and record device/server builds. On-device training lasts at most 60 seconds and local UI input-to-feedback p95 stays at or below 200 ms during training; measure server-confirmation delay separately | Engineering |
@@ -71,10 +71,14 @@ The proposed USD 5 ceiling is a budget boundary, not a forecast of current hosti
 
 ## Historical milestone sequence and remaining evidence
 
-The manual-example steps below are superseded by the implementation sequence in [Agent development](agent-development.md). Use A20–A25 for the new property system and define a replacement learning protocol separately.
+The manual-example steps below are superseded by the implementation sequence in [Agent development](agent-development.md). Use A20–A25 for the new property system and the briefing specification for current behavior; define broader task/device acceptance separately.
 
 1. Design M0's server world-simulation contract, authenticated practice/run APIs, candidate upload validation, server evaluation, example capture, on-device model trainer, checkpoints, and browser inspection against A01–A07 and A17–A19. Record numerical browser/server model-inference tolerance, then verify matched model outputs on fixed observations; gameplay outcomes are always evaluated on the server.
 2. Run M0 gates before expanding its existing server execution and retained run state into persistent multiplayer. Design M1 durable identity, state transactions, live deployments, events, replay, and extended admin isolation against A08–A13, including backup/retention policies from the V1 specification. Extend A18 to the M1 flows.
 3. Use measured inference and turn costs to design M2 generation scheduling and its resource limits, then execute A14–A16, extend A18 to M2, and repeat A13 with recorded AI inputs. Keep achieved performance and cost separate from target values.
 
 Revised attribute UI, progression, and server accounting can proceed from the new specification. Replace the historical manual-example learning protocol and freeze its thresholds before designing or measuring the new trainer. Device availability, acceptance thresholds other than the confirmed speed/population targets, operating budget, and later pilot policies remain reviewable product assumptions. There is no implementation, feasibility, or release approval implied by this matrix.
+
+## Briefing acceptance work still open
+
+Automated regression evidence is in [Agent briefings](agent-briefings.md). Before formal acceptance, freeze a broader suite across collection, exploration, rest/avoidance, ordered objectives, fallback, multiple maps, and several initialization/training seeds. Measure initial and learned policies with identical scaffolding. Include altered resource/depot positions, obstacles, depletion, and goal changes; report failures as well as successes. Separately measure Worker interruption/resume, phone responsiveness and thermal behavior, interpretation accuracy/refusal rates, and whether players understand capacity and stalled states. Do not reuse the narrow 20-seed collection regression as the formal holdout suite.
