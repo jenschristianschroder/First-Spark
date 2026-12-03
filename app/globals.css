@@ -131,3 +131,20 @@
 @media(max-width:720px) { .lab-studio { flex: none; overflow: visible; padding: 16px; } .lab-intro { align-items: flex-start; flex-direction: column; } .lab-world { grid-template-columns: 1fr; } .lab-inspector { border-left: 0; border-top: 1px solid var(--line); } .lab-world .map-region { min-height: 390px; } .lab-world .world-map { height: 390px; } .lab-selector { flex-wrap: wrap; } .lab-selector .field { flex-basis: 100%; } .lab-fields { grid-template-columns: 1fr; } .lab-run-header { align-items: flex-start; } .lab-controls>span { margin-left: 0; flex-basis: 100%; } }
 
 @media(max-width:720px) { .lab-builds label,.lab-options label { min-height: 44px; } }
+
+/* Inspectable needs and decisions in isolated bot worlds. */
+.bot-needs { padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px solid var(--line); font-size: 14px; line-height: 1.6; }
+.bot-needs h4 { margin: 12px 0 8px; font-size: 16px; }
+.bot-needs p { overflow-wrap: anywhere; }
+.need-condition label { display: flex; justify-content: space-between; gap: 12px; }
+.need-condition meter { display: block; width: 100%; height: 16px; margin-top: 6px; }
+.bot-needs details { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; }
+.bot-needs summary { cursor: pointer; min-height: 36px; font-weight: 500; }
+.bot-needs ul,.need-history { padding-left: 18px; }
+.need-history li { margin-bottom: 20px; }
+.need-history small,.need-history b { display: block; }
+.need-history small { color: var(--muted); font-size: 12px; }
+.need-history p { margin: 6px 0; }
+.need-outcome { border-left: 2px solid var(--blue); padding-left: 10px; }
+.needs-results { margin-top: 24px; border-top: 1px solid var(--line); }
+.needs-results .lab-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }

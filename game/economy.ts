@@ -1,4 +1,5 @@
 import {random} from '../public/policy.mjs';
+import {needsEffects,needsLegal,needsAction,needsAfterTurn,needsContext} from './needs.ts';
 import {effects,researchBalance} from './development.ts';
 import type {Agent,World,ResourceType,GameEvent} from './types.ts';
 import type {Material,Stock,EconomyAgent} from './lab-types.ts';
@@ -11,7 +12,7 @@ export const RESOURCE_TYPES:ResourceType[]=[
 ];
 export const PROJECT_COST:Stock={fiber:8,ore:0,alloy:4};
 export const PROJECT_WORK=12;
-export const ECONOMY_ACTIONS=['Move north','Move east','Move south','Move west','Gather','Deposit','Rest','Wait','Process alloy','Make carrying frame','Collect building supplies','Contribute to field station'];
+export const ECONOMY_ACTIONS=['Move north','Move east','Move south','Move west','Gather','Deposit','Rest','Wait','Process alloy','Make carrying frame','Collect building supplies','Contribute to field station','Maintain condition','Test a material improvement'];
 export const stock=():Stock=>({fiber:0,ore:0,alloy:0});
 export const total=(s:Stock)=>MATERIALS.reduce((n,k)=>n+s[k],0);
 export function agentEconomy(controller:EconomyAgent['controller'],role:EconomyAgent['role'],profile:string):EconomyAgent {
@@ -20,7 +21,7 @@ export function agentEconomy(controller:EconomyAgent['controller'],role:EconomyA
 const distance=(a:{x:number;y:number},b:{x:number;y:number})=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const at=(a:{x:number;y:number},b:{x:number;y:number})=>distance(a,b)===0;
 type Emit=(w:World,text:string,kind?:GameEvent['kind'],agentId?:string)=>void;
-export function economyEffects(a:Agent){const e=effects(a.development?.allocation);return {...e,capacity:e.capacity+(a.economy?.toolLife?2:0)};}
+export function economyEffects(a:Agent){const e=effects(a.development?.allocation);return {...e,capacity:e.capacity+(a.economy?.toolLife?2:0),actionCost:e.actionCost*needsEffects(a).effort};}
 export function projectFunded(w:World){return MATERIALS.every(k=>w.economy!.project.materials[k]>=PROJECT_COST[k]);}
 function supplyNeeds(w:World):Stock {
   const e=w.economy!,n=stock();for(const k of MATERIALS)n[k]=Math.max(0,PROJECT_COST[k]-e.project.materials[k]-w.agents.reduce((sum,a)=>sum+(a.economy?.projectCargo?a.economy.inventory[k]:0),0));return n;
@@ -31,7 +32,7 @@ export function economyLegal(w:World,a:Agent):boolean[]{
   return [home&&a.cargo===0&&e.stock.ore>=2&&e.stock.fiber>=1,
     home&&e.toolsEnabled&&b.toolLife===0&&e.stock.alloy>=1&&e.stock.fiber>=2,
     home&&e.projectEnabled&&p.completedAt===null&&a.cargo<a.capacity&&MATERIALS.some(k=>needs[k]>0&&e.stock[k]>0),
-    e.projectEnabled&&p.completedAt===null&&at(a,p)&&(projectFunded(w)||MATERIALS.some(k=>b.inventory[k]>0&&p.materials[k]<PROJECT_COST[k]))];
+    e.projectEnabled&&p.completedAt===null&&at(a,p)&&(projectFunded(w)||MATERIALS.some(k=>b.inventory[k]>0&&p.materials[k]<PROJECT_COST[k])),...needsLegal(w,a)];
 }
 export function economyGather(w:World,a:Agent,typeId?:string){
   const e=a.economy;if(!e)return;const kind=typeId as Material;e.inventory[kind]++;if(e.activity)e.activity.gathers++;if(e.toolLife>0){e.toolLife--;if(e.activity)e.activity.frameUses++;}
@@ -63,9 +64,11 @@ export function economyBeforeTurn(w:World,emit:Emit){
 export function economyAction(w:World,a:Agent,action:number,emit:Emit){
   const e=w.economy,b=a.economy;if(!e||!b)return;const p=e.project;
   // Concurrent intents are revalidated against shared stock before each transaction.
-  if(action>=8&&!economyLegal(w,a)[action-8]){b.reason='Another bot used the available supplies.';b.waitTurns++;return;}
+  if(action>=8&&!economyLegal(w,a)[action-8]){b.reason='Another bot used the available supplies.';if(b.needs)a.lastAction=7;else b.waitTurns++;return;}
   if(action===9&&e.version==='spark-economy-v2'&&b.controller==='reference-bot'&&(e.stock.fiber<4||e.stock.alloy<=(e.projectEnabled&&p.completedAt===null?Math.max(0,PROJECT_COST.alloy-p.materials.alloy):0)||!frameWorthMaking(w,a))){b.reason='Frame demand or reserved supplies changed.';b.waitTurns++;return;}
   if(action===8&&e.version==='spark-economy-v2'&&b.controller==='reference-bot'&&(e.stock.alloy>=alloyDemand(w)||p.completedAt!==null&&e.stock.fiber<2)){b.reason='Alloy demand was met by another participant.';b.waitTurns++;return;}
+  if(e.version==='spark-economy-v3'&&((action===8&&(e.stock.alloy>=needsContext(w).alloyTarget||e.stock.fiber<=w.agents.length*2))||(action===9&&(!frameWorthMaking(w,a)||e.stock.fiber<2+w.agents.length*2)))){b.reason='Useful demand or emergency supplies changed.';a.lastAction=7;return;}
+  if(action>=12){if(!needsAction(w,a,action)){b.reason='Supplies changed before this action could complete.';a.lastAction=7;}return;}
   if(action===8){e.stock.ore-=2;e.stock.fiber--;e.consumed.ore+=2;e.consumed.fiber++;e.stock.alloy++;e.produced.alloy++;b.processed++;a.energy-=economyEffects(a).actionCost;}
   if(action===9){e.stock.alloy--;e.stock.fiber-=2;e.consumed.alloy++;e.consumed.fiber+=2;b.toolLife=100;b.toolsMade++;a.capacity=economyEffects(a).capacity;a.energy-=economyEffects(a).actionCost;emit(w,`${a.id} made a carrying frame: +2 cargo spaces for 100 successful gathers.`,'action',a.id);}
   if(action===10){const needs=supplyNeeds(w);for(const k of MATERIALS){const n=Math.min(needs[k],e.stock[k],a.capacity-a.cargo);e.stock[k]-=n;b.inventory[k]+=n;a.cargo+=n;}b.projectCargo=true;a.energy-=economyEffects(a).actionCost;}
@@ -83,6 +86,7 @@ export function economyAction(w:World,a:Agent,action:number,emit:Emit){
 }
 export function economyAfterTurn(w:World){
   if(!w.economy)return;
+  needsAfterTurn(w);
   for(const a of w.agents){const b=a.economy!;if(!a.recovery&&(a.lastAction===null||a.lastAction===7))b.waitTurns++;if(a.lastAction===6)b.restTurns++;
     if(b.activity&&(a.lastAction===7||a.lastAction===null)&&!w.resources.some(r=>r.stock>0))b.activity.scarcityWait++;
     if(b.firstRespec===null&&(w.economy.version==='spark-economy-v1'||(b.startingResearch||0)<3)&&a.development&&researchBalance(a.development)>=3)b.firstRespec=w.turn;
@@ -137,7 +141,7 @@ export function chooseBotAction(w:World,a:Agent,sharedAlloyDemand?:number):numbe
 /** The frame is a capacity investment, justified by observed full loads and remaining work. */
 export function frameWorthMaking(w:World,a:Agent):boolean {
   const e=w.economy!,b=a.economy!;
-  if(!e.toolsEnabled||b.controller!=='reference-bot'||b.toolLife>0||!b.activity)return false;
+  if(!e.toolsEnabled||!['reference-bot','needs-bot'].includes(b.controller)||b.toolLife>0||!b.activity)return false;
   const fullLoads=b.activity.recentFullLoads.filter(turn=>w.turn-turn<=600).length;
   const available=w.resources.reduce((n,r)=>n+r.stock,0),renewable=w.resources.filter(r=>r.typeId==='fiber').length*Math.floor(600/w.config.regeneration);
   const share=(available+renewable)/w.agents.length;

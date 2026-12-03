@@ -4,7 +4,7 @@ import type {Agent,World} from './types.ts';
 /** Simulates player build decisions only for isolated, explicitly opted-in reference bots. */
 export function reviewBotBuild(w:World,a:Agent){
   const mode=w.lab?.config.development,d=a.development,b=a.economy,s=b?.activity;
-  if(w.lab?.version!=='spark-lab-v2'||!mode||mode==='fixed'||b?.controller!=='reference-bot'||!s||!d||d.pending||a.recovery||a.cargo||a.x!==w.depot.x||a.y!==w.depot.y||w.turn-s.lastReview<300)return;
+  if((!w.lab||!['spark-lab-v2','spark-lab-v3'].includes(w.lab.version))||!mode||mode==='fixed'||(!b||b.controller==='player-policy')||!s||!d||d.pending||a.recovery||a.cargo||a.x!==w.depot.x||a.y!==w.depot.y||w.turn-s.lastReview<300)return;
   s.lastReview=w.turn;
   const proposed={...d.allocation},priority=b.profile==='power'?['efficiency','carrying','reserve','tolerance','recovery']:b.profile==='resilience'?['efficiency','tolerance','recovery','reserve','carrying']:['efficiency','reserve','carrying','tolerance','recovery'];
   const room=(id:string)=>d.unlocked.includes(id)&&proposed[id]<investmentLimit(id,d);

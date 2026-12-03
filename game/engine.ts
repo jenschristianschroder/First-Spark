@@ -7,6 +7,7 @@ import {effects,awardProgress,createDevelopment} from './development.ts';
 import type {Development} from './development.ts';
 import { chooseAction, random } from '../public/policy.mjs';
 import type {Agent,Config,World,Model,GameEvent} from './types.ts';
+import {chooseNeedsAction,needsContext} from './needs.ts';
 import {economyEffects,economyLegal,economyBeforeTurn,economyAfterTurn,economyRegenerate,economyGather,economyDeposit,economyLoseCargo,economyRest,economyAction,chooseBotAction,alloyDemand} from './economy.ts';
 export const RULES_VERSION='spark-grid-v5';
 export const EVENT_HISTORY_LIMIT=500;
@@ -34,7 +35,7 @@ export function enableDevelopment(w:World,scope:Development['scope']='sandbox',s
 }
 export function agentEffects(a:Agent) { return a.economy?economyEffects(a):a.development?effects(a.development.allocation):{...effects(),capacity:a.capacity}; }
 export function legalActions(w:World,a:Agent):boolean[] {
-  if(a.recovery>0) return [false,false,false,false,false,false,false,true,...(w.economy?Array(4).fill(false):[])];
+  if(a.recovery>0) return [false,false,false,false,false,false,false,true,...(w.economy?Array(w.economy.version==='spark-economy-v3'?6:4).fill(false):[])];
   return [a.y>0,a.x<w.size-1,a.y<w.size-1,a.x>0,a.cargo<a.capacity&&w.resources.some(r=>r.x===a.x&&r.y===a.y&&r.stock>0),a.cargo>0&&a.x===w.depot.x&&a.y===w.depot.y,true,true,...economyLegal(w,a)];
 }
 export function observe(w:World,a:Agent):number[] {
@@ -55,7 +56,7 @@ export function addEvent(w:World,text:string,kind:GameEvent['kind']='system',age
 export function stepWorld(w:World,model:Model,manual?:number,experience?:Transition[]):void {
   w.turn++;
   const legacy=w.lab?.version==='spark-lab-v1';
-  if(!legacy&&w.rulesVersion)w.rulesVersion=w.economy?'spark-grid-v5+economy-v2':RULES_VERSION;
+  if(!legacy&&w.rulesVersion)w.rulesVersion=w.economy?(w.economy.version==='spark-economy-v3'?'spark-grid-v5+economy-v3':'spark-grid-v5+economy-v2'):RULES_VERSION;
   economyBeforeTurn(w,addEvent);
   for(const a of w.agents){const d=a.development;if(d?.pending&&d.pending.effectiveTurn<=w.turn){const pending=d.pending;d.allocation=pending.allocation;d.buildRevision=pending.buildRevision;const receipt=d.receipts.find(r=>r.requestId===pending.requestId);if(receipt)receipt.status='active';d.pending=null;const e=agentEffects(a);a.capacity=e.capacity;a.energy=Math.min(a.energy,e.maxEnergy);if(a.id==='agent-1')addEvent(w,`Build ${d.buildRevision} is active.`);}}
 
@@ -70,7 +71,9 @@ export function stepWorld(w:World,model:Model,manual?:number,experience?:Transit
   const gathered=new Map<string,number>();
   // Selection intents share one snapshot; transaction application still revalidates demand.
   const sharedAlloyDemand=w.economy?.version==='spark-economy-v2'?alloyDemand(w):undefined;
+  const needs=w.economy?.version==='spark-economy-v3'?needsContext(w):null;
   const selections=w.agents.filter(a=>!recovering.has(a.id)).flatMap(a=>{
+    if(a.economy?.controller==='needs-bot')return [{a,decision:null,action:chooseNeedsAction(w,a,needs!)}];
     if(a.economy?.controller==='reference-bot')return [{a,decision:null,action:chooseBotAction(w,a,sharedAlloyDemand)}];
     const wasIdle=a.instructions?.memory.lastDecision?.selection==='idle',decision=a.instructions?decideGoal(w,a,legalActions(w,a).slice(0,8),!!experience):null,override=a.id==='agent-1'&&manual!==undefined;
     if(a.instructions&&!decision&&!override){a.lastAction=null;if(a.id==='agent-1'&&!wasIdle)addEvent(w,a.instructions.memory.message,'system',a.id,a.instructions.memory.lastDecision);return [];}
@@ -90,7 +93,10 @@ export function stepWorld(w:World,model:Model,manual?:number,experience?:Transit
     for(let i=gatherers.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[gatherers[i],gatherers[j]]=[gatherers[j],gatherers[i]];}
     for(const {a} of gatherers){a.energy-=agentEffects(a).actionCost;if(r.stock>0){a.cargo++;r.stock--;gathered.set(a.id,(gathered.get(a.id)||0)+1);economyGather(w,a,r.typeId);}else addEvent(w,'Gather failed: another agent used the remaining stock.','action',a.id);}
   }
-  for(const {a,action,decision} of selections) {
+  // Rotate shared transactions in needs worlds so one identifier cannot always spend first.
+  const offset=needs&&selections.length?w.turn%selections.length:0;
+  const transactions=offset?[...selections.slice(offset),...selections.slice(0,offset)]:selections;
+  for(const {a,action,decision} of transactions) {
     const delivery=action===5?economyDeposit(w,a):0;
     if(action===5){a.delivered+=delivery;a.cargo=0;a.energy-=agentEffects(a).actionCost;}
     if(action===6)a.energy=Math.min(agentEffects(a).maxEnergy,a.energy+economyRest(w,a));
@@ -102,9 +108,9 @@ export function stepWorld(w:World,model:Model,manual?:number,experience?:Transit
     if(a.development){const delta=a.delivered-(deliveredBefore.get(a.id)??a.delivered),prior=a.development.growth?.productiveActions||0;const earned=legacy?awardProgress(a.development,w.turn,a.x,a.y,delta):awardLifetimeProgress(a.development,w.turn,a.x,a.y,delta,{action,gathered:gathered.get(a.id)||0,work});if(a.economy?.activity)a.economy.activity.productive+=(a.development.growth?.productiveActions||0)-prior;if(a.id==='agent-1')for(const g of earned)addEvent(w,`${g.label}: +${g.points} points, +${g.research} research.`,'progress',a.id);}
     if(decision){const transition=finishGoal(w,a,decision,legalActions(w,a).slice(0,8));if(experience)experience.push(transition);}
     if(action===5)addEvent(w,`Delivered ${delivery} resource${delivery===1?'':'s'} to the depot.`,'delivery',a.id,a.instructions?.memory.lastDecision);
-    else if(a.id==='agent-1')addEvent(w,(actionNames[action]||a.economy?.reason||'Worked')+'.','action',a.id,a.economy?.controller==='reference-bot'?undefined:a.instructions?.memory.lastDecision);
+    else if(a.id==='agent-1')addEvent(w,(actionNames[action]||a.economy?.reason||'Worked')+'.','action',a.id,a.economy&&a.economy.controller!=='player-policy'?undefined:a.instructions?.memory.lastDecision);
   }
-  if(!legacy&&!experience&&!w.practice)for(const a of w.agents)if(a.development&&(a.economy?.controller==='reference-bot'||a.instructions?.active&&!['complete','stuck'].includes(a.instructions.memory.status))){const g=recoveryResearch(a.development,w.turn);if(g&&a.id==='agent-1')addEvent(w,`${g.label}: +${g.research} research.`,'progress',a.id);}
+  if(!legacy&&!experience&&!w.practice)for(const a of w.agents)if(a.development&&(a.economy&&a.economy.controller!=='player-policy'||a.instructions?.active&&!['complete','stuck'].includes(a.instructions.memory.status))){const g=recoveryResearch(a.development,w.turn);if(g&&a.id==='agent-1')addEvent(w,`${g.label}: +${g.research} research.`,'progress',a.id);}
   economyAfterTurn(w);
 }
 export function evaluate(model:Model,seeds:number[],turns=300) {

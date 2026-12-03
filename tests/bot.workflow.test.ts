@@ -25,13 +25,13 @@ describe('durable bot simulation orchestration',()=>{
     const prior=process.env.DATABASE_URL;process.env.DATABASE_URL='postgres://workflow-fixture';
     const f=await fixture({startExperiment:startSimulation});(globalThis as any).__firstSparkWorkflowStore=f.DB;
     try{
-      const created=await f.request('/experiments',{config:{...config,mode:'persistent',development:'adaptive',pace:0,horizon:1100},requestId:crypto.randomUUID()});expect(created.status).toBe(201);
+      const created=await f.request('/experiments',{config:{...config,mode:'needs',development:'adaptive',pace:0,horizon:1100},requestId:crypto.randomUUID()});expect(created.status).toBe(201);
       const begun=await command(f,created.data,'start');expect(begun.status).toBe(200);
       const row=await f.DB.prepare('SELECT lease,state FROM runs WHERE id=$1').bind(created.data.id).first<any>();
       const state=JSON.parse(row!.state),job=state.lab.execution.workflowId;
       expect(await startSimulation(created.data.id,'owner',row!.lease,0)).toBe(job);
       await getRun(job).returnValue;
-      const finished=(await f.request(path(created.data))).data;expect(finished.status).toBe('completed');expect(finished.state.turn).toBe(1100);expect(finished.state.lab.results).toHaveLength(1);expect(finished.timed_turns).toBe(1100);
+      const finished=(await f.request(path(created.data))).data;expect(finished.status).toBe('completed');expect(finished.state.turn).toBe(1100);expect(finished.state.lab.results).toHaveLength(1);expect(finished.timed_turns).toBe(1100);expect(finished.state.lab.version).toBe('spark-lab-v3');expect(finished.state.lab.results[0].needs.decisions).toBeGreaterThan(0);const report=(await f.request(path(created.data)+'/lab-report')).data;expect(report.results[0].needs.agents).toHaveLength(10);
     }finally{await (f.DB as typeof f.DB & {close:()=>Promise<void>}).close();delete (globalThis as any).__firstSparkWorkflowStore;if(prior===undefined)delete process.env.DATABASE_URL;else process.env.DATABASE_URL=prior;}
   });
   it('pause invalidates a sleeping workflow and a new start resumes the saved checkpoint',async()=>{

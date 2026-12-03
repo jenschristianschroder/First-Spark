@@ -12,6 +12,7 @@ import {aiState,validateAiConfig} from './world-ai.ts';
 import type {AiGenerator,AiAvailability} from './world-ai.ts';
 import {evaluateWorldAI} from './world-ai-job.ts';
 import {validateLabConfig,createLabWorld,labCase,caseCount,LabError} from './simulation-lab.ts';
+import {labViewState} from './lab-view.ts';
 import {controlLab} from './lab-api.ts';
 import type {LabLaunch} from './lab-api.ts';
 export const SESSION_BUDGET_MS=240_000;
@@ -28,7 +29,7 @@ export function identity(_request:Request,env:Env):Identity {
 }
 function requireAdmin(user:Identity){if(!user.admin)throw new HttpError(403,'Administrator access is required.');}
 function rowRun(row:Record<string,unknown>):Run {const run={...row,state:JSON.parse(String(row.state))} as unknown as Run;run.state.ai??=aiState(run.state.turn);return run;}
-function view(run:Run){return {...run,owner_id:undefined,lease:undefined,lease_until:undefined,visuals:describeWorld(run.state),legalActions:legalActions(run.state,run.state.agents[0]),observation:observe(run.state,run.state.agents[0])};}
+function view(run:Run){return {...run,state:labViewState(run.state),owner_id:undefined,lease:undefined,lease_until:undefined,visuals:describeWorld(run.state),legalActions:legalActions(run.state,run.state.agents[0]),observation:observe(run.state,run.state.agents[0])};}
 async function body(request:Request,limit=100_000) {
   if(Number(request.headers.get('content-length'))>limit)throw new HttpError(413,'Request is too large.');
   const text=await request.text();if(text.length>limit)throw new HttpError(413,'Request is too large.');
@@ -150,7 +151,7 @@ export async function gameApi(request:Request,env:Env,ctx:{waitUntil:(promise:Pr
       const count=await db.prepare("SELECT COUNT(*)::int AS n FROM runs WHERE owner_id=$1 AND state::jsonb ? 'lab'").bind(user.id).first<{n:number}>();
       if((count?.n||0)>=100)throw new LabError('This prototype retains up to 100 bot simulation series. Export reports before extending the retention limit.');
       const state=createLabWorld(config,{runId:source.id,revision:source.revision,agent}),run=freshRun(user.id,source.model_id,'admin',config.seeds[0],config.population,state);
-      run.id=id;run.name=`${config.population} agents · ${config.horizon.toLocaleString('en-US')} turns · ${config.mode==='persistent'?config.development:'baseline'} · frames ${config.toolsEnabled?'on':'off'} · ${config.includeSpark?'Spark included':'bots only'} · ${caseCount(state.lab!)} trials`;run.horizon=config.horizon;run.pace=config.pace;
+      run.id=id;run.name=`${config.population} agents · ${config.horizon.toLocaleString('en-US')} turns · ${config.mode==='needs'?'survive and prosper':config.mode==='persistent'?config.development:'baseline'} · frames ${config.toolsEnabled?'on':'off'} · ${config.includeSpark?'Spark included':'bots only'} · ${caseCount(state.lab!)} trials`;run.horizon=config.horizon;run.pace=config.pace;
       await insertRun(db,run);return json(view(run),201);
     }
     if(path==='/bootstrap'&&request.method==='GET') {
@@ -185,7 +186,7 @@ export async function gameApi(request:Request,env:Env,ctx:{waitUntil:(promise:Pr
       if(request.method==='GET'&&!op){const result=view(run);return json(url.searchParams.has('fixture')?{...result,visuals:[...result.visuals,...syntheticVisuals(run.state.size,url.searchParams.get('fixture')==='dense')]}:result);}
       if(run.state.lab){
         requireAdmin(user);
-        if(request.method==='GET'&&op==='lab-report'){const lab=run.state.lab;return json({id:run.id,name:run.name,status:run.status,exportedAt:new Date().toISOString(),complete:lab.results.length===caseCount(lab),completedTrials:lab.results.length,totalTrials:caseCount(lab),labVersion:lab.version,serverBudgetSeconds:lab.budgetSeconds??lab.config.budgetSeconds,rulesVersion:run.state.rulesVersion,config:lab.config,source:{runId:lab.source.runId,revision:lab.source.revision,policyVersion:lab.source.agent.instructions?.policy.version,policyUpdates:lab.source.agent.instructions?.policy.updates},results:lab.results,caseIndex:lab.caseIndex,turn:run.state.turn,elapsedMs:run.elapsed_ms,timedTurns:run.timed_turns,worldAI:'disabled',participants:'One owner; reference bots and optional frozen Spark copy',rewards:'isolated; never adopted into the player world'});}
+        if(request.method==='GET'&&op==='lab-report'){const lab=run.state.lab;return json({id:run.id,name:run.name,status:run.status,exportedAt:new Date().toISOString(),complete:lab.results.length===caseCount(lab),completedTrials:lab.results.length,totalTrials:caseCount(lab),labVersion:lab.version,serverBudgetSeconds:lab.budgetSeconds??lab.config.budgetSeconds,rulesVersion:run.state.rulesVersion,config:lab.config,source:{runId:lab.source.runId,revision:lab.source.revision,policyVersion:lab.source.agent.instructions?.policy.version,policyUpdates:lab.source.agent.instructions?.policy.updates},results:lab.results,caseIndex:lab.caseIndex,turn:run.state.turn,elapsedMs:run.elapsed_ms,timedTurns:run.timed_turns,worldAI:'disabled',participants:lab.version==='spark-lab-v3'?'One owner; needs-based bots with utility planning and outcome memory':'One owner; reference bots and optional frozen Spark copy',rewards:'isolated; never adopted into the player world'});}
         if(request.method==='POST'&&op==='control')return json(view(await controlLab(run,await body(request),{read:()=>readRun(db,id,user.id),save:(r,v)=>saveRun(db,r,v),model:()=>modelFor(db,run.model_id,user.id)},env.startExperiment)));
         if(request.method==='POST'&&op==='lab-replay'){
           const b=await body(request),lab=run.state.lab,index=Number(b.index);

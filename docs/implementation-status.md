@@ -1,5 +1,7 @@
 # Prototype implementation status
 
+**Survival and prosperity milestone (2026-12-03):** added isolated lab v3 with a utility planner, initially empty outcome memory, condition and maintenance, bounded insulation/transport improvements, deliberate conservation, decision inspection and wellbeing reports. Existing player policies and historical lab v1/v2 remain unchanged. See [mechanics and limits](survival-and-prosperity.md). Validation and preview release checks are recorded below.
+
 **Bot studio scrolling fix (2026-12-03):** the fixed-height desktop shell now gives Bot simulations a bounded, keyboard-focusable scroll area; the mobile layout retains document scrolling above the bottom navigation. The [protected preview](https://first-spark-preview-jcschrod.vercel.app/) serves READY deployment `dpl_J6WrtDxzVE23GavUSt9nuBqmg3dN`, runtime commit `e4f17f39a3430f9d367beea5a48fa072296cc7b4`. Production bundling passed; hosted health, unsigned API rejection and the actual desktop/mobile CSS rules were verified, including the stable alias's current stylesheet. Signed-in browser interaction was not retested. The release records below describe preceding revisions.
 
 **Protected preview release:** [stable preview](https://first-spark-preview-jcschrod.vercel.app/) now points to READY deployment `dpl_CUMtnA3s1pfhCwrii54sdjYFaUMd`, runtime commit `656995da9d074ca1835fdb88716856b6c443a8ea`. The [immutable deployment](https://first-spark-8hrd6sx4v-jcschrod.vercel.app/) was built without restoring the previous build cache. Hosted checks confirmed ready/200 health with Workflow metadata, 401 for unsigned experiment access, 200 for the app, and current JavaScript containing persistent-world controls, unlimited pace, mastery, budget extension and the year horizon. The stable alias serves the same asset hashes. Production remains unchanged and requires the owner's GitHub approval. Authenticated end-to-end use of the new controls and browser/device QA remain unverified.
@@ -36,6 +38,22 @@ The earlier resource-visibility [protected preview](https://first-spark-preview-
 **Earlier agent reliability update:** progress-aware stall recovery, richer v2 observations, terminal failure learning, matched practice validation with best-checkpoint adoption, and inspectable/exportable action logs extend the briefing prototype. Existing v1 learned policies are archived and require fresh practice; builds, inventory, active briefings and earned ledgers are preserved. See [the exact contract, migration and evidence](agent-briefings.md). The earlier protected preview on runtime commit `21d12f8` passed database, authentication, v2 policy and Worker asset checks.
 
 Updated 2026-12-03. This is a working prototype, not a declaration that the M0 acceptance gates or the V1 design are complete.
+
+## Survival and prosperity validation (2026-12-03)
+
+All 87 Node game/API tests and two compiled Workflow tests passed. The Workflow completion check now creates a needs-based series, advances it without browser polling, and exports per-participant evidence; pause/resume still covers historical reference runs. The three original lab v1 golden digests pass. Separate matched 1/10/100-agent persistent v2 checks against the preceding committed source returned byte-identical results (digests `697ea661`, `0f9489cf`, `05555f6b`). Viewer summaries do not mutate authoritative checkpoints; a 100-participant, 12-report fixture stays under the tested 2 MB live-view and 3 MB export budgets. Needs series allow at most 12 trials. Server rendering of the actual inspector and results verifies condition-meter, empty-memory, decision-history and wellbeing content. Interactive signed-in device testing remains outstanding.
+
+Exact local needs-engine day runs used mixed adaptive builds, frames/station enabled, no Spark, no world AI, hazard cost 10, fiber interval 60 and default ore renewal. Conservation, legal actions, research deductions, point entitlements, source isolation and bounded histories were checked every 1,000 turns. These are synthetic mechanics tests, not hosted throughput or retention benchmarks.
+
+| Cohort / scenario | Seeds | Delivered per trial | Mean condition | Secure time | Experiments | Repairs | Recoveries |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 10 / balanced | 42–44 | 1,412 / 1,434 / 1,456 | 84.9–85.0% | >99.9% | 80 each | 110 / 110 / 112 | 0 |
+| 100 / balanced | 42–44 | 7,389 / 7,662 / 7,627 | 85.0–85.1% | 98.0–98.5% | 586 each | 1,658 / 1,792 / 1,772 | 0 |
+| 100 / scarce | 42 | 5,916 | 69.4% | 0.14% | 0 | 2,559 | 0 |
+
+Ten-bot balanced worlds retained only 44–79 depot units at the end, rather than the approximately 18,000 units in the preceding reference trials. Their late steady state is mostly deliberate conservation (98.6–98.9% of all agent-turns); the small material-technique space is exhausted early. The 100-bot scarce world prioritizes maintenance, has no safe experimental surplus, and waits for supplies 43.2% of the time; minimum condition was 39.1%. These are useful contrasting behaviors, but not evidence that the game already supports years of interesting choices. The comparison changes the economy and controller together and cannot isolate the contribution of learning.
+
+The next design work remains broader useful opportunities, demonstrated component-based invention, individual access/ownership, partial perception and a versioned player-learning integration. No production deployment, new credentials or SQL migration is part of this milestone.
 
 ## Implemented experience
 

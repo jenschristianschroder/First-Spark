@@ -1,5 +1,7 @@
 # Game design
 
+The enduring agent motivation is **survive and prosper**: survival, security and increasing useful capability. Gathering and construction are means, not prescribed objectives. The first isolated bot implementation and its limits are defined in [Survival and prosperity](survival-and-prosperity.md).
+
 **Current validation scope (2026-12-03):** the owner is the only human player. [Private bot simulations](bot-simulations.md) supply other participants for testing specialization, scarcity, progression and shared construction. Broader multiplayer remains a future direction; scripted reference bot results do not establish learned invention or human enjoyment.
 
 Status: concept design with V1 baseline, updated 2026-12-02. See [decisions and open questions](decisions.md) for established requirements and proposals. The [V1 behavior specification](v1-specification.md) narrows this longer-term direction into testable milestones.

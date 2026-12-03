@@ -1,5 +1,7 @@
 # World AI and invention
 
+**Implemented precursor (2026-12-03):** [needs-based bot simulations](survival-and-prosperity.md) choose material investments to survive, remain secure and reduce future effort. Their two supported material techniques test useful experimentation; they are not yet component-based inventions.
+
 Status: proposed design, updated 2026-12-02. AI-generated world development is established direction; the mechanisms and invention scope below require prototyping. The [V1 behavior specification](v1-specification.md) provides the initial proposed operation vocabulary and admin parameter bounds.
 
 The world manager must use **OpenAI**, as confirmed by the user. The first implemented subset covers resources and temporary hazards in isolated admin tests; see [OpenAI implementation](openai-world-manager.md). The broader development and invention vocabulary remains proposed.
@@ -92,7 +94,7 @@ Useful discoveries could become shared or traded designs. Reproducibility means 
 
 An effect outside the existing rules needs a new implementation. A larger AI could propose a rule or code extension, but it would require isolated testing, resource limits, compatibility checks, and a deliberate release into the shared simulation. Arbitrary generated code execution is outside the first prototype.
 
-Small models learning useful invention within phone-sized training budgets remain an unproven part of this design. Start with demonstrations, constrained experiments, and held-out construction tasks; measure improvement rather than promising unrestricted creativity.
+Small models learning useful invention within phone-sized training budgets remain an unproven part of this design. Start with untrained agents, property-defined capabilities, constrained experiments, and held-out construction tasks; measure improvement rather than promising unrestricted creativity.
 
 ## Research and world history
 

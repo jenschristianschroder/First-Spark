@@ -1,5 +1,7 @@
 # Solo bot simulation prototype
 
+**New milestone (2026-12-03):** new series default to **Survive and prosper**, an isolated needs-based planner with condition, maintenance, material experiments and observable outcome memory. Historical baseline and persistent reference worlds remain available. See [the exact mechanics, inspection and compatibility contract](survival-and-prosperity.md).
+
 Implemented direction, 2026-12-03. The owner is the only human player during this validation stage. All other participants are simulated bots. No additional accounts, invitations or public multiplayer rollout are required. The owner's original agent, inventory, policy and progression remain separate from experiment copies.
 
 ## Current experiment modes

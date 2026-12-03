@@ -1,5 +1,7 @@
 # Continuing progression and a persistent world
 
+The next milestone adds [survival, security and prosperity](survival-and-prosperity.md) in a separately versioned needs-based bot mode. Purposeful material use and bounded reserves replace endless collection there; existing persistent reference trials retain their previous rules.
+
 Direction confirmed and first slice implemented on 2026-12-03. First Spark is intended to support the same agent and world for years. A short experiment measures a window of that life; its finish line is not an endgame or a reset of the player's identity. The owner remains the only human tester, with reference bots supplying other participants.
 
 ## Design contract
