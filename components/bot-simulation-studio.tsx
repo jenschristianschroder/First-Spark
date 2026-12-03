@@ -35,7 +35,7 @@ export function BotSimulationStudio(){
   const lab=run?.state.lab,economy=run?.state.economy,object=run?.visuals.find(v=>v.id===selected),running=run?.status==='running',result=lab?.results.find(r=>r.index===report);
   const persistent=config.mode==='persistent',work=config.population*config.horizon*seedCount*config.profiles.length,workLimit=persistent?50_000_000:20_000_000;
   const totalTrials=lab?lab.config.seeds.length*lab.config.profiles.length:0,activeProfile=lab?.config.profiles[lab.caseIndex%lab.config.profiles.length];
-  return <div className="lab-studio">
+  return <div className="lab-studio" role="region" aria-label="Bot simulations" tabIndex={0}>
     <div className="lab-intro"><div><span className="tag blue">Solo testing</span><h2>Bot simulations</h2><p>You are the only human player. Bots provide the other participants in private server simulations.</p></div><button className="button primary" onClick={()=>setSetup(!setup)} aria-expanded={setup}><Plus size={16}/>New series</button></div>
     {error&&<div className="notice error" role="alert">{error}</div>}
     {setup&&<form className="lab-setup" onSubmit={e=>{e.preventDefault();void action(create);}}><div className="row between"><h3>Configure a repeatable experiment</h3><Settings2 size={18}/></div><div className="lab-fields">
