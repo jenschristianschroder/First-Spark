@@ -1,6 +1,6 @@
 # Decisions and open questions
 
-Last updated: 2026-12-02.
+Last updated: 2026-12-03.
 
 This document records the current design intent. It does not establish that a feature is implemented or technically validated.
 
@@ -10,6 +10,10 @@ This document records the current design intent. It does not establish that a fe
 - **Feature under investigation:** a capability discussed as desirable; scope and feasibility remain open.
 - **Proposal:** a suggested way to implement or support the direction, subject to change.
 - **Open:** a decision that has not been made.
+
+## Solo validation decision (2026-12-03)
+
+The owner is the only human player for the next validation stage. Other participants must be simulated bots; do not recruit or require other players. Build the repeatable experiment runner, three-resource economy and shared construction slice described in [Bot simulations](bot-simulations.md). Reference bot behavior must be labeled and must never be installed into the player’s initially untrained agent.
 
 ## Established direction
 

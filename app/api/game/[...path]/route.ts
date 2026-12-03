@@ -4,6 +4,7 @@ import { auth } from '@/lib/auth/server';
 import { getStore } from '@/db';
 import { gameApi } from '@/game/api';
 import {generateWorldAI,worldAiAvailability} from '@/game/world-ai-provider';
+import {startSimulation} from '@/workflows/start-simulation';
 
 export const maxDuration = 300;
 export const dynamic = 'force-dynamic';
@@ -12,7 +13,7 @@ async function handle(request: Request) {
     const { data: session } = await auth.getSession();
     return gameApi(request, {
       DB: getStore(),
-      generateWorldAI,worldAiAvailability,interpretBriefing,
+      generateWorldAI,worldAiAvailability,interpretBriefing,startExperiment:startSimulation,
       user: session?.user ?? null,
       FIRST_SPARK_ADMIN_EMAILS: process.env.FIRST_SPARK_ADMIN_EMAILS,
     }, { waitUntil: promise => after(() => promise) });

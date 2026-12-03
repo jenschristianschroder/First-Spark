@@ -1,5 +1,7 @@
 # Prototype plan
 
+**Solo validation milestone (2026-12-03):** the owner remains the only human player. Use private bot populations for mechanics and population testing; defer recruiting other players. The implemented next slice is [Bot simulations](bot-simulations.md): durable experiments, matched seeds/builds, a three-material economy, equipment and one shared construction project. Reference bots are explicitly scripted; optional Spark uses its saved player policy. Invention and fresh-AI economy comparisons remain separate next experiments.
+
 **Player-loop revision (2026-12-02):** [Agent development](agent-development.md) supersedes demonstration/correction teaching and the one-upgrade progression proposal. Property allocation, earned points, unlockable sub-properties, and research-funded respec are the current direction. Existing teaching-specific fixtures describe the earlier prototype, not the revised acceptance contract. World hosting, simulation, privacy, and graphics requirements continue to apply.
 
 Status: proposed sequence, updated 2026-12-02. A first M0 implementation is available; no full stage gate below is marked complete. See [implementation status](implementation-status.md) for the implemented subset and remaining evidence. This is a learning plan rather than a release schedule or a claim that the full design is feasible. The [V1 behavior specification](v1-specification.md) provides explicit design assumptions and the [acceptance matrix](acceptance-matrix.md) defines measurable gates.

@@ -84,3 +84,46 @@
 
 .resource-key-row>span { min-width: 0; overflow-wrap: anywhere; }
 .inspector-heading h2 { overflow-wrap: anywhere; }
+
+.lab-studio { padding: 24px; max-width: 1500px; margin: 0 auto; }
+.lab-intro,.lab-run-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 22px; }
+.lab-intro h2 { margin: 10px 0 6px; font-size: 24px; font-weight: 500; }
+.lab-intro p,.lab-run-header p { margin: 8px 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.lab-setup,.lab-reports { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 20px; margin: 20px 0; }
+.lab-studio h3,.lab-studio h4 { margin: 0 0 12px; font-size: 16px; }
+.lab-fields { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px 20px; margin: 20px 0; }
+.lab-fields .field { margin: 0; font-size: 14px; }
+.lab-builds { border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: flex; flex-wrap: wrap; gap: 16px; }
+.lab-builds legend { font-size: 14px; padding: 0 6px; }
+.lab-builds label,.lab-options label { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.lab-options { display: grid; gap: 12px; margin: 20px 0; }
+.lab-studio .small-muted { line-height: 1.6; font-size: 13px; }
+.lab-selector { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 24px; }
+.lab-selector .field { flex: 1; margin: 0; max-width: 650px; }
+.lab-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.lab-controls>span { color: var(--muted); margin-left: auto; font-size: 14px; }
+.lab-metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; padding: 20px 0; }
+.lab-metrics>div { padding: 14px; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; }
+.lab-metrics small { display: block; color: var(--muted); font-size: 12px; margin-bottom: 9px; }
+.lab-metrics strong { font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.lab-world { display: grid; grid-template-columns: minmax(0,1fr) 300px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
+.lab-world .map-region { min-height: 510px; }
+.lab-world .world-map { height: 510px; }
+.lab-inspector { padding: 20px; border-left: 1px solid var(--line); min-width: 0; }
+.lab-inspector dl { margin: 0; }
+.lab-inspector dl>div { border-bottom: 1px solid var(--line); padding: 10px 0; font-size: 14px; }
+.lab-inspector dt { color: var(--muted); margin-bottom: 5px; }
+.lab-inspector dd { margin: 0; overflow-wrap: anywhere; line-height: 1.5; }
+.lab-stock { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+.lab-stock p { font-size: 14px; line-height: 1.5; }
+.lab-stock small { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.lab-table-wrap { overflow-x: auto; }
+.lab-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+.lab-table caption { text-align: left; padding: 12px 0; font-weight: 600; }
+.lab-table th,.lab-table td { padding: 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.lab-table thead th { color: var(--muted); font-weight: 500; }
+.lab-table tbody th { font-weight: 500; }
+.lab-result { padding: 18px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; margin-top: 16px; font-size: 14px; line-height: 1.6; }
+.lab-empty { padding: 36px 0; }
+@media(max-width:1050px) { .lab-world { grid-template-columns: minmax(0,1fr) 260px; } .lab-fields { grid-template-columns: repeat(2,minmax(0,1fr)); } .lab-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width:720px) { .lab-studio { padding: 16px; } .lab-intro { align-items: flex-start; flex-direction: column; } .lab-world { grid-template-columns: 1fr; } .lab-inspector { border-left: 0; border-top: 1px solid var(--line); } .lab-world .map-region { min-height: 390px; } .lab-world .world-map { height: 390px; } .lab-selector { flex-wrap: wrap; } .lab-selector .field { flex-basis: 100%; } .lab-fields { grid-template-columns: 1fr; } .lab-run-header { align-items: flex-start; } .lab-controls>span { margin-left: 0; flex-basis: 100%; } }

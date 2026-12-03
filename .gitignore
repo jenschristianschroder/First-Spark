@@ -12,6 +12,8 @@
 # Generated builds and framework state
 /dist/
 /.next/
+/.workflow-data/
+/.workflow-vitest/
 /.vinext/
 /out/
 next-env.d.ts
@@ -48,3 +50,4 @@ yarn-error.log*
 .neon
 !.env.example
 .migration-plan.json
+/.swc

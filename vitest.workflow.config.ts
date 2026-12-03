@@ -1,0 +1,4 @@
+import {defineConfig} from 'vitest/config';
+import {workflow} from '@workflow/vitest';
+
+export default defineConfig({plugins:[workflow()],test:{include:['tests/*.workflow.test.ts'],testTimeout:60000,hookTimeout:30000,fileParallelism:false}});

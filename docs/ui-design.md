@@ -310,3 +310,7 @@ Reviewed 2026-12-02. Apple guidance informs familiar navigation and task present
 - [Apple Human Interface Guidelines: Tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars)
 - [Apple Human Interface Guidelines: Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets)
 - [W3C: Web Content Accessibility Guidelines 2.2](https://www.w3.org/TR/WCAG22/)
+
+## Solo bot simulation studio (2026-12-03)
+
+A private admin destination exposes series creation, scenario/seed/build comparisons, server-time limits, Start/Pause/Step/Stop, saved trials, reports and replay. The map and inspector show actual typed resources, scripted bot identity and purpose, optional Spark policy status, shared depot inventory and field-station progress. Labels distinguish fixed reference behavior from learned player policy and test rewards from live progress. See [Bot simulations](bot-simulations.md) for controls and rules.

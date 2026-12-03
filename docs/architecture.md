@@ -1,5 +1,7 @@
 # Technical architecture
 
+**Bot experiment implementation (2026-12-03):** private bot series now use Vercel Workflow 5 for durable bounded batches and Neon for canonical state/reports, with execution tokens, sequence checks and revision-conditional commits. Existing player and OpenAI admin runs retain their bounded runner. See [the implemented solo test contract](bot-simulations.md); no other human participants are required.
+
 Status: proposed architecture, updated 2026-12-02. The M0 implementation runs on the agreed Vercel and Neon stack; see [implementation status](implementation-status.md). The broader architecture below remains a proposed staged design; performance and scale are unmeasured. Use the [V1 behavior specification](v1-specification.md) and [acceptance matrix](acceptance-matrix.md) as explicit inputs to milestone-specific technical design.
 
 ## Responsibilities

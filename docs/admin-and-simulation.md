@@ -1,5 +1,7 @@
 # Administration and accelerated simulation
 
+**Solo bot experiments (2026-12-03):** [Bot simulations](bot-simulations.md) adds private 1/10/100-participant series, immutable seed/build comparisons, typed materials, shared construction, saved reports and durable Vercel Workflow execution. The owner is the only human participant; other participants are reference bots. The existing OpenAI tests remain separate from this deterministic economy experiment.
+
 **Property-development revision:** [Agent development](agent-development.md) replaces player demonstrations/corrections. Revised test snapshots include catalog/build versions, point entitlement, research, unlocks, and pending activations. Recorded interventions may allocate earned points or request research-funded respec under normal player rules; admin runs never grant live rewards. Freeze a new fixture version when attribute effects change simulation rules.
 
 Status: requirements and proposed design, updated 2026-12-02. An M0 admin console, bounded server runner, and initial OpenAI world manager are implemented; see [implementation status](implementation-status.md). Full acceptance benchmarks remain unrun. The [V1 behavior specification](v1-specification.md) provides concrete proposed rules and parameters; the [acceptance matrix](acceptance-matrix.md) supplies the measurement protocol.

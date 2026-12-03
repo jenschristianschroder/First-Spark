@@ -1,14 +1,20 @@
 # M0 implementation status
 
+**Solo bot validation milestone (2026-12-03):** the owner remains the only human player. A private Bot simulations studio now provides 1/10/100-participant experiments, matched seed/build comparisons, renewable fiber, finite ore, processed alloy, carrying frames and a shared field station. Vercel Workflow orchestrates bounded, replay-safe batches against Neon checkpoints; saved reports, trial replay and optional frozen Spark participation are included. See [the exact mechanics and execution contract](bot-simulations.md). This milestone does not add other human players, live-world rewards from test runs, learned construction, or invention.
+
+All 66 game/API tests, two compiled-workflow integration tests, TypeScript and the production build passed locally. Checks cover material accounting, concurrent actions, untouched source agents, deterministic replay, private API permissions, durable retries, pause races and budget stopping. Compiled workflow integration checks execute the actual workflow and steps against PGlite, replacing only the hosting pool adapter. In nine local 1,200-turn trials (seeds 42–44, populations 1/10/100), every cohort completed the field station. Station completion ranged from turn 122–160 for one bot, 29–47 for ten bots, and 29–40 for 100 bots. These are engine/SQL checks, not the formal hosted six-hour speed gate or human usability evidence.
+
 **Resource visibility update implemented:** depleted deposits have dashed outlines, empty stock bars and a zero badge. Selecting a deposit shows exact stock and replenishment timing; overlapping objects have a chooser. A shared type definition supplies names, symbols, shapes and palette roles for future resource types. Current worlds still simulate one generic material. This update requires no migration or additional retraining. See [the resource display contract](ui-design.md#implemented-resource-presentation-2026-12-02).
 
-The [protected preview](https://first-spark-preview-jcschrod.vercel.app/) is READY on runtime commit `4d13da702be2f7a9b11e6b5708da0aaf443178a9`, deployment `dpl_FPuG2YYMfvcfAduqjKr7MayX8DJh`. Hosted checks returned ready/200 for health, 401 for the unsigned game API, and 200 for the app and resource styles. All 57 automated tests, TypeScript and production bundling passed locally; map/inspector server-render checks also passed. Interactive device and screen-reader QA remains outstanding. Production needs a new deployment from updated main and remains gated by owner approval; the older pending workflow #11 predates both this update and the reliability fixes.
+The earlier resource-visibility [protected preview](https://first-spark-preview-jcschrod.vercel.app/) was verified on runtime commit `4d13da702be2f7a9b11e6b5708da0aaf443178a9`, deployment `dpl_FPuG2YYMfvcfAduqjKr7MayX8DJh`. Hosted checks returned ready/200 for health, 401 for the unsigned game API, and 200 for the app and resource styles. All 57 automated tests, TypeScript and production bundling passed locally; map/inspector server-render checks also passed. Interactive device and screen-reader QA remains outstanding. Production needs a new deployment from updated main and remains gated by owner approval; the older pending workflow #11 predates both this update and the reliability fixes.
 
 **Earlier agent reliability update:** progress-aware stall recovery, richer v2 observations, terminal failure learning, matched practice validation with best-checkpoint adoption, and inspectable/exportable action logs extend the briefing prototype. Existing v1 learned policies are archived and require fresh practice; builds, inventory, active briefings and earned ledgers are preserved. See [the exact contract, migration and evidence](agent-briefings.md). The earlier protected preview on runtime commit `21d12f8` passed database, authentication, v2 policy and Worker asset checks.
 
-Updated 2026-12-02. This is a working prototype, not a declaration that the M0 acceptance gates or the V1 design are complete.
+Updated 2026-12-03. This is a working prototype, not a declaration that the M0 acceptance gates or the V1 design are complete.
 
 ## Implemented experience
+
+- Private solo bot series with a typed resource economy, visible construction, matched comparisons and durable Vercel Workflow execution; no additional human participants.
 
 - Private authenticated access, user-owned worlds/models, and a server-configured admin email allowlist. The browser cannot assign itself an administrator role.
 - A 500-event action log with factual decision diagnostics, filtering and JSON export; completion/stalls are explicit idle states with no fabricated Wait decisions or idle research.
@@ -26,7 +32,7 @@ Updated 2026-12-02. This is a working prototype, not a declaration that the M0 a
 
 The prototype uses the agreed Vercel and Neon stack: standard Next.js on Vercel Fluid Compute, Neon Postgres, and Neon Auth. Both application functions and database are in Frankfurt. All deployments require Vercel Authentication; the game additionally validates a Neon session. The old Sites deployment is superseded. `game/engine.ts` and `public/policy.mjs` are independent of the hosting adapter. There is no browser world simulation or advance-on-poll implementation.
 
-A start command acquires a revision-checked run lease and registers server work with Next.js `after()`. A server task processes and persists turns for at most four minutes, then pauses with a visible reason; Resume starts another bounded session. Closing the viewer does not drive or cancel the job. A failed/expired lease is exposed as interrupted and can resume from the last persisted state. This is bounded prototype execution, not a durable queue or a continuous live-world service.
+For ordinary player and legacy OpenAI admin runs, a start command acquires a revision-checked run lease and registers server work with Next.js `after()`. A server task processes and persists turns for at most four minutes, then pauses with a visible reason; Resume starts another bounded session. Closing the viewer does not drive or cancel the job. A failed/expired lease is exposed as interrupted and can resume from the last persisted state. This is bounded prototype execution, not a durable queue or a continuous live-world service.
 
 The game route sets a 300-second function limit, leaving time beyond the 240-second simulation budget for setup and checkpointing. The browser polls confirmed state; it never supplies the logical clock. CPU/provider limits can reduce achieved speed or interrupt a session. Achieved pace uses only timed automatic turns and elapsed execution, excluding manual demonstration turns. The UI distinguishes the requested multiplier from that measurement. The full six-hour 100x and fresh-AI 10x benchmark protocols remain unrun.
 
@@ -56,21 +62,21 @@ The protected Vercel preview passed database readiness, synthetic verified-admin
 
 | Area | Current boundary | Next work |
 | --- | --- | --- |
-| Background execution | Explicit four-minute sessions with retained state and manual resume | Durable scheduled work with recovery and full disconnected-duration tests |
+| Background execution | Durable Workflow batches for bot series; explicit four-minute sessions for ordinary player and OpenAI admin runs | Full hosted disconnected-duration tests and extend durable execution to the other run types |
 | Player development | Property allocation, versioned effects, earned points/research/unlocks, respec, and build comparisons implemented | Balance through playtests; broaden instruction/learning evaluation and device checks; implement invention effects |
-| Accounts and deployment | One conceptual agent per account; isolated practice/test copies and selected practice policy | M1 persistent shared region, one live deployment, economic transactions, and backups |
+| Accounts and deployment | One continuing player agent; private single-owner bot cohorts and isolated practice/test copies | Broader persistent-world transactions and backups; additional human players are deferred |
 | World AI | OpenAI integration, bounded resource/hazard operations, admin configuration, audit, and failure/spend handling in isolated tests | Recorded replay controls, durable jobs, shared-world behavior, provider budget integration, repeated comparisons, and full M2 gate |
-| Invention | Generic renderer and labeled synthetic geometry | Actual construction and invention gameplay in later stages |
+| Invention | Typed material processing, carrying frames and one fixed shared construction recipe in bot simulations | Component-based invention and learned construction; a fixed recipe is not an invention |
 | Graphics fixtures | Basic unfamiliar/dense geometry display | Full R0–R2 workload manifests, separate relationship counts, device budgets, fallback fuzzing, and frame measurements |
 | Accessibility | Semantic controls/object list, labels, keyboard map controls, dialog focus, reduced motion | Screen-reader and full WCAG audits; larger text and narrow-screen review |
 | Data retention | Saved Neon runs/models/traces/allocation ledgers and legacy device-local checkpoints | Cleanup quotas, explicit retention/backup/deletion policies, and owner-controlled lesson sync |
-| Comparisons | Active/draft builds tested for 120 matched server turns; practice checkpoints measured on 12 matched validation scenarios with retained best policies; outcomes discarded | Full parameter comparisons, recorded intervention schedules, and benchmark reports |
+| Comparisons | Bot series compare fixed builds across seeds with durable reports/replay; existing 120-turn build checks and 12-scenario practice validation remain | Recorded intervention schedules, fresh/recorded OpenAI economy comparisons, and formal benchmark reports |
 
 Recovery has a base of ten subsequent turns without decisions, reduced by the recovery-rate property for newly started recoveries. Existing countdowns keep their original duration. Configuration edits apply to future decisions; a regeneration interval change schedules its next occurrence from the editing boundary plus the new interval. Resolve any interpretation differences against the behavior specification before freezing formal fixtures.
 
 ## Development and operations
 
-Use Node.js 24+. Install the locked dependencies with `npm ci`, then run `npm run typecheck`, `npm test`, and `npm run build`.
+Use Node.js 24+. Install the locked dependencies with `npm ci`, then run `npm run typecheck`, `npm test`, `npm run test:workflow`, and `npm run build`.
 
 Copy `.env.example` to an ignored `.env.local`. Configure `DATABASE_URL` with a pooled Neon URL and `DATABASE_URL_UNPOOLED` with the direct URL. Generate the session cookie secret with `openssl rand -base64 32`. Supply the branch's `NEON_AUTH_BASE_URL`. Use `npm run db:generate` when changing the Drizzle schema and `npm run db:migrate` to apply versioned SQL. Test migrations on an isolated Neon branch before production. Production and preview use different Neon branches.
 

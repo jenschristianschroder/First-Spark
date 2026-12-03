@@ -11,9 +11,12 @@ import type {SqlStore} from '../db/store.ts';
 import {aiState,validateAiConfig} from './world-ai.ts';
 import type {AiGenerator,AiAvailability} from './world-ai.ts';
 import {evaluateWorldAI} from './world-ai-job.ts';
+import {validateLabConfig,createLabWorld,labCase,caseCount,LabError} from './simulation-lab.ts';
+import {controlLab} from './lab-api.ts';
+import type {LabLaunch} from './lab-api.ts';
 export const SESSION_BUDGET_MS=240_000;
 type SessionUser={id:string;email:string;emailVerified:boolean};
-type Env={DB?:SqlStore;user?:SessionUser|null;FIRST_SPARK_ADMIN_EMAILS?:string;generateWorldAI?:AiGenerator;interpretBriefing?:BriefingGenerator;worldAiAvailability?:()=>Promise<AiAvailability>};
+type Env={DB?:SqlStore;user?:SessionUser|null;FIRST_SPARK_ADMIN_EMAILS?:string;generateWorldAI?:AiGenerator;interpretBriefing?:BriefingGenerator;worldAiAvailability?:()=>Promise<AiAvailability>;startExperiment?:LabLaunch};
 type Identity={id:string;email:string;admin:boolean};
 class HttpError extends Error { status:number; constructor(status:number,message:string){super(message);this.status=status;} }
 function json(value:unknown,status=200){return Response.json(value,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});}
@@ -31,11 +34,11 @@ async function body(request:Request,limit=100_000) {
   const text=await request.text();if(text.length>limit)throw new HttpError(413,'Request is too large.');
   try{const value=JSON.parse(text);if(!value||typeof value!=='object'||Array.isArray(value))throw new Error();return value;}catch{throw new HttpError(400,'Invalid JSON request.');}
 }
-async function modelFor(db:SqlStore,id:string,owner:string):Promise<Model> {
+export async function modelFor(db:SqlStore,id:string,owner:string):Promise<Model> {
   const row=await db.prepare('SELECT weights FROM models WHERE id = $1 AND owner_id = $2').bind(id,owner).first<{weights:string}>();
   if(!row)throw new HttpError(404,'Model not found.');return validateModel(JSON.parse(row.weights));
 }
-async function readRun(db:SqlStore,id:string,owner:string):Promise<Run> {
+export async function readRun(db:SqlStore,id:string,owner:string):Promise<Run> {
   const row=await db.prepare('SELECT * FROM runs WHERE id = $1 AND owner_id = $2').bind(id,owner).first<Record<string,unknown>>();
   if(!row)throw new HttpError(404,'Run not found.');
   let run=rowRun(row),migrated=false,policyMigrated=false;
@@ -48,12 +51,13 @@ async function readRun(db:SqlStore,id:string,owner:string):Promise<Run> {
   }
   const pending=run.state.briefingAudit?.pending;if(pending&&pending.expiresAt<Date.now()){run.state.briefingAudit!.pending=null;if(!await saveRun(db,run,run.revision))return readRun(db,id,owner);}
   if(run.status==='running'&&run.lease_until<Date.now()) {
+    if(run.state.lab?.execution){run.elapsed_ms=run.state.lab.execution.baseElapsed+Math.max(0,Date.now()-run.state.lab.execution.startedAt);run.state.lab.execution=null;}
     const next={...run,status:'paused' as const,lease:null,lease_until:0,reason:'Execution was interrupted. Resume from the last saved turn.'};
     if(await saveRun(db,next,run.revision))run=next;
   }
   return run;
 }
-async function saveRun(db:SqlStore,run:Run,expected:number):Promise<boolean> {
+export async function saveRun(db:SqlStore,run:Run,expected:number):Promise<boolean> {
   const now=Date.now();
   const result=await db.prepare('UPDATE runs SET state=$1, revision=revision+1, status=$2, model_id=$3, pace=$4, horizon=$5, elapsed_ms=$6, timed_turns=$7, reason=$8, lease=$9, lease_until=$10, updated_at=$11, config_version=$12, last_command=$13 WHERE id=$14 AND owner_id=$15 AND revision=$16').bind(JSON.stringify(run.state),run.status,run.model_id,run.pace,run.horizon,run.elapsed_ms,run.timed_turns,run.reason,run.lease,run.lease_until,now,run.config_version,run.last_command,run.id,run.owner_id,expected).run();
   if(result.changes){run.revision=expected+1;run.updated_at=now;return true;}return false;
@@ -133,11 +137,27 @@ export async function gameApi(request:Request,env:Env,ctx:{waitUntil:(promise:Pr
       if(!request.headers.get('content-type')?.includes('application/json'))throw new HttpError(415,'Use JSON commands.');
     }
     if(path==='/world-ai/status'&&request.method==='GET'){requireAdmin(user);return json(env.worldAiAvailability?await env.worldAiAvailability():{ready:false,transport:'gateway',message:'OpenAI provider is not configured.'});}
+    if(path==='/experiments'&&request.method==='GET'){
+      requireAdmin(user);const result=await db.prepare("SELECT id,name,status,revision,updated_at FROM runs WHERE owner_id=$1 AND state::jsonb ? 'lab' ORDER BY updated_at DESC LIMIT 100").bind(user.id).all();return json(result.rows);
+    }
+    if(path==='/experiments'&&request.method==='POST'){
+      requireAdmin(user);const b=await body(request),config=validateLabConfig(b.config),profile=await ensureProfile(db,user);
+      if(typeof b.requestId!=='string'||!/^[a-zA-Z0-9-]{1,64}$/.test(b.requestId))throw new LabError('Provide a simulation request identifier.');
+      const id=`lab:${user.id}:${b.requestId}`,existing=await db.prepare('SELECT * FROM runs WHERE id=$1 AND owner_id=$2').bind(id,user.id).first<Record<string,unknown>>();
+      if(existing){const prior=rowRun(existing);if(JSON.stringify(prior.state.lab?.config)!==JSON.stringify(config))throw new LabError('This request identifier was already used with other settings.',409);return json(view(prior));}
+      const source=await readRun(db,profile.homeRunId,user.id),agent=source.state.agents[0];
+      if(agent.development?.pending||agent.instructions?.pending)throw new LabError('Activate Spark’s pending build or briefing before taking a test snapshot.',409);
+      const count=await db.prepare("SELECT COUNT(*)::int AS n FROM runs WHERE owner_id=$1 AND state::jsonb ? 'lab'").bind(user.id).first<{n:number}>();
+      if((count?.n||0)>=100)throw new LabError('This prototype retains up to 100 bot simulation series. Export reports before extending the retention limit.');
+      const state=createLabWorld(config,{runId:source.id,revision:source.revision,agent}),run=freshRun(user.id,source.model_id,'admin',config.seeds[0],config.population,state);
+      run.id=id;run.name=`Bot simulation · ${config.scenario} · ${caseCount(state.lab!)} trials`;run.horizon=config.horizon;run.pace=config.pace;
+      await insertRun(db,run);return json(view(run),201);
+    }
     if(path==='/bootstrap'&&request.method==='GET') {
       const profile=await ensureProfile(db,user);
       const [models,runs,evaluation,baseline,active]=await Promise.all([
         db.prepare('SELECT id,label,examples,created_at FROM models WHERE owner_id=$1 ORDER BY created_at DESC LIMIT 30').bind(user.id).all(),
-        db.prepare('SELECT id,name,mode,status,pace,horizon,updated_at FROM runs WHERE owner_id=$1 ORDER BY updated_at DESC LIMIT 30').bind(user.id).all(),
+        db.prepare("SELECT id,name,mode,status,pace,horizon,updated_at FROM runs WHERE owner_id=$1 AND NOT (state::jsonb ? 'lab') ORDER BY updated_at DESC LIMIT 30").bind(user.id).all(),
         db.prepare('SELECT result FROM evaluations WHERE owner_id=$1 ORDER BY created_at DESC LIMIT 1').bind(user.id).first<{result:string}>(),
         modelFor(db,profile.baseline_id,user.id),modelFor(db,profile.active_model_id,user.id)
       ]);
@@ -149,6 +169,7 @@ export async function gameApi(request:Request,env:Env,ctx:{waitUntil:(promise:Pr
       const count=mode==='admin'?Number(b.count||1):1,seed=Number(b.seed??42);
       if(!Number.isInteger(count)||count<1||count>100||!Number.isInteger(seed)||seed<0||seed>2147483647)throw new HttpError(400,'Use 1–100 agents and a valid nonnegative seed.');
       const source=await readRun(db,typeof b.sourceRunId==='string'?b.sourceRunId:profile.homeRunId,user.id);if(source.mode==='admin')requireAdmin(user);
+      if(source.state.lab)throw new LabError('Use Replay trial in Bot simulations to copy a test with its economy and frozen settings.');
       if(source.state.agents[0].development?.pending||source.state.agents[0].instructions?.pending)throw new HttpError(409,'Activate the pending build before copying this world.');
       const modelId=source.model_id;await modelFor(db,modelId,user.id);
       const run=freshRun(user.id,modelId,mode,seed,count);
@@ -157,11 +178,27 @@ export async function gameApi(request:Request,env:Env,ctx:{waitUntil:(promise:Pr
       await insertRun(db,run);return json(view(run),201);
     }
     if(['/models','/evaluate'].includes(path)&&request.method==='POST')throw new HttpError(410,'Demonstration training has been replaced by property allocation.');
-    const match=path.match(/^\/runs\/([^/]+)(?:\/(control|traces|fork|ai-events|build-quote|build|compare|briefing-review|briefing|practice|practice-batch|practice-learn|practice-adopt|practice-evaluate))?$/);
+    const match=path.match(/^\/runs\/([^/]+)(?:\/(control|traces|fork|ai-events|build-quote|build|compare|briefing-review|briefing|practice|practice-batch|practice-learn|practice-adopt|practice-evaluate|lab-report|lab-replay))?$/);
     if(match) {
       const id=decodeURIComponent(match[1]),op=match[2],run=await readRun(db,id,user.id);
       if(run.mode==='admin')requireAdmin(user);
       if(request.method==='GET'&&!op){const result=view(run);return json(url.searchParams.has('fixture')?{...result,visuals:[...result.visuals,...syntheticVisuals(run.state.size,url.searchParams.get('fixture')==='dense')]}:result);}
+      if(run.state.lab){
+        requireAdmin(user);
+        if(request.method==='GET'&&op==='lab-report'){const lab=run.state.lab;return json({id:run.id,status:run.status,rulesVersion:run.state.rulesVersion,config:lab.config,source:{runId:lab.source.runId,revision:lab.source.revision,policyVersion:lab.source.agent.instructions?.policy.version,policyUpdates:lab.source.agent.instructions?.policy.updates},results:lab.results,caseIndex:lab.caseIndex,turn:run.state.turn,elapsedMs:run.elapsed_ms,timedTurns:run.timed_turns,worldAI:'disabled',participants:'One owner; reference bots and optional frozen Spark copy',rewards:'isolated; never adopted into the player world'});}
+        if(request.method==='POST'&&op==='control')return json(view(await controlLab(run,await body(request),{read:()=>readRun(db,id,user.id),save:(r,v)=>saveRun(db,r,v),model:()=>modelFor(db,run.model_id,user.id)},env.startExperiment)));
+        if(request.method==='POST'&&op==='lab-replay'){
+          const b=await body(request),lab=run.state.lab,index=Number(b.index);
+          if(!Number.isInteger(index)||index<0||index>=caseCount(lab)||typeof b.requestId!=='string'||!/^[a-zA-Z0-9-]{1,64}$/.test(b.requestId))throw new LabError('Select a valid trial to replay.');
+          const item=labCase(lab.config,index),state=createLabWorld({...lab.config,seeds:[item.seed],profiles:[item.profile]},lab.source),copy=freshRun(user.id,run.model_id,'admin',item.seed,lab.config.population,state);
+          copy.id=`lab:${user.id}:${b.requestId}`;copy.name=`Bot replay · seed ${item.seed} · ${item.profile}`;copy.horizon=lab.config.horizon;copy.pace=lab.config.pace;
+          const prior=await db.prepare('SELECT * FROM runs WHERE id=$1 AND owner_id=$2').bind(copy.id,user.id).first<Record<string,unknown>>();
+          if(prior){const existing=rowRun(prior),other=existing.state.lab;if(!other||JSON.stringify(other.config)!==JSON.stringify(state.lab!.config)||other.source.runId!==lab.source.runId||other.source.revision!==lab.source.revision)throw new LabError('This request identifier was already used for another replay.',409);return json(view(existing));}
+          const count=await db.prepare("SELECT COUNT(*)::int AS n FROM runs WHERE owner_id=$1 AND state::jsonb ? 'lab'").bind(user.id).first<{n:number}>();if((count?.n||0)>=100)throw new LabError('This prototype retains up to 100 bot simulation series.');
+          await insertRun(db,copy);return json(view(copy),201);
+        }
+        throw new LabError('Bot simulation settings and player snapshots are frozen. Use the simulation controls or create a new series.');
+      }
       if(request.method==='GET'&&op==='ai-events'){requireAdmin(user);const result=await db.prepare('SELECT id,turn,config_version,model,prompt_version,status,proposal,explanation,metrics,created_at FROM world_ai_events WHERE run_id=$1 AND owner_id=$2 ORDER BY created_at DESC LIMIT 20').bind(id,user.id).all();return json(result.rows);}
       if(request.method==='GET'&&op==='traces') {const rows=await db.prepare('SELECT id,turn,action,created_at FROM traces WHERE run_id=$1 AND owner_id=$2 ORDER BY turn DESC LIMIT 20').bind(id,user.id).all();return json(rows.rows);}
       if(request.method==='POST'&&op&&['briefing-review','briefing','practice','practice-batch','practice-learn','practice-adopt','practice-evaluate'].includes(op)){
@@ -237,7 +274,7 @@ export async function gameApi(request:Request,env:Env,ctx:{waitUntil:(promise:Pr
     }
     throw new HttpError(404,'Endpoint not found.');
   } catch(error) {
-    const status=error instanceof HttpError||error instanceof BriefingError?error.status:error instanceof DevelopmentError||error instanceof BriefingValidationError?400:error instanceof Error&&(/model|weights|Hazard|regeneration|World AI/.test(error.message))?400:500;
+    const status=error instanceof HttpError||error instanceof BriefingError||error instanceof LabError?error.status:error instanceof DevelopmentError||error instanceof BriefingValidationError?400:error instanceof Error&&(/model|weights|Hazard|regeneration|World AI/.test(error.message))?400:500;
     if(status===500)console.error(error);
     return json({error:status===500?'The server could not complete this request. Try again.':error instanceof Error?error.message:'Request failed.'},status);
   }
