@@ -1,7 +1,7 @@
 import {briefingCommand,BriefingError,copyInstructions,ensureBriefingFits} from './briefing-api.ts';
 import {createInstructions,migrateInstructions,BriefingValidationError} from './briefing.ts';
 import type {BriefingGenerator} from './briefing.ts';
-import {briefingStop} from './instruction-controller.ts';
+import {briefingStop,resumeRecoverableStall} from './instruction-controller.ts';
 import {createModel,validateModel} from '../public/policy.mjs';
 import {createWorld,stepWorld,observe,legalActions,validateConfig,addEvent,enableDevelopment,RULES_VERSION} from './engine.ts';
 import {DevelopmentError,validateAllocation,quoteBuild,queueBuild,effects,CATALOG_VERSION,PROPERTIES,migrateDevelopment} from './development.ts';
@@ -150,7 +150,7 @@ export async function gameApi(request:Request,env:Env,ctx:{waitUntil:(promise:Pr
       const count=await db.prepare("SELECT COUNT(*)::int AS n FROM runs WHERE owner_id=$1 AND state::jsonb ? 'lab'").bind(user.id).first<{n:number}>();
       if((count?.n||0)>=100)throw new LabError('This prototype retains up to 100 bot simulation series. Export reports before extending the retention limit.');
       const state=createLabWorld(config,{runId:source.id,revision:source.revision,agent}),run=freshRun(user.id,source.model_id,'admin',config.seeds[0],config.population,state);
-      run.id=id;run.name=`Bot simulation · ${config.scenario} · ${caseCount(state.lab!)} trials`;run.horizon=config.horizon;run.pace=config.pace;
+      run.id=id;run.name=`${config.population} agents · ${config.horizon.toLocaleString('en-US')} turns · ${config.mode==='persistent'?config.development:'baseline'} · frames ${config.toolsEnabled?'on':'off'} · ${config.includeSpark?'Spark included':'bots only'} · ${caseCount(state.lab!)} trials`;run.horizon=config.horizon;run.pace=config.pace;
       await insertRun(db,run);return json(view(run),201);
     }
     if(path==='/bootstrap'&&request.method==='GET') {
@@ -185,7 +185,7 @@ export async function gameApi(request:Request,env:Env,ctx:{waitUntil:(promise:Pr
       if(request.method==='GET'&&!op){const result=view(run);return json(url.searchParams.has('fixture')?{...result,visuals:[...result.visuals,...syntheticVisuals(run.state.size,url.searchParams.get('fixture')==='dense')]}:result);}
       if(run.state.lab){
         requireAdmin(user);
-        if(request.method==='GET'&&op==='lab-report'){const lab=run.state.lab;return json({id:run.id,status:run.status,rulesVersion:run.state.rulesVersion,config:lab.config,source:{runId:lab.source.runId,revision:lab.source.revision,policyVersion:lab.source.agent.instructions?.policy.version,policyUpdates:lab.source.agent.instructions?.policy.updates},results:lab.results,caseIndex:lab.caseIndex,turn:run.state.turn,elapsedMs:run.elapsed_ms,timedTurns:run.timed_turns,worldAI:'disabled',participants:'One owner; reference bots and optional frozen Spark copy',rewards:'isolated; never adopted into the player world'});}
+        if(request.method==='GET'&&op==='lab-report'){const lab=run.state.lab;return json({id:run.id,name:run.name,status:run.status,exportedAt:new Date().toISOString(),complete:lab.results.length===caseCount(lab),completedTrials:lab.results.length,totalTrials:caseCount(lab),labVersion:lab.version,serverBudgetSeconds:lab.budgetSeconds??lab.config.budgetSeconds,rulesVersion:run.state.rulesVersion,config:lab.config,source:{runId:lab.source.runId,revision:lab.source.revision,policyVersion:lab.source.agent.instructions?.policy.version,policyUpdates:lab.source.agent.instructions?.policy.updates},results:lab.results,caseIndex:lab.caseIndex,turn:run.state.turn,elapsedMs:run.elapsed_ms,timedTurns:run.timed_turns,worldAI:'disabled',participants:'One owner; reference bots and optional frozen Spark copy',rewards:'isolated; never adopted into the player world'});}
         if(request.method==='POST'&&op==='control')return json(view(await controlLab(run,await body(request),{read:()=>readRun(db,id,user.id),save:(r,v)=>saveRun(db,r,v),model:()=>modelFor(db,run.model_id,user.id)},env.startExperiment)));
         if(request.method==='POST'&&op==='lab-replay'){
           const b=await body(request),lab=run.state.lab,index=Number(b.index);
@@ -248,12 +248,13 @@ export async function gameApi(request:Request,env:Env,ctx:{waitUntil:(promise:Pr
         else if(b.operation==='start'||b.operation==='ai-step'||(b.operation==='step'&&run.state.ai!.config.enabled)) {
           if(run.status==='running')return json(view(run));
           if(b.operation==='start'&&run.mode!=='admin'&&run.state.agents[0].instructions&&!run.state.agents[0].instructions.active&&!run.state.agents[0].instructions.pending)throw new HttpError(400,'Add and review a briefing on the Agent screen before deploying.');
+          if(b.operation==='start')resumeRecoverableStall(run.state);
           if(b.operation==='start'&&run.mode!=='admin'&&briefingStop(run.state)&&!run.state.agents[0].instructions?.pending)throw new HttpError(400,'The briefing is completed or stalled. Practice or apply a new briefing before deploying.');
           const single=b.operation==='ai-step'||b.operation==='step';
           if(b.operation==='ai-step'){requireAdmin(user);if(run.mode!=='admin'||!run.state.ai!.config.enabled)throw new HttpError(400,'Enable world AI on an admin test first.');run.state.ai!.nextTurn=run.state.turn+1;}
           const pace=single?1:Number(b.pace??run.pace),horizon=single?run.state.turn+1:Number(b.horizon??run.horizon);
           if(run.state.ai!.config.enabled&&pace>10)throw new HttpError(400,'Fresh OpenAI simulations support requested 1x or 10x pace.');
-          if(![1,10,100].includes(pace)||!Number.isInteger(horizon)||horizon<=run.state.turn||horizon>21600)throw new HttpError(400,'Choose 1x, 10x or 100x and a future horizon up to 21,600 turns.');
+          if(![1,10,100].includes(pace)||!Number.isSafeInteger(horizon)||horizon<=run.state.turn||horizon>Math.min(2147483647,run.state.turn+21600))throw new HttpError(400,'Choose 1x, 10x or 100x and a future horizon at most 21,600 turns beyond the current turn.');
           if(pace>1){requireAdmin(user);if(run.state.agents[0].development?.scope==='player')throw new HttpError(400,'Use an isolated admin test for accelerated simulation.');}
           run.pace=pace;run.horizon=horizon;run.status='running';run.reason=null;run.lease=crypto.randomUUID();run.lease_until=Date.now()+SESSION_BUDGET_MS+30_000;
         } else {

@@ -18,13 +18,15 @@ function outline(shape:ResourceShape):Primitive{
 }
 export function describeResource(w:World,r:Resource):Visual{
   const identity=resourceIdentity(r,w.resourceTypes),capacity=20,depleted=r.stock===0,renewable=!w.economy||r.typeId==='fiber',next=renewable&&r.stock<capacity?Math.max(0,w.nextRegeneration-w.turn):null;
-  const label=`${identity.typeName} ${r.id.match(/\d+$/)?.[0]||`at ${r.x}, ${r.y}`}`;
+  const label=`${identity.typeName} ${r.id.match(/^resource-(\d+)/)?.[1]||r.id.match(/\d+$/)?.[0]||`at ${r.x}, ${r.y}`}`;
   return {id:r.id,label,kind:'Resource',x:r.x,y:r.y,width:1,height:1,revision:w.turn,primitives:[outline(identity.shape)],resource:{...identity,stock:r.stock,capacity,depleted,nextRegeneration:next,renewable},properties:[
     {label:'Type',value:`${identity.typeName} (${identity.code})`},
     {label:'Status',value:depleted?(renewable?'Depleted — replenishes over time':'Depleted — finite deposit'):'Available'},
     {label:'Remaining',value:`${r.stock} / ${capacity} units`},
     {label:'Next replenishment',value:!renewable?'Does not replenish':next===null?'At capacity':next===0?'On the next simulation turn':`In ${next} simulation turn${next===1?'':'s'}`},
     {label:'Regeneration',value:renewable?`+1 every ${w.config.regeneration} simulation turns`:'None · finite deposit'},
+    ...(r.discoveredAt!==undefined?[{label:'Discovered',value:`Turn ${r.discoveredAt} · deposit generation ${r.generation}`}]:[]),
+    ...(!renewable&&w.economy?.renewal?[{label:'World prospecting',value:`Checks for a new deposit in ${Math.max(0,w.economy.renewal.nextTurn-w.turn)} turns; this deposit does not refill`}]:[]),
     {label:'Position',value:`${r.x}, ${r.y}`},
   ]};
 }

@@ -12,13 +12,19 @@ export async function controlLab(run:Run,body:Record<string,unknown>,repo:LabRep
   if(body.operation==='pause'||body.operation==='stop'){
     if(lab.execution)run.elapsed_ms=lab.execution.baseElapsed+Math.max(0,Date.now()-lab.execution.startedAt);
     run.status=body.operation==='stop'?'stopped':'paused';run.reason=body.operation==='stop'?'Stopped by you.':'Paused by you.';run.lease=null;run.lease_until=0;lab.execution=null;
+  }else if(body.operation==='extend-budget'){
+    if(run.status==='running')throw new LabError('Pause before extending the server-time budget.',409);
+    if(lab.results.length===caseCount(lab))throw new LabError('This series is complete.');
+    const budget=lab.budgetSeconds??lab.config.budgetSeconds;
+    if(budget+600>86400)throw new LabError('A series is limited to 24 cumulative hours of server time.');
+    lab.budgetSeconds=budget+600;run.reason='Added 10 minutes of server time. Resume from the saved checkpoint.';
   }else if(body.operation==='start'){
     if(run.status==='running')return run;
     if(lab.results.length===caseCount(lab))throw new LabError('This series is complete. Replay a trial or create another series.');
     if(!launch)throw new LabError('Durable simulation execution is not configured.',503);
-    if(run.elapsed_ms>=lab.config.budgetSeconds*1000)throw new LabError('This series has reached its server-time budget. Create a new series or replay a trial.');
+    if(run.elapsed_ms>=(lab.budgetSeconds??lab.config.budgetSeconds)*1000)throw new LabError('This series has reached its server-time budget. Add server time to resume this checkpoint, or create another series.');
     run.status='running';run.reason=null;run.pace=lab.config.pace;run.lease=crypto.randomUUID();
-    run.lease_until=Date.now()+lab.config.budgetSeconds*1000-run.elapsed_ms+30_000;
+    run.lease_until=Date.now()+(lab.budgetSeconds??lab.config.budgetSeconds)*1000-run.elapsed_ms+30_000;
     lab.execution={startedAt:Date.now(),baseElapsed:run.elapsed_ms,baseTurns:run.timed_turns,workflowId:null};
   }else if(body.operation==='step'){
     if(run.status==='running')throw new LabError('Pause before stepping.',409);

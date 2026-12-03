@@ -11,11 +11,11 @@ The first build and additions from unspent points cost no research. Removing any
 | Property | Sub-property | Effect per point | Cap | Unlock |
 | --- | --- | --- | --- | --- |
 | Cognition | Comprehension | +24 briefing characters; extra condition per 3 points and objective per 5, subject to caps | 10 | Start |
-| Power | Carrying strength | +1 cargo capacity; base 3 | 10 | Start |
-| Stamina | Energy reserve | +10 max energy; base 100 | 10 | Start |
-| Stamina | Energy efficiency | −0.05 energy per move, gather, or deposit; base 1 | 10 | 60 server decisions |
+| Power | Carrying strength | +1 capacity through ten points; diminishing gains afterward; base 3 | 10, +5 per five mastery stages | Start |
+| Stamina | Energy reserve | +10 energy through ten points; diminishing gains afterward; base 100 | 10, +5 per five mastery stages | Start |
+| Stamina | Energy efficiency | −0.05 energy per move, gather, or deposit; base 1 | 10 | 60 useful work actions |
 | Resilience | Hazard tolerance | −1 hazard entry energy, minimum 0 | 10 | Start |
-| Resilience | Recovery rate | −1 recovery turn; base 10, minimum 2 | 8 | 150 server decisions |
+| Resilience | Recovery rate | −1 recovery turn; base 10, minimum 2 | 8 | 150 useful work actions |
 
 Ingenuity is shown as future work with no investment control. Experimentation, inventions, perception, and cooperation need real simulator mechanics before becoming spendable properties. Properties never select an action or install a trained policy. Reducing comprehension is blocked while an active/pending briefing exceeds the proposed capacity.
 
@@ -25,15 +25,15 @@ Each account has one canonical property world, `development:<user-id>`, initiali
 
 | Milestone | Attribute points | Research |
 | --- | ---: | ---: |
-| 30 server decisions | 2 | 6 |
+| 30 useful work actions | 2 | 6 |
 | Visit 8 distinct locations | 2 | 4 |
-| 60 server decisions | 2 | 4 |
+| 60 useful work actions | 2 | 4 |
 | Deliver 3 resources | 3 | 6 |
 | Visit 24 distinct locations | 2 | 4 |
-| 150 server decisions | 2 | 6 |
+| 150 useful work actions | 2 | 6 |
 | Deliver 15 resources | 3 | 8 |
 
-Milestones pay once per world. Every 100 server decisions adds **5 research**, including actual chosen Rest and Wait actions; recovery and idle turns (no briefing, complete or stalled) do not count. Previously earned rewards are preserved. This gives even ineffective initial policies a path to afford a respec. Unlocks do not independently grant points. The Progress screen shows milestones, unlock conditions, reward receipts, research spent, and build history. Point and research balances are derived from the server ledger, never accepted from the client.
+Milestones pay once per world. Every 100 useful work actions adds **5 research**. Wait/rest and repeated travel do not count. Recurring field mastery grants further points and research; every 300 eligible deployed turns, a balance below three research is topped up only to three for a one-point respec. Previously earned rewards are preserved. [Continuing progression](lifetime-progression.md) defines the exact formulas, eligibility, compaction and migration. Historical bot lab v1 retains its original activity-based rewards. Unlocks do not independently grant points. The Progress screen shows milestones, unlock conditions, reward receipts, research spent, and build history. Point and research balances are derived from the server ledger, never accepted from the client.
 
 ## Server and storage contract
 
@@ -46,7 +46,7 @@ Milestones pay once per world. Every 100 server decisions adds **5 research**, i
 
 At the next server turn, pending allocation, capacity, energy clamp, build revision, and activation receipt are persisted together with the turn. Edits require a paused world, including while a world-AI job is in flight. The normal revision and lease checks arbitrate pause/start/build races.
 
-Rules use `spark-grid-v4`; catalog uses `spark-properties-v2`. V1 allocations and receipts migrate additively with zero comprehension, preserving balances. Migrated worlds pause for a briefing; unknown catalogs are rejected. Existing runs without development retain their original capability behavior. The prototype retains at most 1,000 build receipts per world; a future persistent world needs a normalized ledger, retention, migration/refund tooling, and long-run load validation.
+Rules use `spark-grid-v5`; catalog uses `spark-properties-v2`. V1 allocations and receipts migrate additively with zero comprehension, preserving balances. Migrated worlds pause for a briefing; unknown catalogs are rejected. Existing runs without development retain their original capability behavior. Recent build receipts and reward entries are bounded to 256, with archived reward totals and monotonic revisions; a future persistent world needs a normalized ledger, retention, migration/refund tooling, and long-run load validation.
 
 ## Admin testing and OpenAI
 

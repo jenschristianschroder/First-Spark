@@ -8,9 +8,9 @@ export const PROPERTIES:Property[] = [
   {id:'cognition',label:'Cognition',description:'Hold more detailed instructions.',children:[
     {id:'comprehension',label:'Comprehension',description:'+24 briefing characters per point. Every 3 points allows another condition; every 5 allows another objective, within level limits.',cap:10,unlockAt:0,effect:'instructionBonus'}]},
   {id:'power',label:'Power',description:'Carry more on each trip.',children:[
-    {id:'carrying',label:'Carrying strength',description:'One extra cargo space per point.',cap:10,unlockAt:0,effect:'capacity'}]},
+    {id:'carrying',label:'Carrying strength',description:'More cargo space; gains diminish above ten invested points.',cap:10,unlockAt:0,effect:'capacity'}]},
   {id:'stamina',label:'Stamina',description:'Keep working for longer.',children:[
-    {id:'reserve',label:'Energy reserve',description:'Ten extra maximum energy per point. Increasing it does not refill energy.',cap:10,unlockAt:0,effect:'maxEnergy'},
+    {id:'reserve',label:'Energy reserve',description:'More maximum energy, with diminishing gains above ten points. Allocation does not refill energy.',cap:10,unlockAt:0,effect:'maxEnergy'},
     {id:'efficiency',label:'Energy efficiency',description:'Reduce movement, gather, and deposit energy by 0.05 per point.',cap:10,unlockAt:60,effect:'actionCost'}]},
   {id:'resilience',label:'Resilience',description:'Withstand hazards and recover sooner.',children:[
     {id:'tolerance',label:'Hazard tolerance',description:'Reduce hazard entry energy by one per point, to a minimum of zero.',cap:10,unlockAt:0,effect:'hazardReduction'},
@@ -20,28 +20,32 @@ export const LEAVES = PROPERTIES.flatMap(p=>p.children);
 export const EFFECT_LABELS:Record<keyof Effects,string> = {capacity:'Cargo capacity',maxEnergy:'Maximum energy',actionCost:'Energy per work action',hazardReduction:'Hazard energy blocked',recoveryTurns:'Recovery duration',instructionBonus:'Extra briefing characters'};
 export const emptyAllocation = ():Allocation => Object.fromEntries(LEAVES.map(p=>[p.id,0]));
 export const assignedPoints = (allocation:Allocation) => Object.values(allocation).reduce((n,v)=>n+v,0);
+export const scaledInvestment=(n:number)=>n<=10?n:10+5*Math.log2(1+(n-10)/10);
 export function effects(allocation:Allocation = {}):Effects {
-  return {instructionBonus:24*(allocation.comprehension||0),capacity:3+(allocation.carrying||0),maxEnergy:100+10*(allocation.reserve||0),actionCost:Math.round((1-.05*(allocation.efficiency||0))*100)/100,hazardReduction:allocation.tolerance||0,recoveryTurns:10-(allocation.recovery||0)};
+  return {instructionBonus:24*(allocation.comprehension||0),capacity:3+Math.floor(scaledInvestment(allocation.carrying||0)),maxEnergy:100+Math.round(10*scaledInvestment(allocation.reserve||0)),actionCost:Math.round((1-.05*(allocation.efficiency||0))*100)/100,hazardReduction:allocation.tolerance||0,recoveryTurns:10-(allocation.recovery||0)};
 }
 export type Grant = {id:string;turn:number;label:string;points:number;research:number};
 export type BuildReceipt = {requestId:string;allocation:Allocation;cost:number;buildRevision:number;effectiveTurn:number;status:'pending'|'active'};
+export type Growth = {version:1;contribution:number;stages:number;productiveActions:number;researchCycles:number;recoveryTurns:number;recoveryGrants:number;archivedPoints:number;archivedResearch:number;archivedGrants:number;milestones:string[];workResearch:number;recoveryResearch:number};
 export type Development = {
   catalogVersion:string; scope:'player'|'sandbox'; allocation:Allocation; buildRevision:number;
   pending:BuildReceipt|null; receipts:BuildReceipt[]; grants:Grant[]; researchSpent:number;
   unlocked:string[]; activeTurns:number; visited:string[]; delivered:number;
+  growth?:Growth;
 };
 export function createDevelopment(scope:Development['scope']='sandbox'):Development {
   return {catalogVersion:CATALOG_VERSION,scope,allocation:emptyAllocation(),buildRevision:0,pending:null,receipts:[],grants:[{id:'initial',turn:0,label:'Starting allocation',points:STARTING_POINTS,research:0}],researchSpent:0,unlocked:LEAVES.filter(p=>p.unlockAt===0).map(p=>p.id),activeTurns:0,visited:[],delivered:0};
 }
-export const pointTotal=(d:Development)=>d.grants.reduce((n,g)=>n+g.points,0);
-export const researchBalance=(d:Development)=>d.grants.reduce((n,g)=>n+g.research,0)-d.researchSpent;
+export const pointTotal=(d:Development)=>(d.growth?.archivedPoints||0)+d.grants.reduce((n,g)=>n+g.points,0);
+export const researchBalance=(d:Development)=>(d.growth?.archivedResearch||0)+d.grants.reduce((n,g)=>n+g.research,0)-d.researchSpent;
+export const investmentLimit=(id:string,d:Development)=>{const p=LEAVES.find(p=>p.id===id);if(!p)return 0;return p.cap+(['carrying','reserve'].includes(id)?Math.floor((d.growth?.stages||0)/5)*5:0);};
 export class DevelopmentError extends Error {}
 export function validateAllocation(value:unknown,d:Development):Allocation {
   if(d.catalogVersion!==CATALOG_VERSION)throw new DevelopmentError('This build uses a different balance catalog. Refresh before editing.');
   if(!value||typeof value!=='object'||Array.isArray(value))throw new DevelopmentError('Provide property point values.');
   const raw=value as Allocation,allocation=emptyAllocation();
   if(Object.keys(raw).some(id=>!LEAVES.some(p=>p.id===id)))throw new DevelopmentError('An unknown property cannot receive points.');
-  for(const p of LEAVES){const n=raw[p.id]??0;if(!Number.isInteger(n)||n<0||n>p.cap)throw new DevelopmentError(`${p.label} needs a whole number from 0 to ${p.cap}.`);if(n>0&&!d.unlocked.includes(p.id))throw new DevelopmentError(`${p.label} is still locked.`);allocation[p.id]=n;}
+  for(const p of LEAVES){const n=raw[p.id]??0,limit=investmentLimit(p.id,d);if(!Number.isInteger(n)||n<0||n>limit)throw new DevelopmentError(`${p.label} needs a whole number from 0 to ${limit}.`);if(n>0&&!d.unlocked.includes(p.id))throw new DevelopmentError(`${p.label} is still locked.`);allocation[p.id]=n;}
   if(assignedPoints(allocation)>pointTotal(d))throw new DevelopmentError('This allocation exceeds your available points.');
   return allocation;
 }
@@ -56,7 +60,8 @@ export function quoteBuild(d:Development,value:unknown,cargo:number,turn:number,
 }
 export function queueBuild(d:Development,quote:BuildQuote,requestId:string):BuildReceipt|null {
   if(!quote.changed)return null;
-  if(d.receipts.length>=1000)throw new DevelopmentError('This prototype retains 1,000 build changes per world.');
+  // Old retries carry stale world revisions; retain the latest receipts without a lifetime cap.
+  if(d.receipts.length>=256)d.receipts.splice(0,d.receipts.length-127);
   const receipt:BuildReceipt={requestId,allocation:quote.allocation,cost:quote.cost,buildRevision:d.buildRevision+1,effectiveTurn:quote.effectiveTurn,status:'pending'};
   d.researchSpent+=quote.cost;d.pending=receipt;d.receipts.push(receipt);return receipt;
 }

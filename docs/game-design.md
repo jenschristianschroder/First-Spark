@@ -4,6 +4,10 @@
 
 Status: concept design with V1 baseline, updated 2026-12-02. See [decisions and open questions](decisions.md) for established requirements and proposals. The [V1 behavior specification](v1-specification.md) narrows this longer-term direction into testable milestones.
 
+## Long-term requirement
+
+The game is intended to run indefinitely, for years, with one continuing agent and meaningful progression. Simulation horizons are test windows, not an endgame. Preserve earned identity and decisions; build recurring opportunities and useful specializations instead of relying on a finite milestone ladder. See [continuing progression and persistent-world design](lifetime-progression.md) for the implemented first slice, experiment plan and remaining invention/content work.
+
 ## Player promise
 
 Develop one autonomous agent, choose its capabilities, and watch it find a place in a world shared with other players' agents.

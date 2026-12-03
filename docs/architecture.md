@@ -161,3 +161,8 @@ References reviewed during design on 2026-12-01. Verify relevant APIs again when
 - [Vercel Queues](https://vercel.com/docs/queues)
 - [AI SDK structured output](https://vercel.com/docs/ai-gateway/modalities/text-generation)
 - [Connecting Neon from Vercel](https://neon.com/docs/guides/vercel-connection-methods)
+
+
+## Persistent-world experiment extension — 2026-12-03
+
+Lab v2 adds versioned world renewal, useful-work/mastery progression and opt-in paid reference-bot build reviews. Legacy lab v1 retains its controller and reward semantics. Histories are compacted with preserved entitlement totals and monotonic revisions; logical time and cumulative world progress survive session boundaries. Unlimited experiment pace still uses bounded Workflow steps and revision-checked Neon saves. Runtime budget extensions are separate from immutable mechanics configuration. See [the precise lifetime contract](lifetime-progression.md). No new database schema or credential is required for this slice.

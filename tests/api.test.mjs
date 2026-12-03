@@ -47,3 +47,13 @@ test('configuration schedules future regeneration and single-step turns do not i
   const f=await fixture();try{let r=await admin(f);for(let i=0;i<3;i++)r=(await command(f,r,'step')).data;assert.equal(r.timed_turns,0);const changed=await command(f,r,'config',{config:{hazardCost:0,regeneration:10}});assert.equal(changed.status,200);assert.equal(changed.data.state.nextRegeneration,13);assert.equal(changed.data.config_version,2);assert.equal((await command(f,changed.data,'config',{config:{hazardCost:99,regeneration:10}})).status,400);
   }finally{await close(f);}
 });
+
+test('completed session horizons roll forward without resetting world history',async()=>{
+  const f=await fixture();try{
+    const r=await admin(f);r.state.turn=21600;r.horizon=21600;
+    await f.DB.prepare('UPDATE runs SET state=$1,horizon=$2 WHERE id=$3').bind(JSON.stringify(r.state),r.horizon,r.id).run();
+    const tooFar=await command(f,r,'start',{pace:100,horizon:43201});assert.equal(tooFar.status,400);
+    const started=await command(f,r,'start',{pace:100,horizon:21602});assert.equal(started.status,200);await Promise.all(f.jobs);
+    const done=(await f.request(path(r))).data;assert.equal(done.state.turn,21602);assert.equal(done.timed_turns,2);assert.equal(done.state.seed,r.state.seed);
+  }finally{await close(f);}
+});

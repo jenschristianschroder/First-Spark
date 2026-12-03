@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createWorld,enableDevelopment,stepWorld,agentEffects,RULES_VERSION} from '../game/engine.ts';
 import {createModel} from '../public/policy.mjs';
-import {CATALOG_VERSION,createDevelopment,emptyAllocation,effects,validateAllocation,quoteBuild,queueBuild,pointTotal,researchBalance,assignedPoints,awardProgress} from '../game/development.ts';
+import {CATALOG_VERSION,createDevelopment,emptyAllocation,effects,validateAllocation,quoteBuild,queueBuild,pointTotal,researchBalance,assignedPoints} from '../game/development.ts';
+import {awardLifetimeProgress} from '../game/lifetime-progression.ts';
 import {fixture} from './support.mjs';
 
 const world=()=>enableDevelopment(createWorld(),'player');
@@ -33,11 +34,11 @@ test('every supported leaf changes real outcomes; build activation cannot heal o
   a.cargo=0;a.energy=130;queueBuild(d,quoteBuild(d,{...allocation,reserve:0},0,w.turn,1),'reduce');stepWorld(w,m,7);assert.equal(a.energy,100);
 });
 test('progression grants pay exactly once and unlock leaves without charging or minting points',()=>{
-  const w=world(),m=createModel(1),d=w.agents[0].development;
-  for(let i=0;i<150;i++)stepWorld(w,m,7);
+  const d=createDevelopment();
+  for(let i=0;i<150;i++)awardLifetimeProgress(d,i+1,0,0,0,{action:4,gathered:1,work:0});
   assert.equal(d.activeTurns,150);assert.ok(d.unlocked.includes('efficiency'));assert.ok(d.unlocked.includes('recovery'));assert.equal(pointTotal(d),26);assert.equal(researchBalance(d),21);
   assert.equal(new Set(d.grants.map(g=>g.id)).size,d.grants.length);assert.equal(d.grants.filter(g=>g.id==='observe-30').length,1);
-  awardProgress(d,151,0,0,3);awardProgress(d,152,0,0,0);assert.equal(d.grants.filter(g=>g.id==='deliver-3').length,1);
+  awardLifetimeProgress(d,151,0,0,3,{action:5,gathered:0,work:0});awardLifetimeProgress(d,152,0,0,0,{action:7,gathered:0,work:0});assert.equal(d.grants.filter(g=>g.id==='deliver-3').length,1);
   assert.equal(pointTotal(d),29);
 });
 test('property and progression snapshots remain deterministic across batches with 100 agents',()=>{
@@ -55,8 +56,8 @@ test('quoted builds persist, activate once, and repeated requests cannot charge 
     assert.equal((await submit(f,r,{...allocation,reserve:5},0,'first')).status,409);
     assert.equal((await f.request(path(first.data)+'/build-quote',{revision:first.data.revision,allocation})).status,400);
     r=await step(f,first.data);assert.equal(r.state.agents[0].capacity,7);assert.equal(r.state.agents[0].development.pending,null);
-    // Earn the fixture's research through engine decisions; idle worlds cannot farm grants.
-    for(let i=0;i<30;i++)stepWorld(r.state,createModel(1),7);
+    // Earn research through a real three-unit gather/return cycle. Wait earns none.
+    for(const action of [1,1,4,4,4,3,3,5])stepWorld(r.state,createModel(1),action);
     await f.DB.prepare('UPDATE runs SET state=$1 WHERE id=$2').bind(JSON.stringify(r.state),r.id).run();
     const d=r.state.agents[0].development;assert.ok(researchBalance(d)>=6);
     const moved={...allocation,carrying:2,reserve:8},quote=await f.request(path(r)+'/build-quote',{revision:r.revision,allocation:moved});assert.equal(quote.status,200);assert.equal(quote.data.cost,4);

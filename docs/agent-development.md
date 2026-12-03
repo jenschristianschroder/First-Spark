@@ -67,6 +67,8 @@ Use data-defined stable property IDs, parent relationships, availability conditi
 
 ## Progression and rewards
 
+The current implementation and long-term requirements are specified in [continuing progression](lifetime-progression.md). Introductory milestones are followed by recurring mastery and useful-work research. Wait/rest no longer earn regular activity rewards; a three-research recovery floor keeps a weak active build able to move one point. Long-term depth still requires more supported choices and invention mechanics. The proposals below describe extension criteria.
+
 Keep two distinct balances: **attribute points** expand the allocation budget; **research points** pay for respec. Materials and other existing world resources remain separate. Whether research also purchases future unlocks is still open; respec is its confirmed use here.
 
 Candidate point sources are levels, first-time challenges, verified discoveries, and useful contributions. Freeze a concrete schedule before implementing persistent rewards. Award each qualifying event once on the server. Repeating a completed milestone, replaying a request, running an admin test, editing local data, or performing more local training iterations must not mint live points or research.
@@ -123,4 +125,4 @@ A simulation snapshot must include builds, catalog versions, unlocks, earned/uns
 4. Extend and validate the implemented briefing/learning prototype across broader tasks and reference devices before claiming formal acceptance.
 5. Extend properties as construction, experimentation, sensing, and cooperation gain real supported mechanics.
 
-The remaining design inputs are the starting point total, reward/unlock schedule, effect curves/caps, respec pricing, and the broader learning/evaluation protocol. The player interface choice is resolved: property allocation replaces demonstrations.
+Starting points, the first recurring reward schedule, diminishing effects and respec prices are implemented provisional values; their long-term balance and the broader learning/evaluation protocol remain open. The player interface choice is resolved: property allocation replaces demonstrations.
