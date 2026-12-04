@@ -1,5 +1,7 @@
 # Agent development: properties, progression, and respec
 
+**Research revision (2026-12-04):** persistent memory is a researched capability, unavailable to a new agent; private homes, partial perception and gradually revealed research support more informed planning. The [new design](exploration-memory-research.md) distinguishes proposed working state from research-gated knowledge. Current player policy/briefing behavior is unchanged until a versioned integration is implemented.
+
 Status: confirmed player interaction direction, with the first property-allocation slice implemented on 2026-12-02. See [the implementation and provisional balance values](property-prototype.md) for the exact shipped mechanics and verification boundary. The [briefing revision](agent-briefings.md) implements bounded instructions and a narrow Q-learning prototype; invention effects and broader learning acceptance remain open; the sections below retain the wider target design.
 
 ## Confirmed direction
@@ -69,7 +71,7 @@ Use data-defined stable property IDs, parent relationships, availability conditi
 
 The current implementation and long-term requirements are specified in [continuing progression](lifetime-progression.md). Introductory milestones are followed by recurring mastery and useful-work research. Wait/rest no longer earn regular activity rewards; a three-research recovery floor keeps a weak active build able to move one point. Long-term depth still requires more supported choices and invention mechanics. The proposals below describe extension criteria.
 
-Keep two distinct balances: **attribute points** expand the allocation budget; **research points** pay for respec. Materials and other existing world resources remain separate. Whether research also purchases future unlocks is still open; respec is its confirmed use here.
+Keep two distinct balances: **attribute points** expand the allocation budget; **research points** pay for respec. Materials and other existing world resources remain separate. Memory must now be unlocked through the research tree. Using the research-point balance for those unlocks is the proposed first implementation; exact costs, wider dependencies and autonomous spending controls remain open. This expands the target design without changing existing respec accounting.
 
 Candidate point sources are levels, first-time challenges, verified discoveries, and useful contributions. Freeze a concrete schedule before implementing persistent rewards. Award each qualifying event once on the server. Repeating a completed milestone, replaying a request, running an admin test, editing local data, or performing more local training iterations must not mint live points or research.
 

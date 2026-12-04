@@ -1,5 +1,7 @@
 # Survival, security and prosperity
 
+**Successor design (2026-12-04):** the next world model introduces [private homes, unknown terrain and research-gated memory](exploration-memory-research.md). Lab v3 below still provides shared storage, global map information and initial outcome memory. It is not evidence that the successor features are implemented.
+
 Implemented prototype milestone, 2026-12-03. The enduring motivation is **survive and prosper**. Gathering, construction, experiments and cooperation are ways to improve a situation, not a mandatory sequence or an endgame checklist. A secure agent is allowed to conserve resources and rest.
 
 This release adds an isolated **Survive and prosper** mode to Bot simulations (`spark-lab-v3`, `spark-economy-v3`, `spark-needs-v1`). The owner remains the only human tester. Historical baseline v1 and persistent reference-bot v2 remain selectable and replayable under their previous behavior. Existing series are never converted. Spark's live world, allocation, briefing and learned policy are unchanged.

@@ -35,6 +35,7 @@ The setting, palette refinements, numerical property/economy balance, broader le
 
 | Document | Contents |
 | --- | --- |
+| [Exploration, memory and research](docs/exploration-memory-research.md) | New design direction: private homes, unknown terrain, research-gated knowledge and progressively revealed paths; not yet implemented |
 | [Agent briefings and learning](docs/agent-briefings.md) | Implemented instruction capacity, supported language, practice flow, learning boundaries, migration, and evidence |
 | [Agent development](docs/agent-development.md) | Current property-allocation direction, sub-properties, point budgets, progression, respec, UI, and learning boundary |
 | [Implementation status](docs/implementation-status.md) | What the M0 prototype implements, checks performed, hosting boundaries, and next work |

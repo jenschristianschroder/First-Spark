@@ -1,5 +1,7 @@
 # Prototype implementation status
 
+**Next design direction (2026-12-04; documentation only):** [private home depots, larger unknown terrain, research-gated persistent memory and a progressively revealed research tree](exploration-memory-research.md). The deployed needs mode still uses shared storage, global observations and initial outcome memory. No runtime release or agent migration is part of this design update.
+
 **Survival and prosperity milestone (2026-12-03):** added isolated lab v3 with a utility planner, initially empty outcome memory, condition and maintenance, bounded insulation/transport improvements, deliberate conservation, decision inspection and wellbeing reports. Existing player policies and historical lab v1/v2 remain unchanged. See [mechanics and limits](survival-and-prosperity.md). Validation and preview release checks are recorded below.
 
 **Bot studio scrolling fix (2026-12-03):** the fixed-height desktop shell now gives Bot simulations a bounded, keyboard-focusable scroll area; the mobile layout retains document scrolling above the bottom navigation. The [protected preview](https://first-spark-preview-jcschrod.vercel.app/) serves READY deployment `dpl_J6WrtDxzVE23GavUSt9nuBqmg3dN`, runtime commit `e4f17f39a3430f9d367beea5a48fa072296cc7b4`. Production bundling passed; hosted health, unsigned API rejection and the actual desktop/mobile CSS rules were verified, including the stable alias's current stylesheet. Signed-in browser interaction was not retested. The release records below describe preceding revisions.

@@ -1,5 +1,7 @@
 # UI and graphics design specification
 
+**Exploration and research revision (2026-12-04):** extend this presentation contract with [owned homes, distinct visible/remembered/unknown terrain, a research frontier and a locked-until-researched memory inspector](exploration-memory-research.md). Those are proposed screens for the new direction, not current preview functionality.
+
 Status: proposed design specification, 2026-12-02. This document replaces the earlier UI direction. It defines a baseline for mockups and technical design; a first M0 interface and renderer now exist, with coverage and unverified requirements tracked in [implementation status](implementation-status.md). Formal device and rendering performance results remain unmeasured.
 
 ## 1. Intent and scope

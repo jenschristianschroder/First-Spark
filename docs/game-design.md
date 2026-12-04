@@ -1,5 +1,7 @@
 # Game design
 
+**World and cognition revision (2026-12-04):** each agent should have a private home depot, explore a much larger partially known world, and research persistent memory. Agents begin with some research awareness and discover more paths as they progress. See [private homes, exploration, memory and research](exploration-memory-research.md) for established direction, proposed starting knowledge and implementation boundaries. The current shared-depot bot mode remains a historical test of the preceding model.
+
 The enduring agent motivation is **survive and prosper**: survival, security and increasing useful capability. Gathering and construction are means, not prescribed objectives. The first isolated bot implementation and its limits are defined in [Survival and prosperity](survival-and-prosperity.md).
 
 **Current validation scope (2026-12-03):** the owner is the only human player. [Private bot simulations](bot-simulations.md) supply other participants for testing specialization, scarcity, progression and shared construction. Broader multiplayer remains a future direction; scripted reference bot results do not establish learned invention or human enjoyment.
@@ -55,14 +57,14 @@ Gameplay grants a finite supply of attribute points and unlocks additional prope
 
 A respec changes the distribution while preserving identity, earned point entitlement, unlocks, inventory, and history. Show a server-quoted research cost and before/after capabilities; commit payment and build activation atomically. Proposed earning sources, pricing, caps, and protections for temporary energy/cargo conditions are in [Agent development](agent-development.md).
 
-Research unlocking capabilities may still be explored later, but its confirmed purpose here is paying for reconfiguration. Capability access must change actual supported observations/actions, and unsupported properties must not appear as effective investments.
+Research-funded reconfiguration remains established. The 2026-12-04 direction also places memory on a capability research tree; the wider graph, unlock costs and live research spending controls are proposed in [the exploration and research design](exploration-memory-research.md). Capability access must change actual supported observations/actions, and unsupported properties must not appear as effective investments.
 
 ## Rewards and economy
 
 | Balance | Purpose | Status |
 | --- | --- | --- |
 | Attribute points | Invest in properties and sub-properties | Confirmed; starting total and award schedule open |
-| Research points | Pay for redistribution of committed property points | Confirmed; exact earning and respec prices open |
+| Research points | Pay for respec; proposed currency for capability research | Respec implemented; memory research is established direction, with unlock pricing and controls still proposed |
 | Materials or credits | Possible construction, equipment, and maintenance economy | Proposed; keep separate from attribute entitlement |
 
 Candidate sources include levels, first-time challenges, useful work, and verified discoveries. Award live progress once from server outcomes; practice/admin results, replayed requests, and local training counters cannot award live points. The former 20-credit cargo upgrade is superseded as the progression baseline by property allocation; existing delivery rules remain simulation fixtures until explicitly revised.
@@ -86,7 +88,7 @@ Proposed structures include:
 
 Construction should involve observable actions, materials, and work. A model can learn to choose a site, gather inputs, contribute to a project, and return for maintenance. Larger projects can accept contributions from several players' agents.
 
-Ownership, shared permissions, public infrastructure, contribution credit, land access, and demolition rules need explicit design. PvP, theft, hostile destruction, and permanent agent loss are not approved requirements. A forgiving recovery model is the initial proposal.
+Each agent having its own home depot is now established direction. Private home inventories and explicitly permissioned shared facilities are the proposed implementation. Public infrastructure, contribution credit, land access, relocation and demolition still need detailed rules. PvP, theft, hostile destruction, and permanent agent loss are not approved requirements. A forgiving recovery model is the initial proposal.
 
 Blueprints can introduce construction, but open invention requires a more general component system; see [world AI and invention](world-and-invention.md).
 

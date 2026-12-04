@@ -1,6 +1,6 @@
 # Decisions and open questions
 
-Last updated: 2026-12-03.
+Last updated: 2026-12-04.
 
 This document records the current design intent. It does not establish that a feature is implemented or technically validated.
 
@@ -53,6 +53,19 @@ The user confirmed that RPG-style property allocation replaces demonstrations an
 
 Ingenuity, power, stamina, and resilience are the user's initial property examples. Their exact effects, other property names, starting points, reward schedules, and respec prices remain design proposals.
 
+## Homes, exploration and cognition revision (2026-12-04)
+
+The [exploration, memory and research specification](exploration-memory-research.md) records this direction and separates requirements from proposed defaults. Existing lab v1–v3 remain historical implementations, not implementations of these new requirements.
+
+| ID | Decision | Implication |
+| --- | --- | --- |
+| D23 | Each agent has its own home depot | Establish individual storage and resource access; shared contributions need explicit rules |
+| D24 | The playing field should be much larger, with unknown terrain agents may explore | Replace global map knowledge with permitted perception and later retained knowledge; allow encounters through exploration |
+| D25 | Persistent agent memory belongs on the research tree and is unavailable initially | Gate remembered world insights, experience and ambitions; distinguish agent memory from authoritative server history |
+| D26 | Agents have some prior research knowledge and learn about further paths as they progress | Separate starting research awareness from a pretrained policy; support progressively more informed decisions |
+
+**Proposed defaults:** minimal working state and an own-home cue remain available before persistent memory; the first research tier is initially known; research/discoveries reveal immediate follow-on choices; agents select capability research within a player-defined direction/budget. These details, exact costs and the live spending policy are not yet approved implementation rules. They do not authorize automatic player respecs or hidden access to unrevealed knowledge.
+
 ## Features under investigation
 
 | ID | Feature | Current design boundary |
@@ -69,7 +82,7 @@ Ingenuity, power, stamina, and resilience are the user's initial property exampl
 | P02 | Keep immutable model versions and one active deployment | Enables iteration while preserving the agent's identity and history |
 | P03 | Enforce capabilities and world rewards on the server | Local model uploads and training claims must not determine entitlement |
 | P04 | Use structured, validated world-AI proposals | Makes generated developments consistent, persistent, and replayable |
-| P05 | Start with discrete turns and one bounded region | Provides a measurable simulation and recovery model |
+| P05 | Historical baseline: discrete turns and one small bounded region | D24 supersedes the world extent/knowledge assumption for the successor; retain old worlds for comparisons |
 | P06 | Build invention from interacting properties and components | Allows unprovided designs with reproducible behavior |
 | P07 | Keep practice generous; avoid scarcity based on local training counters | Players control their own devices and need room to experiment |
 | P08 | Prefer recoverable failures during early playtests | Preserves learning and attachment while loss rules are undecided |
@@ -105,7 +118,7 @@ Engineering and playtest lead are responsibility roles; no additional individual
 | Which palette, perspective, and layout refinements best fit the simple, extensible graphics direction? | D14–D16 establish the goals and reject the cartoonish approach; the UI specification supplies an abstract top-down baseline for review | UI mockup and reference-device review |
 | How well does the instruction learner generalize across tasks and devices? | Empty Q-learning from server practice is implemented; the narrow collection regression does not establish general skill or mobile suitability | Before claiming formal learning acceptance |
 | What are the initial attribute budget, point/research rewards, and respec prices? | Attribute points and research-funded respec are confirmed; numerical balance and earning rules are open | Before persistent economy testing |
-| How do capabilities, research dependencies, and specialization work? | Shapes strategy and compatibility between model versions | Before a broader research tree |
+| What are the starter research catalogue, memory capacities, dependencies and autonomous spending controls? | D25–D26 establish researched memory and growing research awareness; exact mechanics remain proposed | Before implementing the exploration/research successor |
 | Should the proposed one-second normal turn pace change after testing? | V03 provides a baseline; measured responsiveness and runtime determine revisions | Persistent-world prototype |
 | How much can the world AI change, and how often? | Affects coherence, fairness, and whether agents can adapt | AI-development prototype |
 | Are the V1 parameter defaults and bounds useful in playtests? | V07 provides a concrete initial catalog; region overrides are deferred | AI-development prototype |
@@ -134,6 +147,7 @@ The M0 prototype now uses Next.js on Vercel, Neon Postgres, and Neon Auth. The i
 
 | Date | Change |
 | --- | --- |
+| 2026-12-04 | Established private home depots, a larger unknown world, research-gated persistent memory and growing awareness of research paths; recorded first-tier visibility and minimal working state as proposals |
 | 2026-12-02 | Replaced player demonstrations/corrections with RPG-style property allocation; confirmed a finite earned-point budget, progression unlocks, configurable sub-properties, and research-funded respec |
 | 2026-12-01 | Recorded the initial game direction, separated proposals and open questions, and defined staged prototype evidence |
 | 2026-12-01 | Added admin control of AI world parameters and accelerated world simulations as requirements, with proposed snapshot runs and staged validation |
